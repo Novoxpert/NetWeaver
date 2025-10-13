@@ -1,0 +1,1073 @@
+Training log: C:\Project\FinGAT\Code\NetWeaver\results\train\training_log_20251013_162602.txt
+====================================================================================================
+NetWeaver MODEL TRAINING
+====================================================================================================
+Start Time: 2025-10-13 16:26:02
+Device: cuda:0
+Model: CAT
+Epochs: 20
+====================================================================================================
+
+================================================================================
+📊 ANALYSIS CONFIGURATION
+================================================================================
+  Status: ENABLED ✅
+  Level:             full
+  Daily Top-K:       Yes
+  All Stocks:        Yes
+  Save CSV:          Yes
+  Days to Show:      5
+  K Values:          [5, 10, 20]
+================================================================================
+
+📂 Loading training data...
+✅ Data loaded successfully
+   - Training samples: 83
+   - Test samples: 366
+   - Number of stocks: 100
+
+🚀 Starting training process...
+🚀 Starting training with 5 sectors, max_stocks 20
+🚀 Model: CAT
+Configuration: Time steps=7, Features=16, Train samples=83
+Learning rate=0.0001, L2=0, Alpha=1, Beta=1, Gamma=1
+🚀 Starting training with 5 sectors, 20 max stocks per sector
+Total trainable parameters: 6,922
+Epoch 1 - Reg Loss: 0.0332, Cls Loss: 0.6220, Rank Loss: 0.0006
+Evaluating at epoch 1...
+Results per k:
+k=5: MAE=0.0381, ACC=0.5257, MRR=0.4064, Precision=0.0896
+k=10: MAE=0.0381, ACC=0.5257, MRR=0.7233, Precision=0.1563
+k=20: MAE=0.0381, ACC=0.5257, MRR=1.2224, Precision=0.2410
+🏆 New best MRR: 0.7233 at epoch 1
+Epoch 2 - Reg Loss: 0.0176, Cls Loss: 0.6265, Rank Loss: 0.0002
+Evaluating at epoch 2...
+Results per k:
+k=5: MAE=0.0335, ACC=0.5257, MRR=0.3816, Precision=0.0956
+k=10: MAE=0.0335, ACC=0.5257, MRR=0.6775, Precision=0.1519
+k=20: MAE=0.0335, ACC=0.5257, MRR=1.1791, Precision=0.2408
+Epoch 3 - Reg Loss: 0.0187, Cls Loss: 0.6308, Rank Loss: 0.0001
+Evaluating at epoch 3...
+Results per k:
+k=5: MAE=0.0312, ACC=0.5257, MRR=0.3778, Precision=0.0874
+k=10: MAE=0.0312, ACC=0.5257, MRR=0.6840, Precision=0.1434
+k=20: MAE=0.0312, ACC=0.5257, MRR=1.1788, Precision=0.2351
+Epoch 4 - Reg Loss: 0.0172, Cls Loss: 0.6320, Rank Loss: 0.0001
+Evaluating at epoch 4...
+Results per k:
+k=5: MAE=0.0299, ACC=0.5257, MRR=0.3720, Precision=0.0896
+k=10: MAE=0.0299, ACC=0.5257, MRR=0.6703, Precision=0.1396
+k=20: MAE=0.0299, ACC=0.5257, MRR=1.1737, Precision=0.2290
+Epoch 5 - Reg Loss: 0.0170, Cls Loss: 0.6354, Rank Loss: 0.0001
+Evaluating at epoch 5...
+Results per k:
+k=5: MAE=0.0294, ACC=0.5257, MRR=0.3635, Precision=0.0858
+k=10: MAE=0.0294, ACC=0.5257, MRR=0.6483, Precision=0.1336
+k=20: MAE=0.0294, ACC=0.5257, MRR=1.1468, Precision=0.2277
+Epoch 6 - Reg Loss: 0.0187, Cls Loss: 0.6372, Rank Loss: 0.0001
+Evaluating at epoch 6...
+Results per k:
+k=5: MAE=0.0272, ACC=0.5257, MRR=0.3536, Precision=0.0836
+k=10: MAE=0.0272, ACC=0.5257, MRR=0.6319, Precision=0.1358
+k=20: MAE=0.0272, ACC=0.5257, MRR=1.1410, Precision=0.2318
+Epoch 7 - Reg Loss: 0.0158, Cls Loss: 0.6373, Rank Loss: 0.0001
+Evaluating at epoch 7...
+Results per k:
+k=5: MAE=0.0257, ACC=0.5257, MRR=0.3585, Precision=0.0847
+k=10: MAE=0.0257, ACC=0.5257, MRR=0.6349, Precision=0.1344
+k=20: MAE=0.0257, ACC=0.5257, MRR=1.1456, Precision=0.2296
+Epoch 8 - Reg Loss: 0.0146, Cls Loss: 0.6400, Rank Loss: 0.0001
+Evaluating at epoch 8...
+Results per k:
+k=5: MAE=0.0240, ACC=0.5257, MRR=0.3551, Precision=0.0880
+k=10: MAE=0.0240, ACC=0.5257, MRR=0.6291, Precision=0.1301
+k=20: MAE=0.0240, ACC=0.5257, MRR=1.1331, Precision=0.2261
+Epoch 9 - Reg Loss: 0.0173, Cls Loss: 0.6414, Rank Loss: 0.0001
+Evaluating at epoch 9...
+Results per k:
+k=5: MAE=0.0240, ACC=0.5257, MRR=0.3601, Precision=0.0880
+k=10: MAE=0.0240, ACC=0.5257, MRR=0.6355, Precision=0.1347
+k=20: MAE=0.0240, ACC=0.5257, MRR=1.1417, Precision=0.2298
+Epoch 10 - Reg Loss: 0.0146, Cls Loss: 0.6399, Rank Loss: 0.0001
+Evaluating at epoch 10...
+Results per k:
+k=5: MAE=0.0233, ACC=0.5257, MRR=0.3522, Precision=0.0836
+k=10: MAE=0.0233, ACC=0.5257, MRR=0.6224, Precision=0.1270
+k=20: MAE=0.0233, ACC=0.5257, MRR=1.1228, Precision=0.2253
+Epoch 11 - Reg Loss: 0.0145, Cls Loss: 0.6412, Rank Loss: 0.0001
+Evaluating at epoch 11...
+Results per k:
+k=5: MAE=0.0230, ACC=0.5257, MRR=0.3571, Precision=0.0885
+k=10: MAE=0.0230, ACC=0.5257, MRR=0.6277, Precision=0.1311
+k=20: MAE=0.0230, ACC=0.5257, MRR=1.1310, Precision=0.2266
+Epoch 12 - Reg Loss: 0.0146, Cls Loss: 0.6430, Rank Loss: 0.0001
+Evaluating at epoch 12...
+Results per k:
+k=5: MAE=0.0221, ACC=0.5257, MRR=0.3520, Precision=0.0874
+k=10: MAE=0.0221, ACC=0.5257, MRR=0.6258, Precision=0.1314
+k=20: MAE=0.0221, ACC=0.5257, MRR=1.1266, Precision=0.2243
+Epoch 13 - Reg Loss: 0.0128, Cls Loss: 0.6434, Rank Loss: 0.0001
+Evaluating at epoch 13...
+Results per k:
+k=5: MAE=0.0211, ACC=0.5257, MRR=0.3609, Precision=0.0880
+k=10: MAE=0.0211, ACC=0.5257, MRR=0.6283, Precision=0.1320
+k=20: MAE=0.0211, ACC=0.5257, MRR=1.1327, Precision=0.2228
+Epoch 14 - Reg Loss: 0.0147, Cls Loss: 0.6440, Rank Loss: 0.0000
+Evaluating at epoch 14...
+Results per k:
+k=5: MAE=0.0214, ACC=0.5257, MRR=0.3580, Precision=0.0847
+k=10: MAE=0.0214, ACC=0.5257, MRR=0.6229, Precision=0.1344
+k=20: MAE=0.0214, ACC=0.5257, MRR=1.1280, Precision=0.2208
+Epoch 15 - Reg Loss: 0.0151, Cls Loss: 0.6447, Rank Loss: 0.0000
+Evaluating at epoch 15...
+Results per k:
+k=5: MAE=0.0211, ACC=0.5257, MRR=0.3524, Precision=0.0842
+k=10: MAE=0.0211, ACC=0.5257, MRR=0.6162, Precision=0.1243
+k=20: MAE=0.0211, ACC=0.5257, MRR=1.1288, Precision=0.2138
+Epoch 16 - Reg Loss: 0.0144, Cls Loss: 0.6462, Rank Loss: 0.0000
+Evaluating at epoch 16...
+Results per k:
+k=5: MAE=0.0203, ACC=0.5257, MRR=0.3572, Precision=0.0836
+k=10: MAE=0.0203, ACC=0.5257, MRR=0.6212, Precision=0.1273
+k=20: MAE=0.0203, ACC=0.5257, MRR=1.1470, Precision=0.2249
+Epoch 17 - Reg Loss: 0.0155, Cls Loss: 0.6446, Rank Loss: 0.0001
+Evaluating at epoch 17...
+Results per k:
+k=5: MAE=0.0195, ACC=0.5257, MRR=0.3490, Precision=0.0831
+k=10: MAE=0.0195, ACC=0.5257, MRR=0.6118, Precision=0.1243
+k=20: MAE=0.0195, ACC=0.5257, MRR=1.1379, Precision=0.2216
+Epoch 18 - Reg Loss: 0.0134, Cls Loss: 0.6457, Rank Loss: 0.0000
+Evaluating at epoch 18...
+Results per k:
+k=5: MAE=0.0193, ACC=0.5257, MRR=0.3494, Precision=0.0831
+k=10: MAE=0.0193, ACC=0.5257, MRR=0.6282, Precision=0.1183
+k=20: MAE=0.0193, ACC=0.5257, MRR=1.1442, Precision=0.2183
+Epoch 19 - Reg Loss: 0.0172, Cls Loss: 0.6457, Rank Loss: 0.0001
+Evaluating at epoch 19...
+Results per k:
+k=5: MAE=0.0189, ACC=0.5257, MRR=0.3442, Precision=0.0765
+k=10: MAE=0.0189, ACC=0.5257, MRR=0.6213, Precision=0.1232
+k=20: MAE=0.0189, ACC=0.5257, MRR=1.1434, Precision=0.2231
+Epoch 20 - Reg Loss: 0.0164, Cls Loss: 0.6465, Rank Loss: 0.0000
+Evaluating at epoch 20...
+Results per k:
+k=5: MAE=0.0203, ACC=0.5257, MRR=0.3383, Precision=0.0694
+k=10: MAE=0.0203, ACC=0.5257, MRR=0.6128, Precision=0.1205
+k=20: MAE=0.0203, ACC=0.5257, MRR=1.1292, Precision=0.2171
+
+✅ Best model saved to: C:\Project\FinGAT\Code\NetWeaver\results\saved_models\best_model_CAT_20251013_1626.pth
+   - Model: CAT
+   - Best MRR@10: 0.7233
+   - Epoch: 1
+
+⏱️  Training completed in 43.73 seconds (0.73 minutes)
+
+====================================================================================================
+TRAINING SUMMARY
+====================================================================================================
+Best Model Performance (MRR@10): 0.7233
+
+Detailed Results:
+k     MAE        Accuracy     MRR        Precision 
+--------------------------------------------------
+5     0.0381     0.5257       0.4064     0.0896    
+10    0.0381     0.5257       0.7233     0.1563    
+20    0.0381     0.5257       1.2224     0.2410    
+
+====================================================================================================
+RUNNING ANALYSIS
+====================================================================================================
+
+================================================================================
+📊 ANALYSIS CONFIGURATION
+================================================================================
+  Status: ENABLED ✅
+  Level:             full
+  Daily Top-K:       Yes
+  All Stocks:        Yes
+  Save CSV:          Yes
+  Days to Show:      5
+  K Values:          [5, 10, 20]
+================================================================================
+
+📊 Running comprehensive analysis...
+This may take a few minutes...
+
+
+====================================================================================================
+DAILY TOP STOCKS ANALYSIS
+====================================================================================================
+
+==========================================================================================
+Top-5 Analysis
+==========================================================================================
+
+🔸 FIRST 5 DAYS:
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 1 - Top 5 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. ZTS      Pred Ret:  0.0760 (↑) Real Ret:  0.0329 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 2. AMGN     Pred Ret:  0.0732 (↑) Real Ret:  0.0022 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 3. GILD     Pred Ret:  0.0704 (↑) Real Ret:  0.0024 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 4. PFE      Pred Ret:  0.0664 (↑) Real Ret:  0.0057 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 5. JNJ      Pred Ret:  0.0663 (↑) Real Ret: -0.0046 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 2 - Top 5 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. ZTS      Pred Ret:  0.0735 (↑) Real Ret:  0.0081 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 2. AMGN     Pred Ret:  0.0685 (↑) Real Ret:  0.0237 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 3. GILD     Pred Ret:  0.0683 (↑) Real Ret:  0.0079 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 4. JNJ      Pred Ret:  0.0633 (↑) Real Ret:  0.0047 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 5. PFE      Pred Ret:  0.0627 (↑) Real Ret:  0.0091 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 3 - Top 5 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. ZTS      Pred Ret:  0.0693 (↑) Real Ret: -0.0029 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 2. GILD     Pred Ret:  0.0651 (↑) Real Ret: -0.0112 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 3. AMGN     Pred Ret:  0.0623 (↑) Real Ret: -0.0088 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 4. JNJ      Pred Ret:  0.0586 (↑) Real Ret: -0.0152 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 5. PFE      Pred Ret:  0.0581 (↑) Real Ret: -0.0004 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 4 - Top 5 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. ZTS      Pred Ret:  0.0655 (↑) Real Ret: -0.0047 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 2. GILD     Pred Ret:  0.0626 (↑) Real Ret:  0.0047 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 3. AMGN     Pred Ret:  0.0585 (↑) Real Ret:  0.0125 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 4. PFE      Pred Ret:  0.0561 (↑) Real Ret:  0.0606 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 5. JNJ      Pred Ret:  0.0556 (↑) Real Ret:  0.0456 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 5 - Top 5 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. ZTS      Pred Ret:  0.0607 (↑) Real Ret:  0.0551 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 2. GILD     Pred Ret:  0.0602 (↑) Real Ret: -0.0027 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 3. AMGN     Pred Ret:  0.0543 (↑) Real Ret:  0.0037 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 4. JNJ      Pred Ret:  0.0524 (↑) Real Ret: -0.0083 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 5. PFE      Pred Ret:  0.0524 (↑) Real Ret:  0.0191 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+
+🔸 LAST 5 DAYS:
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 362 - Top 5 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. PYPL     Pred Ret:  0.0256 (↑) Real Ret:  0.0295 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 2. CRM      Pred Ret:  0.0251 (↑) Real Ret:  0.0225 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 3. TXN      Pred Ret:  0.0197 (↑) Real Ret:  0.0083 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 4. NOW      Pred Ret:  0.0129 (↑) Real Ret:  0.0005 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 5. INTC     Pred Ret:  0.0119 (↑) Real Ret: -0.0065 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 363 - Top 5 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. PYPL     Pred Ret:  0.0255 (↑) Real Ret:  0.0466 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 2. CRM      Pred Ret:  0.0249 (↑) Real Ret: -0.0246 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 3. TXN      Pred Ret:  0.0171 (↑) Real Ret: -0.0262 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 4. NOW      Pred Ret:  0.0121 (↑) Real Ret: -0.0094 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 5. AMD      Pred Ret:  0.0115 (↑) Real Ret:  0.0383 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 364 - Top 5 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. PYPL     Pred Ret:  0.0285 (↑) Real Ret:  0.0204 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 2. CRM      Pred Ret:  0.0280 (↑) Real Ret:  0.0029 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 3. TXN      Pred Ret:  0.0189 (↑) Real Ret:  0.0257 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 4. AMD      Pred Ret:  0.0140 (↑) Real Ret:  0.1137 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 5. NOW      Pred Ret:  0.0127 (↑) Real Ret:  0.0111 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 365 - Top 5 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. PYPL     Pred Ret:  0.0279 (↑) Real Ret: -0.0050 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 2. CRM      Pred Ret:  0.0258 (↑) Real Ret:  0.0204 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 3. TXN      Pred Ret:  0.0154 (↑) Real Ret: -0.0145 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 4. ACN      Pred Ret:  0.0125 (↑) Real Ret: -0.0037 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 5. AMD      Pred Ret:  0.0108 (↑) Real Ret: -0.0113 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 366 - Top 5 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. CRM      Pred Ret:  0.0257 (↑) Real Ret: -0.0149 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 2. PYPL     Pred Ret:  0.0255 (↑) Real Ret: -0.0780 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 3. TXN      Pred Ret:  0.0176 (↑) Real Ret: -0.0406 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 4. ACN      Pred Ret:  0.0138 (↑) Real Ret: -0.0440 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 5. NOW      Pred Ret:  0.0109 (↑) Real Ret: -0.0319 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+
+==========================================================================================
+📊 OVERALL STATISTICS (Top-5)
+==========================================================================================
+  Return Direction Accuracy: 52.57%
+  Classification Accuracy: 52.84%
+  Total Predictions: 1830
+
+──────────────────────────────────────────────────────────────────────────────────────────
+📈 STOCK-WISE ACCURACY (Top-5 selections)
+──────────────────────────────────────────────────────────────────────────────────────────
+Company    | Frequency | Return Acc | Cls Acc | Total Selections
+──────────────────────────────────────────────────────────────────────────────────────────
+CVS        |     33.6% |      54.5% |   61.8% |  123/366
+INTC       |     25.7% |      53.2% |   48.9% |   94/366
+GILD       |     25.4% |      47.3% |   54.8% |   93/366
+ABT        |     24.9% |      46.2% |   54.9% |   91/366
+MRNA       |     24.6% |      60.0% |   43.3% |   90/366
+MRK        |     21.6% |      53.2% |   55.7% |   79/366
+BMY        |     21.0% |      44.2% |   53.2% |   77/366
+DHR        |     20.5% |      64.0% |   53.3% |   75/366
+AMD        |     19.9% |      50.7% |   45.2% |   73/366
+CRM        |     19.7% |      59.7% |   56.9% |   72/366
+UNH        |     17.5% |      48.4% |   51.6% |   64/366
+PFE        |     17.2% |      61.9% |   63.5% |   63/366
+TMO        |     17.2% |      55.6% |   50.8% |   63/366
+INTU       |     16.7% |      41.0% |   44.3% |   61/366
+JNJ        |     12.8% |      59.6% |   59.6% |   47/366
+
+──────────────────────────────────────────────────────────────────────────────────────────
+🏭 SECTOR-WISE ACCURACY (Top-5 selections)
+──────────────────────────────────────────────────────────────────────────────────────────
+Sector          | Frequency | Return Acc | Cls Acc | Total Selections
+──────────────────────────────────────────────────────────────────────────────────────────
+Health Care     |     57.2% |      54.9% |   55.1% | 1047
+Technology      |     36.6% |      48.9% |   49.5% |  669
+Financials      |      3.6% |      47.7% |   56.9% |   65
+Consumer Staples |      1.6% |      51.7% |   62.1% |   29
+Consumer Discretionary |      1.1% |      70.0% |   20.0% |   20
+
+──────────────────────────────────────────────────────────────────────────────────────────
+🔝 Most Frequently Selected Stocks (Top-5)
+──────────────────────────────────────────────────────────────────────────────────────────
+  CVS       : 123/366 days ( 33.6%)
+  INTC      :  94/366 days ( 25.7%)
+  GILD      :  93/366 days ( 25.4%)
+  ABT       :  91/366 days ( 24.9%)
+  MRNA      :  90/366 days ( 24.6%)
+  MRK       :  79/366 days ( 21.6%)
+  BMY       :  77/366 days ( 21.0%)
+  DHR       :  75/366 days ( 20.5%)
+  AMD       :  73/366 days ( 19.9%)
+  CRM       :  72/366 days ( 19.7%)
+
+==========================================================================================
+Top-10 Analysis
+==========================================================================================
+
+🔸 FIRST 5 DAYS:
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 1 - Top 10 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. ZTS      Pred Ret:  0.0760 (↑) Real Ret:  0.0329 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 2. AMGN     Pred Ret:  0.0732 (↑) Real Ret:  0.0022 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 3. GILD     Pred Ret:  0.0704 (↑) Real Ret:  0.0024 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 4. PFE      Pred Ret:  0.0664 (↑) Real Ret:  0.0057 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 5. JNJ      Pred Ret:  0.0663 (↑) Real Ret: -0.0046 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 6. MDT      Pred Ret:  0.0624 (↑) Real Ret:  0.0062 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 7. VRTX     Pred Ret:  0.0614 (↑) Real Ret: -0.0006 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 8. ISRG     Pred Ret:  0.0595 (↑) Real Ret:  0.0059 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 9. ABT      Pred Ret:  0.0572 (↑) Real Ret:  0.0063 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+10. ABBV     Pred Ret:  0.0555 (↑) Real Ret: -0.0458 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 2 - Top 10 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. ZTS      Pred Ret:  0.0735 (↑) Real Ret:  0.0081 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 2. AMGN     Pred Ret:  0.0685 (↑) Real Ret:  0.0237 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 3. GILD     Pred Ret:  0.0683 (↑) Real Ret:  0.0079 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 4. JNJ      Pred Ret:  0.0633 (↑) Real Ret:  0.0047 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 5. PFE      Pred Ret:  0.0627 (↑) Real Ret:  0.0091 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 6. MDT      Pred Ret:  0.0593 (↑) Real Ret:  0.0140 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 7. VRTX     Pred Ret:  0.0582 (↑) Real Ret: -0.0032 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 8. ISRG     Pred Ret:  0.0575 (↑) Real Ret: -0.0032 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 9. ABT      Pred Ret:  0.0543 (↑) Real Ret: -0.0025 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+10. BSX      Pred Ret:  0.0521 (↑) Real Ret: -0.0092 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 3 - Top 10 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. ZTS      Pred Ret:  0.0693 (↑) Real Ret: -0.0029 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 2. GILD     Pred Ret:  0.0651 (↑) Real Ret: -0.0112 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 3. AMGN     Pred Ret:  0.0623 (↑) Real Ret: -0.0088 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 4. JNJ      Pred Ret:  0.0586 (↑) Real Ret: -0.0152 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 5. PFE      Pred Ret:  0.0581 (↑) Real Ret: -0.0004 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 6. ISRG     Pred Ret:  0.0548 (↑) Real Ret: -0.0094 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 7. MDT      Pred Ret:  0.0547 (↑) Real Ret: -0.0076 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 8. VRTX     Pred Ret:  0.0541 (↑) Real Ret: -0.0086 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 9. ABT      Pred Ret:  0.0521 (↑) Real Ret: -0.0121 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+10. BSX      Pred Ret:  0.0479 (↑) Real Ret: -0.0087 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 4 - Top 10 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. ZTS      Pred Ret:  0.0655 (↑) Real Ret: -0.0047 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 2. GILD     Pred Ret:  0.0626 (↑) Real Ret:  0.0047 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 3. AMGN     Pred Ret:  0.0585 (↑) Real Ret:  0.0125 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 4. PFE      Pred Ret:  0.0561 (↑) Real Ret:  0.0606 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 5. JNJ      Pred Ret:  0.0556 (↑) Real Ret:  0.0456 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 6. ISRG     Pred Ret:  0.0520 (↑) Real Ret:  0.0029 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 7. MDT      Pred Ret:  0.0508 (↑) Real Ret:  0.0081 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 8. VRTX     Pred Ret:  0.0505 (↑) Real Ret:  0.0238 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 9. ABT      Pred Ret:  0.0499 (↑) Real Ret:  0.0031 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+10. BMY      Pred Ret:  0.0463 (↑) Real Ret:  0.0061 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 5 - Top 10 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. ZTS      Pred Ret:  0.0607 (↑) Real Ret:  0.0551 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 2. GILD     Pred Ret:  0.0602 (↑) Real Ret: -0.0027 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 3. AMGN     Pred Ret:  0.0543 (↑) Real Ret:  0.0037 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 4. JNJ      Pred Ret:  0.0524 (↑) Real Ret: -0.0083 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 5. PFE      Pred Ret:  0.0524 (↑) Real Ret:  0.0191 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 6. ISRG     Pred Ret:  0.0500 (↑) Real Ret:  0.0160 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 7. MDT      Pred Ret:  0.0486 (↑) Real Ret:  0.0004 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 8. VRTX     Pred Ret:  0.0480 (↑) Real Ret: -0.0049 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 9. BMY      Pred Ret:  0.0479 (↑) Real Ret: -0.0117 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+10. ABT      Pred Ret:  0.0466 (↑) Real Ret: -0.0036 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+
+🔸 LAST 5 DAYS:
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 362 - Top 10 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. PYPL     Pred Ret:  0.0256 (↑) Real Ret:  0.0295 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 2. CRM      Pred Ret:  0.0251 (↑) Real Ret:  0.0225 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 3. TXN      Pred Ret:  0.0197 (↑) Real Ret:  0.0083 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 4. NOW      Pred Ret:  0.0129 (↑) Real Ret:  0.0005 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 5. INTC     Pred Ret:  0.0119 (↑) Real Ret: -0.0065 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 6. AMD      Pred Ret:  0.0113 (↑) Real Ret:  0.2371 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 7. QCOM     Pred Ret:  0.0101 (↑) Real Ret: -0.0033 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 8. ACN      Pred Ret:  0.0095 (↑) Real Ret:  0.0116 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 9. ZTS      Pred Ret:  0.0008 (↑) Real Ret: -0.0072 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+10. INTU     Pred Ret:  0.0003 (↑) Real Ret: -0.0145 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 363 - Top 10 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. PYPL     Pred Ret:  0.0255 (↑) Real Ret:  0.0466 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 2. CRM      Pred Ret:  0.0249 (↑) Real Ret: -0.0246 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 3. TXN      Pred Ret:  0.0171 (↑) Real Ret: -0.0262 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 4. NOW      Pred Ret:  0.0121 (↑) Real Ret: -0.0094 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 5. AMD      Pred Ret:  0.0115 (↑) Real Ret:  0.0383 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 6. ACN      Pred Ret:  0.0092 (↑) Real Ret:  0.0123 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 7. QCOM     Pred Ret:  0.0082 (↑) Real Ret: -0.0187 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 8. INTC     Pred Ret:  0.0052 (↑) Real Ret:  0.0159 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 9. INTU     Pred Ret:  0.0006 (↑) Real Ret: -0.0181 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+10. ZTS      Pred Ret: -0.0016 (↓) Real Ret: -0.0178 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 364 - Top 10 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. PYPL     Pred Ret:  0.0285 (↑) Real Ret:  0.0204 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 2. CRM      Pred Ret:  0.0280 (↑) Real Ret:  0.0029 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 3. TXN      Pred Ret:  0.0189 (↑) Real Ret:  0.0257 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 4. AMD      Pred Ret:  0.0140 (↑) Real Ret:  0.1137 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 5. NOW      Pred Ret:  0.0127 (↑) Real Ret:  0.0111 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 6. ACN      Pred Ret:  0.0122 (↑) Real Ret:  0.0070 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 7. QCOM     Pred Ret:  0.0116 (↑) Real Ret:  0.0140 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 8. INTU     Pred Ret:  0.0007 (↑) Real Ret: -0.0003 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 9. CMG      Pred Ret: -0.0002 (↓) Real Ret:  0.0007 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+10. ZTS      Pred Ret: -0.0015 (↓) Real Ret:  0.0050 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 365 - Top 10 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. PYPL     Pred Ret:  0.0279 (↑) Real Ret: -0.0050 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 2. CRM      Pred Ret:  0.0258 (↑) Real Ret:  0.0204 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 3. TXN      Pred Ret:  0.0154 (↑) Real Ret: -0.0145 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 4. ACN      Pred Ret:  0.0125 (↑) Real Ret: -0.0037 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 5. AMD      Pred Ret:  0.0108 (↑) Real Ret: -0.0113 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 6. NOW      Pred Ret:  0.0103 (↑) Real Ret:  0.0040 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 7. QCOM     Pred Ret:  0.0100 (↑) Real Ret: -0.0126 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 8. INTU     Pred Ret: -0.0011 (↓) Real Ret: -0.0178 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+ 9. CMG      Pred Ret: -0.0034 (↓) Real Ret: -0.0022 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+10. TGT      Pred Ret: -0.0043 (↓) Real Ret: -0.0142 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 366 - Top 10 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. CRM      Pred Ret:  0.0257 (↑) Real Ret: -0.0149 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 2. PYPL     Pred Ret:  0.0255 (↑) Real Ret: -0.0780 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 3. TXN      Pred Ret:  0.0176 (↑) Real Ret: -0.0406 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 4. ACN      Pred Ret:  0.0138 (↑) Real Ret: -0.0440 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 5. NOW      Pred Ret:  0.0109 (↑) Real Ret: -0.0319 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 6. QCOM     Pred Ret:  0.0107 (↑) Real Ret: -0.0729 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 7. INTU     Pred Ret:  0.0005 (↑) Real Ret: -0.0049 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 8. INTC     Pred Ret: -0.0014 (↓) Real Ret: -0.0378 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+ 9. AMD      Pred Ret: -0.0037 (↓) Real Ret: -0.0772 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+10. CMG      Pred Ret: -0.0062 (↓) Real Ret: -0.0262 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+
+==========================================================================================
+📊 OVERALL STATISTICS (Top-10)
+==========================================================================================
+  Return Direction Accuracy: 52.10%
+  Classification Accuracy: 52.98%
+  Total Predictions: 3660
+
+──────────────────────────────────────────────────────────────────────────────────────────
+📈 STOCK-WISE ACCURACY (Top-10 selections)
+──────────────────────────────────────────────────────────────────────────────────────────
+Company    | Frequency | Return Acc | Cls Acc | Total Selections
+──────────────────────────────────────────────────────────────────────────────────────────
+INTC       |     45.6% |      53.9% |   49.7% |  167/366
+CVS        |     44.0% |      50.3% |   57.1% |  161/366
+MRNA       |     43.7% |      55.6% |   46.9% |  160/366
+QCOM       |     37.4% |      51.1% |   51.1% |  137/366
+AMD        |     35.2% |      54.3% |   48.1% |  129/366
+GILD       |     33.3% |      48.4% |   59.8% |  122/366
+ABT        |     33.3% |      47.5% |   52.5% |  122/366
+INTU       |     32.0% |      44.4% |   45.3% |  117/366
+BMY        |     30.9% |      45.1% |   54.9% |  113/366
+MU         |     30.1% |      52.7% |   48.2% |  110/366
+UNH        |     27.3% |      47.0% |   49.0% |  100/366
+ZTS        |     26.8% |      57.1% |   50.0% |   98/366
+MRK        |     26.5% |      50.5% |   53.6% |   97/366
+JNJ        |     25.4% |      58.1% |   60.2% |   93/366
+DHR        |     24.9% |      59.3% |   54.9% |   91/366
+
+──────────────────────────────────────────────────────────────────────────────────────────
+🏭 SECTOR-WISE ACCURACY (Top-10 selections)
+──────────────────────────────────────────────────────────────────────────────────────────
+Sector          | Frequency | Return Acc | Cls Acc | Total Selections
+──────────────────────────────────────────────────────────────────────────────────────────
+Health Care     |     47.0% |      53.3% |   55.8% | 1720
+Technology      |     39.9% |      50.7% |   50.7% | 1459
+Financials      |      5.3% |      47.2% |   57.5% |  193
+Consumer Staples |      5.1% |      50.0% |   51.6% |  188
+Consumer Discretionary |      2.7% |      65.0% |   32.0% |  100
+
+──────────────────────────────────────────────────────────────────────────────────────────
+🔝 Most Frequently Selected Stocks (Top-10)
+──────────────────────────────────────────────────────────────────────────────────────────
+  INTC      : 167/366 days ( 45.6%)
+  CVS       : 161/366 days ( 44.0%)
+  MRNA      : 160/366 days ( 43.7%)
+  QCOM      : 137/366 days ( 37.4%)
+  AMD       : 129/366 days ( 35.2%)
+  GILD      : 122/366 days ( 33.3%)
+  ABT       : 122/366 days ( 33.3%)
+  INTU      : 117/366 days ( 32.0%)
+  BMY       : 113/366 days ( 30.9%)
+  MU        : 110/366 days ( 30.1%)
+
+==========================================================================================
+Top-20 Analysis
+==========================================================================================
+
+🔸 FIRST 5 DAYS:
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 1 - Top 20 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. ZTS      Pred Ret:  0.0760 (↑) Real Ret:  0.0329 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 2. AMGN     Pred Ret:  0.0732 (↑) Real Ret:  0.0022 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 3. GILD     Pred Ret:  0.0704 (↑) Real Ret:  0.0024 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 4. PFE      Pred Ret:  0.0664 (↑) Real Ret:  0.0057 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 5. JNJ      Pred Ret:  0.0663 (↑) Real Ret: -0.0046 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 6. MDT      Pred Ret:  0.0624 (↑) Real Ret:  0.0062 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 7. VRTX     Pred Ret:  0.0614 (↑) Real Ret: -0.0006 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 8. ISRG     Pred Ret:  0.0595 (↑) Real Ret:  0.0059 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 9. ABT      Pred Ret:  0.0572 (↑) Real Ret:  0.0063 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+10. ABBV     Pred Ret:  0.0555 (↑) Real Ret: -0.0458 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+11. BSX      Pred Ret:  0.0551 (↑) Real Ret: -0.0012 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+12. F        Pred Ret:  0.0515 (↑) Real Ret: -0.0195 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+13. BMY      Pred Ret:  0.0507 (↑) Real Ret:  0.0034 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+14. LLY      Pred Ret:  0.0443 (↑) Real Ret:  0.0119 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+15. NKE      Pred Ret:  0.0416 (↑) Real Ret:  0.0019 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+16. MO       Pred Ret:  0.0415 (↑) Real Ret: -0.0036 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+17. CRM      Pred Ret:  0.0411 (↑) Real Ret:  0.0042 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+18. CMG      Pred Ret:  0.0396 (↑) Real Ret:  0.0241 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+19. PM       Pred Ret:  0.0392 (↑) Real Ret: -0.0111 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+20. YUM      Pred Ret:  0.0392 (↑) Real Ret:  0.0015 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 2 - Top 20 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. ZTS      Pred Ret:  0.0735 (↑) Real Ret:  0.0081 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 2. AMGN     Pred Ret:  0.0685 (↑) Real Ret:  0.0237 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 3. GILD     Pred Ret:  0.0683 (↑) Real Ret:  0.0079 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 4. JNJ      Pred Ret:  0.0633 (↑) Real Ret:  0.0047 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 5. PFE      Pred Ret:  0.0627 (↑) Real Ret:  0.0091 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 6. MDT      Pred Ret:  0.0593 (↑) Real Ret:  0.0140 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 7. VRTX     Pred Ret:  0.0582 (↑) Real Ret: -0.0032 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 8. ISRG     Pred Ret:  0.0575 (↑) Real Ret: -0.0032 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 9. ABT      Pred Ret:  0.0543 (↑) Real Ret: -0.0025 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+10. BSX      Pred Ret:  0.0521 (↑) Real Ret: -0.0092 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+11. ABBV     Pred Ret:  0.0517 (↑) Real Ret:  0.0119 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+12. BMY      Pred Ret:  0.0483 (↑) Real Ret: -0.0046 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+13. F        Pred Ret:  0.0478 (↑) Real Ret: -0.0026 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+14. LLY      Pred Ret:  0.0432 (↑) Real Ret:  0.0050 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+15. CMG      Pred Ret:  0.0420 (↑) Real Ret:  0.0071 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+16. YUM      Pred Ret:  0.0387 (↑) Real Ret:  0.0099 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+17. NKE      Pred Ret:  0.0383 (↑) Real Ret: -0.0007 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+18. MO       Pred Ret:  0.0382 (↑) Real Ret:  0.0100 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+19. COST     Pred Ret:  0.0369 (↑) Real Ret: -0.0039 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+20. WMT      Pred Ret:  0.0367 (↑) Real Ret:  0.0014 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 3 - Top 20 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. ZTS      Pred Ret:  0.0693 (↑) Real Ret: -0.0029 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 2. GILD     Pred Ret:  0.0651 (↑) Real Ret: -0.0112 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 3. AMGN     Pred Ret:  0.0623 (↑) Real Ret: -0.0088 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 4. JNJ      Pred Ret:  0.0586 (↑) Real Ret: -0.0152 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 5. PFE      Pred Ret:  0.0581 (↑) Real Ret: -0.0004 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 6. ISRG     Pred Ret:  0.0548 (↑) Real Ret: -0.0094 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 7. MDT      Pred Ret:  0.0547 (↑) Real Ret: -0.0076 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 8. VRTX     Pred Ret:  0.0541 (↑) Real Ret: -0.0086 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 9. ABT      Pred Ret:  0.0521 (↑) Real Ret: -0.0121 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+10. BSX      Pred Ret:  0.0479 (↑) Real Ret: -0.0087 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+11. ABBV     Pred Ret:  0.0467 (↑) Real Ret:  0.0069 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+12. BMY      Pred Ret:  0.0466 (↑) Real Ret: -0.0157 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+13. CMG      Pred Ret:  0.0429 (↑) Real Ret: -0.0156 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+14. LLY      Pred Ret:  0.0401 (↑) Real Ret:  0.0595 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+15. F        Pred Ret:  0.0396 (↑) Real Ret: -0.0477 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+16. YUM      Pred Ret:  0.0385 (↑) Real Ret: -0.0135 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+17. WMT      Pred Ret:  0.0351 (↑) Real Ret: -0.0147 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+18. COST     Pred Ret:  0.0343 (↑) Real Ret: -0.0047 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+19. NKE      Pred Ret:  0.0340 (↑) Real Ret: -0.0191 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+20. MO       Pred Ret:  0.0336 (↑) Real Ret: -0.0003 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 4 - Top 20 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. ZTS      Pred Ret:  0.0655 (↑) Real Ret: -0.0047 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 2. GILD     Pred Ret:  0.0626 (↑) Real Ret:  0.0047 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 3. AMGN     Pred Ret:  0.0585 (↑) Real Ret:  0.0125 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 4. PFE      Pred Ret:  0.0561 (↑) Real Ret:  0.0606 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 5. JNJ      Pred Ret:  0.0556 (↑) Real Ret:  0.0456 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 6. ISRG     Pred Ret:  0.0520 (↑) Real Ret:  0.0029 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 7. MDT      Pred Ret:  0.0508 (↑) Real Ret:  0.0081 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 8. VRTX     Pred Ret:  0.0505 (↑) Real Ret:  0.0238 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 9. ABT      Pred Ret:  0.0499 (↑) Real Ret:  0.0031 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+10. BMY      Pred Ret:  0.0463 (↑) Real Ret:  0.0061 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+11. BSX      Pred Ret:  0.0436 (↑) Real Ret:  0.0047 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+12. ABBV     Pred Ret:  0.0432 (↑) Real Ret: -0.0057 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+13. YUM      Pred Ret:  0.0379 (↑) Real Ret: -0.0419 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+14. CMG      Pred Ret:  0.0371 (↑) Real Ret: -0.0066 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+15. LLY      Pred Ret:  0.0363 (↑) Real Ret: -0.0056 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+16. WMT      Pred Ret:  0.0333 (↑) Real Ret: -0.0084 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+17. COST     Pred Ret:  0.0320 (↑) Real Ret: -0.0009 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+18. NKE      Pred Ret:  0.0306 (↑) Real Ret: -0.0209 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+19. GM       Pred Ret:  0.0301 (↑) Real Ret: -0.0014 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+20. MO       Pred Ret:  0.0299 (↑) Real Ret:  0.0003 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 5 - Top 20 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. ZTS      Pred Ret:  0.0607 (↑) Real Ret:  0.0551 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 2. GILD     Pred Ret:  0.0602 (↑) Real Ret: -0.0027 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 3. AMGN     Pred Ret:  0.0543 (↑) Real Ret:  0.0037 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 4. JNJ      Pred Ret:  0.0524 (↑) Real Ret: -0.0083 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 5. PFE      Pred Ret:  0.0524 (↑) Real Ret:  0.0191 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 6. ISRG     Pred Ret:  0.0500 (↑) Real Ret:  0.0160 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 7. MDT      Pred Ret:  0.0486 (↑) Real Ret:  0.0004 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 8. VRTX     Pred Ret:  0.0480 (↑) Real Ret: -0.0049 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 9. BMY      Pred Ret:  0.0479 (↑) Real Ret: -0.0117 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+10. ABT      Pred Ret:  0.0466 (↑) Real Ret: -0.0036 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+11. ABBV     Pred Ret:  0.0412 (↑) Real Ret: -0.0056 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+12. BSX      Pred Ret:  0.0393 (↑) Real Ret: -0.0025 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+13. LLY      Pred Ret:  0.0352 (↑) Real Ret: -0.0268 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+14. YUM      Pred Ret:  0.0338 (↑) Real Ret: -0.0019 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+15. WMT      Pred Ret:  0.0313 (↑) Real Ret:  0.0145 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+16. COST     Pred Ret:  0.0298 (↑) Real Ret:  0.0141 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+17. GM       Pred Ret:  0.0287 (↑) Real Ret:  0.0043 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+18. CMG      Pred Ret:  0.0285 (↑) Real Ret:  0.0011 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+19. NKE      Pred Ret:  0.0275 (↑) Real Ret:  0.0229 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+20. MO       Pred Ret:  0.0259 (↑) Real Ret:  0.0036 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+
+🔸 LAST 5 DAYS:
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 362 - Top 20 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. PYPL     Pred Ret:  0.0256 (↑) Real Ret:  0.0295 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 2. CRM      Pred Ret:  0.0251 (↑) Real Ret:  0.0225 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 3. TXN      Pred Ret:  0.0197 (↑) Real Ret:  0.0083 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 4. NOW      Pred Ret:  0.0129 (↑) Real Ret:  0.0005 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 5. INTC     Pred Ret:  0.0119 (↑) Real Ret: -0.0065 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 6. AMD      Pred Ret:  0.0113 (↑) Real Ret:  0.2371 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 7. QCOM     Pred Ret:  0.0101 (↑) Real Ret: -0.0033 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 8. ACN      Pred Ret:  0.0095 (↑) Real Ret:  0.0116 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 9. ZTS      Pred Ret:  0.0008 (↑) Real Ret: -0.0072 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+10. INTU     Pred Ret:  0.0003 (↑) Real Ret: -0.0145 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+11. TGT      Pred Ret: -0.0027 (↓) Real Ret: -0.0008 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+12. CMG      Pred Ret: -0.0030 (↓) Real Ret: -0.0031 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+13. SBUX     Pred Ret: -0.0072 (↓) Real Ret: -0.0499 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+14. NKE      Pred Ret: -0.0103 (↓) Real Ret: -0.0106 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+15. MRNA     Pred Ret: -0.0106 (↓) Real Ret: -0.0333 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+16. UNH      Pred Ret: -0.0108 (↓) Real Ret: -0.0040 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+17. VRTX     Pred Ret: -0.0131 (↓) Real Ret: -0.0010 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+18. MRK      Pred Ret: -0.0139 (↓) Real Ret: -0.0044 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+19. DHR      Pred Ret: -0.0140 (↓) Real Ret: -0.0153 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+20. CI       Pred Ret: -0.0169 (↓) Real Ret: -0.0258 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 363 - Top 20 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. PYPL     Pred Ret:  0.0255 (↑) Real Ret:  0.0466 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 2. CRM      Pred Ret:  0.0249 (↑) Real Ret: -0.0246 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 3. TXN      Pred Ret:  0.0171 (↑) Real Ret: -0.0262 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 4. NOW      Pred Ret:  0.0121 (↑) Real Ret: -0.0094 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 5. AMD      Pred Ret:  0.0115 (↑) Real Ret:  0.0383 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 6. ACN      Pred Ret:  0.0092 (↑) Real Ret:  0.0123 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 7. QCOM     Pred Ret:  0.0082 (↑) Real Ret: -0.0187 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 8. INTC     Pred Ret:  0.0052 (↑) Real Ret:  0.0159 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 9. INTU     Pred Ret:  0.0006 (↑) Real Ret: -0.0181 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+10. ZTS      Pred Ret: -0.0016 (↓) Real Ret: -0.0178 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+11. CMG      Pred Ret: -0.0020 (↓) Real Ret: -0.0163 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+12. TGT      Pred Ret: -0.0028 (↓) Real Ret:  0.0035 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+13. SBUX     Pred Ret: -0.0076 (↓) Real Ret: -0.0100 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+14. NKE      Pred Ret: -0.0096 (↓) Real Ret: -0.0318 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+15. MRNA     Pred Ret: -0.0121 (↓) Real Ret: -0.0073 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+16. UNH      Pred Ret: -0.0137 (↓) Real Ret:  0.0136 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+17. VRTX     Pred Ret: -0.0154 (↓) Real Ret:  0.0183 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+18. MRK      Pred Ret: -0.0157 (↓) Real Ret: -0.0134 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+19. DHR      Pred Ret: -0.0177 (↓) Real Ret: -0.0139 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+20. DG       Pred Ret: -0.0191 (↓) Real Ret: -0.0120 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 364 - Top 20 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. PYPL     Pred Ret:  0.0285 (↑) Real Ret:  0.0204 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 2. CRM      Pred Ret:  0.0280 (↑) Real Ret:  0.0029 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 3. TXN      Pred Ret:  0.0189 (↑) Real Ret:  0.0257 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 4. AMD      Pred Ret:  0.0140 (↑) Real Ret:  0.1137 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 5. NOW      Pred Ret:  0.0127 (↑) Real Ret:  0.0111 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 6. ACN      Pred Ret:  0.0122 (↑) Real Ret:  0.0070 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 7. QCOM     Pred Ret:  0.0116 (↑) Real Ret:  0.0140 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 8. INTU     Pred Ret:  0.0007 (↑) Real Ret: -0.0003 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 9. CMG      Pred Ret: -0.0002 (↓) Real Ret:  0.0007 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+10. ZTS      Pred Ret: -0.0015 (↓) Real Ret:  0.0050 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+11. TGT      Pred Ret: -0.0016 (↓) Real Ret:  0.0124 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+12. INTC     Pred Ret: -0.0016 (↓) Real Ret:  0.0070 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+13. SBUX     Pred Ret: -0.0076 (↓) Real Ret: -0.0154 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+14. NKE      Pred Ret: -0.0085 (↓) Real Ret:  0.0026 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+15. MRNA     Pred Ret: -0.0136 (↓) Real Ret:  0.0212 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+16. UNH      Pred Ret: -0.0152 (↓) Real Ret:  0.0172 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+17. DG       Pred Ret: -0.0184 (↓) Real Ret:  0.0186 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+18. MRK      Pred Ret: -0.0185 (↓) Real Ret: -0.0138 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+19. VRTX     Pred Ret: -0.0199 (↓) Real Ret:  0.0265 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+20. DHR      Pred Ret: -0.0200 (↓) Real Ret: -0.0182 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 365 - Top 20 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. PYPL     Pred Ret:  0.0279 (↑) Real Ret: -0.0050 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 2. CRM      Pred Ret:  0.0258 (↑) Real Ret:  0.0204 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 3. TXN      Pred Ret:  0.0154 (↑) Real Ret: -0.0145 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 4. ACN      Pred Ret:  0.0125 (↑) Real Ret: -0.0037 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 5. AMD      Pred Ret:  0.0108 (↑) Real Ret: -0.0113 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 6. NOW      Pred Ret:  0.0103 (↑) Real Ret:  0.0040 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 7. QCOM     Pred Ret:  0.0100 (↑) Real Ret: -0.0126 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 8. INTU     Pred Ret: -0.0011 (↓) Real Ret: -0.0178 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+ 9. CMG      Pred Ret: -0.0034 (↓) Real Ret: -0.0022 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+10. TGT      Pred Ret: -0.0043 (↓) Real Ret: -0.0142 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+11. INTC     Pred Ret: -0.0049 (↓) Real Ret:  0.0099 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+12. ZTS      Pred Ret: -0.0053 (↓) Real Ret: -0.0007 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+13. NKE      Pred Ret: -0.0101 (↓) Real Ret: -0.0149 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+14. SBUX     Pred Ret: -0.0110 (↓) Real Ret: -0.0032 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+15. UNH      Pred Ret: -0.0189 (↓) Real Ret: -0.0060 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+16. MRNA     Pred Ret: -0.0190 (↓) Real Ret: -0.0140 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+17. DG       Pred Ret: -0.0208 (↓) Real Ret:  0.0052 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+18. NFLX     Pred Ret: -0.0237 (↓) Real Ret:  0.0139 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+19. DLTR     Pred Ret: -0.0245 (↓) Real Ret:  0.0135 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+20. META     Pred Ret: -0.0246 (↓) Real Ret:  0.0218 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 366 - Top 20 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. CRM      Pred Ret:  0.0257 (↑) Real Ret: -0.0149 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 2. PYPL     Pred Ret:  0.0255 (↑) Real Ret: -0.0780 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 3. TXN      Pred Ret:  0.0176 (↑) Real Ret: -0.0406 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 4. ACN      Pred Ret:  0.0138 (↑) Real Ret: -0.0440 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 5. NOW      Pred Ret:  0.0109 (↑) Real Ret: -0.0319 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 6. QCOM     Pred Ret:  0.0107 (↑) Real Ret: -0.0729 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 7. INTU     Pred Ret:  0.0005 (↑) Real Ret: -0.0049 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 8. INTC     Pred Ret: -0.0014 (↓) Real Ret: -0.0378 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+ 9. AMD      Pred Ret: -0.0037 (↓) Real Ret: -0.0772 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+10. CMG      Pred Ret: -0.0062 (↓) Real Ret: -0.0262 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+11. ZTS      Pred Ret: -0.0070 (↓) Real Ret: -0.0159 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+12. TGT      Pred Ret: -0.0071 (↓) Real Ret: -0.0401 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+13. NKE      Pred Ret: -0.0113 (↓) Real Ret: -0.0417 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+14. SBUX     Pred Ret: -0.0125 (↓) Real Ret: -0.0165 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+15. DG       Pred Ret: -0.0215 (↓) Real Ret:  0.0056 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+16. NFLX     Pred Ret: -0.0217 (↓) Real Ret: -0.0089 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+17. META     Pred Ret: -0.0218 (↓) Real Ret: -0.0385 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+18. UNH      Pred Ret: -0.0225 (↓) Real Ret: -0.0359 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+19. MRNA     Pred Ret: -0.0254 (↓) Real Ret: -0.0254 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+20. DLTR     Pred Ret: -0.0256 (↓) Real Ret: -0.0158 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+
+==========================================================================================
+📊 OVERALL STATISTICS (Top-20)
+==========================================================================================
+  Return Direction Accuracy: 51.69%
+  Classification Accuracy: 53.13%
+  Total Predictions: 7320
+
+──────────────────────────────────────────────────────────────────────────────────────────
+📈 STOCK-WISE ACCURACY (Top-20 selections)
+──────────────────────────────────────────────────────────────────────────────────────────
+Company    | Frequency | Return Acc | Cls Acc | Total Selections
+──────────────────────────────────────────────────────────────────────────────────────────
+MRNA       |     72.7% |      56.4% |   45.9% |  266/366
+INTC       |     63.9% |      54.3% |   51.3% |  234/366
+MU         |     54.6% |      46.0% |   54.5% |  200/366
+CVS        |     54.1% |      52.0% |   56.1% |  198/366
+MRK        |     51.9% |      55.3% |   51.1% |  190/366
+QCOM       |     51.1% |      50.8% |   51.3% |  187/366
+AMD        |     48.9% |      57.0% |   50.3% |  179/366
+ZTS        |     45.6% |      55.1% |   51.5% |  167/366
+CRM        |     44.0% |      54.0% |   54.0% |  161/366
+DHR        |     42.3% |      60.6% |   52.9% |  155/366
+INTU       |     42.1% |      47.4% |   48.1% |  154/366
+JNJ        |     41.8% |      57.5% |   54.2% |  153/366
+BMY        |     41.8% |      45.1% |   54.9% |  153/366
+ABT        |     39.3% |      47.2% |   52.8% |  144/366
+GOOGL      |     38.0% |      52.5% |   56.1% |  139/366
+
+──────────────────────────────────────────────────────────────────────────────────────────
+🏭 SECTOR-WISE ACCURACY (Top-20 selections)
+──────────────────────────────────────────────────────────────────────────────────────────
+Sector          | Frequency | Return Acc | Cls Acc | Total Selections
+──────────────────────────────────────────────────────────────────────────────────────────
+Technology      |     37.9% |      49.5% |   52.9% | 2771
+Health Care     |     36.7% |      52.9% |   55.0% | 2686
+Consumer Discretionary |      9.8% |      56.7% |   43.5% |  720
+Financials      |      7.9% |      51.5% |   58.5% |  579
+Consumer Staples |      7.7% |      50.4% |   52.0% |  564
+
+──────────────────────────────────────────────────────────────────────────────────────────
+🔝 Most Frequently Selected Stocks (Top-20)
+──────────────────────────────────────────────────────────────────────────────────────────
+  MRNA      : 266/366 days ( 72.7%)
+  INTC      : 234/366 days ( 63.9%)
+  MU        : 200/366 days ( 54.6%)
+  CVS       : 198/366 days ( 54.1%)
+  MRK       : 190/366 days ( 51.9%)
+  QCOM      : 187/366 days ( 51.1%)
+  AMD       : 179/366 days ( 48.9%)
+  ZTS       : 167/366 days ( 45.6%)
+  CRM       : 161/366 days ( 44.0%)
+  DHR       : 155/366 days ( 42.3%)
+
+====================================================================================================
+🌟 COMPREHENSIVE ALL-STOCKS ALL-DAYS DISTRIBUTION
+====================================================================================================
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Real Returns Distribution:
+──────────────────────────────────────────────────────────────────────────────────────────
+  Positive Returns:  19116 ( 52.2%)
+  Negative Returns:  17359 ( 47.4%)
+  Zero Returns:        125 (  0.3%)
+  Mean Return:          0.000562
+  Std Return:           0.019791
+  Min Return:          -0.321461
+  Max Return:           0.359492
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Real Direction Distribution:
+──────────────────────────────────────────────────────────────────────────────────────────
+  Up Movements:    19241 ( 52.6%)
+  Down Movements:  17359 ( 47.4%)
+
+====================================================================================================
+🌟 COMPLETE ALL-STOCKS ALL-DAYS PERFORMANCE ANALYSIS
+====================================================================================================
+
+🔄 Running predictions for all test days...
+✅ Predictions completed: (366, 100)
+
+==========================================================================================
+📊 OVERALL PERFORMANCE METRICS
+==========================================================================================
+  Return Direction Accuracy:  49.68%
+  Classification Accuracy:    52.57%
+  Mean Absolute Error (MAE):     0.038142
+  Total Predictions:               36,600
+
+──────────────────────────────────────────────────────────────────────────────────────────
+📅 TOP 10 BEST DAYS (Return Direction Accuracy)
+──────────────────────────────────────────────────────────────────────────────────────────
+Rank  Day   |  Return Acc |   Cls Acc |        MAE |  Avg Actual
+──────────────────────────────────────────────────────────────────────────────────────────
+   1. Day 164 |      96.0% |     5.0% |    0.03063 |    -0.02401
+   2. Day 236 |      94.0% |     5.0% |    0.02553 |    -0.05147
+   3. Day 304 |      88.0% |    13.0% |    0.04230 |    -0.01206
+   4. Day 284 |      87.0% |     9.0% |    0.02848 |    -0.01389
+   5. Day 113 |      84.0% |    17.0% |    0.04349 |    -0.00853
+   6. Day 286 |      84.0% |    15.0% |    0.02918 |    -0.01030
+   7. Day 333 |      84.0% |    14.0% |    0.04779 |    -0.00903
+   8. Day 123 |      83.0% |    17.0% |    0.04360 |    -0.00875
+   9. Day 268 |      82.0% |     5.0% |    0.02348 |    -0.01839
+  10. Day 346 |      82.0% |    18.0% |    0.05130 |    -0.00814
+
+──────────────────────────────────────────────────────────────────────────────────────────
+📅 TOP 10 WORST DAYS (Return Direction Accuracy)
+──────────────────────────────────────────────────────────────────────────────────────────
+Rank  Day   |  Return Acc |   Cls Acc |        MAE |  Avg Actual
+──────────────────────────────────────────────────────────────────────────────────────────
+   1. Day 211 |       7.0% |    93.0% |    0.06540 |     0.01443
+   2. Day 239 |       9.0% |    98.0% |    0.10850 |     0.07177
+   3. Day 168 |      13.0% |    92.0% |    0.04432 |     0.00922
+   4. Day 134 |      14.0% |    87.0% |    0.04793 |     0.00997
+   5. Day 222 |      14.0% |    86.0% |    0.05747 |     0.01041
+   6. Day  88 |      15.0% |    85.0% |    0.05436 |     0.00881
+   7. Day 146 |      15.0% |    86.0% |    0.05832 |     0.01047
+   8. Day 271 |      15.0% |    90.0% |    0.05255 |     0.01709
+   9. Day 318 |      15.0% |    90.0% |    0.05866 |     0.01146
+  10. Day 345 |      15.0% |    85.0% |    0.06712 |     0.01103
+
+==========================================================================================
+📈 INDIVIDUAL STOCK PERFORMANCE
+==========================================================================================
+Company    | Return Acc |  Cls Acc |        MAE |  Avg Pred |  Avg Actual | Best | Worst | Sector         
+──────────────────────────────────────────────────────────────────────────────────────────
+MRNA       |      57.1% |    45.9% |    0.03220 |  -0.01013 |    -0.00289 |    1 |     4 | Health Care    
+PFE        |      56.6% |    50.8% |    0.03320 |  -0.01915 |     0.00034 |    1 |     3 | Health Care    
+TMO        |      56.3% |    47.5% |    0.03426 |  -0.02112 |    -0.00006 |    1 |     3 | Health Care    
+DHR        |      56.0% |    51.1% |    0.03183 |  -0.02192 |    -0.00033 |    1 |     3 | Health Care    
+TFC        |      55.7% |    49.7% |    0.04013 |  -0.03409 |     0.00066 |    1 |     3 | Financials     
+INTC       |      55.2% |    47.5% |    0.03052 |  -0.00719 |     0.00089 |    5 |     1 | Technology     
+PNC        |      54.9% |    51.4% |    0.04009 |  -0.03418 |     0.00069 |    4 |     1 | Financials     
+MRK        |      54.4% |    48.4% |    0.02451 |  -0.01344 |    -0.00086 |    1 |     2 | Health Care    
+SJM        |      53.8% |    47.8% |    0.04289 |  -0.03800 |     0.00005 |    2 |     1 | Consumer Staples
+ZTS        |      53.6% |    51.4% |    0.02877 |  -0.01612 |    -0.00007 |    1 |     3 | Health Care    
+CMG        |      53.6% |    47.5% |    0.03357 |  -0.02933 |    -0.00099 |    1 |     3 | Consumer Discretionary
+DG         |      53.3% |    47.3% |    0.02891 |  -0.02210 |    -0.00048 |    6 |     1 | Consumer Discretionary
+TXN        |      53.0% |    52.5% |    0.02938 |  -0.02015 |     0.00033 |    1 |     3 | Technology     
+CRM        |      52.7% |    52.5% |    0.03045 |  -0.01721 |    -0.00006 |    1 |     3 | Technology     
+USB        |      52.7% |    51.4% |    0.03993 |  -0.03291 |     0.00060 |    1 |     3 | Financials     
+SPGI       |      52.5% |    54.1% |    0.04097 |  -0.03566 |     0.00055 |    1 |     2 | Financials     
+CPB        |      52.5% |    47.5% |    0.03723 |  -0.03439 |    -0.00080 |    2 |     1 | Consumer Staples
+CAG        |      52.5% |    47.3% |    0.03747 |  -0.03550 |    -0.00109 |    2 |     1 | Consumer Staples
+META       |      52.2% |    53.0% |    0.03011 |  -0.02089 |     0.00153 |    1 |     2 | Technology     
+CI         |      51.9% |    51.9% |    0.02927 |  -0.02306 |    -0.00023 |    2 |     1 | Health Care    
+BAC        |      51.9% |    53.3% |    0.04097 |  -0.03556 |     0.00091 |    6 |     1 | Financials     
+CL         |      51.9% |    48.4% |    0.04365 |  -0.04316 |    -0.00022 |    1 |     2 | Consumer Staples
+ACN        |      51.6% |    49.7% |    0.02642 |  -0.01575 |    -0.00048 |    5 |     1 | Technology     
+AMD        |      51.4% |    50.8% |    0.03120 |  -0.01287 |     0.00150 |    1 |     3 | Technology     
+HD         |      51.4% |    48.4% |    0.04061 |  -0.03719 |     0.00053 |    1 |     3 | Consumer Discretionary
+PEP        |      51.4% |    48.6% |    0.03836 |  -0.03308 |    -0.00022 |    2 |     1 | Consumer Staples
+ABBV       |      51.1% |    52.7% |    0.04314 |  -0.03031 |     0.00114 |    2 |     1 | Health Care    
+FIS        |      51.1% |    52.2% |    0.03517 |  -0.03016 |     0.00008 |    5 |     1 | Financials     
+DLTR       |      51.1% |    48.6% |    0.03212 |  -0.02309 |    -0.00050 |    1 |     2 | Consumer Discretionary
+TGT        |      51.1% |    47.3% |    0.02977 |  -0.02323 |    -0.00135 |    1 |     2 | Consumer Discretionary
+MDT        |      50.8% |    56.8% |    0.04480 |  -0.03075 |     0.00071 |    1 |     3 | Health Care    
+BRK-B      |      50.8% |    53.8% |    0.04207 |  -0.03738 |     0.00058 |    4 |     1 | Financials     
+SBUX       |      50.8% |    48.6% |    0.03540 |  -0.03038 |     0.00010 |    1 |     4 | Consumer Discretionary
+ROST       |      50.8% |    50.0% |    0.03686 |  -0.03205 |     0.00047 |    1 |     2 | Consumer Discretionary
+ICE        |      50.5% |    53.3% |    0.03991 |  -0.03547 |     0.00060 |    6 |     1 | Financials     
+MDLZ       |      50.5% |    49.7% |    0.03756 |  -0.03486 |    -0.00019 |    2 |     1 | Consumer Staples
+CLX        |      50.5% |    50.0% |    0.04237 |  -0.03739 |    -0.00035 |    2 |     1 | Consumer Staples
+ADI        |      50.3% |    51.1% |    0.02909 |  -0.02058 |     0.00071 |    1 |     3 | Technology     
+UNH        |      50.3% |    52.2% |    0.03578 |  -0.02063 |    -0.00045 |    1 |     2 | Health Care    
+ISRG       |      50.3% |    54.1% |    0.04449 |  -0.03529 |     0.00058 |    1 |     2 | Health Care    
+TSN        |      50.3% |    49.7% |    0.04627 |  -0.04379 |    -0.00019 |    2 |     1 | Consumer Staples
+JNJ        |      50.0% |    56.3% |    0.03862 |  -0.02289 |     0.00091 |    2 |     1 | Health Care    
+GS         |      50.0% |    56.6% |    0.04152 |  -0.03563 |     0.00191 |    1 |     3 | Financials     
+TSLA       |      50.0% |    51.4% |    0.05292 |  -0.03979 |     0.00333 |    2 |     1 | Consumer Discretionary
+KO         |      50.0% |    52.2% |    0.04674 |  -0.04363 |     0.00039 |    2 |     1 | Consumer Staples
+GIS        |      50.0% |    49.7% |    0.03718 |  -0.03385 |    -0.00075 |    3 |     1 | Consumer Staples
+QCOM       |      49.7% |    52.2% |    0.02674 |  -0.01509 |     0.00024 |    1 |     3 | Technology     
+NOW        |      49.7% |    51.9% |    0.03110 |  -0.02060 |     0.00089 |    1 |     2 | Technology     
+AXP        |      49.7% |    53.8% |    0.04236 |  -0.03659 |     0.00100 |    2 |     1 | Financials     
+NKE        |      49.7% |    49.7% |    0.02705 |  -0.01923 |    -0.00060 |    1 |     2 | Consumer Discretionary
+YUM        |      49.7% |    50.0% |    0.04036 |  -0.03643 |     0.00017 |    1 |     3 | Consumer Discretionary
+GOOGL      |      49.5% |    55.5% |    0.02708 |  -0.01862 |     0.00134 |    1 |     2 | Technology     
+WFC        |      49.5% |    53.0% |    0.03988 |  -0.03353 |     0.00099 |    4 |     1 | Financials     
+MMC        |      49.5% |    55.2% |    0.03392 |  -0.02964 |     0.00019 |    2 |     1 | Financials     
+TJX        |      49.5% |    52.7% |    0.03998 |  -0.03605 |     0.00115 |    5 |     1 | Consumer Discretionary
+COST       |      49.5% |    52.2% |    0.04809 |  -0.04502 |     0.00080 |    1 |     2 | Consumer Staples
+VRTX       |      49.2% |    55.2% |    0.03797 |  -0.03143 |     0.00028 |    4 |     1 | Health Care    
+CB         |      49.2% |    52.7% |    0.04009 |  -0.03551 |     0.00051 |    2 |     1 | Financials     
+AMGN       |      48.9% |    54.4% |    0.03974 |  -0.02965 |     0.00048 |    1 |     3 | Health Care    
+BSX        |      48.9% |    54.4% |    0.04761 |  -0.03847 |     0.00081 |    4 |     1 | Health Care    
+LOW        |      48.9% |    50.8% |    0.04046 |  -0.03657 |     0.00020 |    2 |     1 | Consumer Discretionary
+EBAY       |      48.9% |    53.8% |    0.04239 |  -0.03643 |     0.00175 |    1 |     3 | Consumer Discretionary
+COF        |      48.6% |    53.3% |    0.04022 |  -0.03309 |     0.00121 |    1 |     2 | Financials     
+PG         |      48.6% |    53.0% |    0.04593 |  -0.04484 |    -0.00008 |    2 |     1 | Consumer Staples
+AMZN       |      48.4% |    52.2% |    0.04503 |  -0.03950 |     0.00081 |    1 |     3 | Consumer Discretionary
+KHC        |      48.4% |    50.3% |    0.03626 |  -0.03227 |    -0.00083 |    2 |     1 | Consumer Staples
+KMB        |      48.4% |    52.5% |    0.04606 |  -0.04493 |    -0.00014 |    2 |     1 | Consumer Staples
+AON        |      48.1% |    53.3% |    0.04261 |  -0.03445 |     0.00057 |    3 |     1 | Financials     
+BKNG       |      48.1% |    55.5% |    0.04519 |  -0.04027 |     0.00124 |    1 |     2 | Consumer Discretionary
+AAPL       |      47.8% |    57.1% |    0.02838 |  -0.02015 |     0.00121 |    2 |     1 | Technology     
+AVGO       |      47.8% |    54.1% |    0.03812 |  -0.02249 |     0.00317 |    1 |     2 | Technology     
+CVS        |      47.8% |    55.5% |    0.03567 |  -0.01399 |     0.00083 |    2 |     1 | Health Care    
+ADP        |      47.8% |    54.1% |    0.04128 |  -0.03510 |     0.00055 |    2 |     1 | Financials     
+INTU       |      47.5% |    50.8% |    0.03012 |  -0.01937 |     0.00028 |    1 |     3 | Technology     
+HSY        |      47.5% |    51.1% |    0.04056 |  -0.03348 |     0.00034 |    2 |     1 | Consumer Staples
+MSFT       |      47.3% |    55.7% |    0.02923 |  -0.02139 |     0.00081 |    1 |     2 | Technology     
+ABT        |      47.3% |    53.0% |    0.04750 |  -0.03330 |     0.00074 |    1 |     2 | Health Care    
+WMT        |      47.3% |    56.3% |    0.04838 |  -0.04207 |     0.00158 |    2 |     1 | Consumer Staples
+NVDA       |      47.0% |    54.4% |    0.03605 |  -0.02015 |     0.00272 |    1 |     3 | Technology     
+LLY        |      47.0% |    54.9% |    0.03926 |  -0.03094 |     0.00071 |    1 |     4 | Health Care    
+BMY        |      47.0% |    52.5% |    0.04377 |  -0.02319 |     0.00033 |    1 |     2 | Health Care    
+V          |      47.0% |    56.3% |    0.03784 |  -0.03130 |     0.00073 |    5 |     1 | Financials     
+ORCL       |      46.7% |    55.7% |    0.03469 |  -0.02197 |     0.00310 |    1 |     2 | Technology     
+PYPL       |      46.7% |    52.7% |    0.03328 |  -0.02076 |     0.00050 |    1 |     4 | Technology     
+MA         |      46.7% |    55.5% |    0.04094 |  -0.03468 |     0.00062 |    1 |     2 | Financials     
+GM         |      46.7% |    55.5% |    0.04196 |  -0.03536 |     0.00081 |    1 |     3 | Consumer Discretionary
+K          |      46.7% |    54.9% |    0.05038 |  -0.04225 |     0.00115 |    2 |     1 | Consumer Staples
+IBM        |      46.4% |    58.5% |    0.02941 |  -0.02203 |     0.00163 |    2 |     1 | Technology     
+CME        |      46.2% |    56.6% |    0.03683 |  -0.02959 |     0.00088 |    3 |     1 | Financials     
+MCD        |      46.2% |    51.9% |    0.03845 |  -0.03559 |     0.00037 |    2 |     1 | Consumer Discretionary
+AZO        |      46.2% |    53.6% |    0.04132 |  -0.03712 |     0.00098 |    1 |     3 | Consumer Discretionary
+F          |      45.9% |    55.7% |    0.03647 |  -0.02957 |     0.00016 |    4 |     1 | Consumer Discretionary
+MU         |      45.4% |    54.1% |    0.03614 |  -0.01723 |     0.00203 |    1 |     2 | Technology     
+MO         |      45.4% |    58.5% |    0.04864 |  -0.04315 |     0.00153 |    2 |     1 | Consumer Staples
+CHD        |      45.4% |    53.6% |    0.04299 |  -0.04090 |    -0.00042 |    2 |     1 | Consumer Staples
+GILD       |      45.1% |    57.1% |    0.04926 |  -0.03283 |     0.00188 |    1 |     3 | Health Care    
+JPM        |      44.8% |    57.4% |    0.04114 |  -0.03579 |     0.00143 |    1 |     2 | Financials     
+ORLY       |      44.8% |    54.6% |    0.04180 |  -0.03794 |     0.00110 |    5 |     1 | Consumer Discretionary
+NFLX       |      44.3% |    54.6% |    0.03164 |  -0.02329 |     0.00228 |    4 |     1 | Technology     
+PM         |      44.0% |    61.5% |    0.04789 |  -0.04152 |     0.00169 |    2 |     1 | Consumer Staples
+
+==========================================================================================
+🏭 SECTOR-WISE PERFORMANCE
+==========================================================================================
+Sector               | Count |  Return Acc |   Cls Acc |        MAE
+──────────────────────────────────────────────────────────────────────────────────────────
+Health Care          |    20 |      51.0% |    52.8% |    0.03808
+Financials           |    20 |      49.9% |    53.8% |    0.03989
+Consumer Discretionary |    20 |      49.2% |    51.3% |    0.03853
+Consumer Staples     |    20 |      49.2% |    51.7% |    0.04324
+Technology           |    20 |      49.1% |    53.2% |    0.03096
+
+==========================================================================================
+💹 REAL RETURNS DISTRIBUTION
+==========================================================================================
+  Positive:  19116 ( 52.2%)
+  Negative:  17359 ( 47.4%)
+  Zero:        125 (  0.3%)
+  Mean:         0.000562
+  Std:          0.019791
+  Min:         -0.321461
+  Max:          0.359492
+
+====================================================================================================
+🎯 FINAL ANALYSIS SUMMARY
+====================================================================================================
+
+📊 Model Performance Summary:
+  Average Return Direction Accuracy:  49.68%
+  Average Classification Accuracy:    52.57%
+  Stocks with >60% Return Accuracy:     0 / 100
+  Stocks with >70% Return Accuracy:     0 / 100
+  Number of Sectors:                      5
+  Best Performing Sector:  Health Care     (51.0%)
+  Worst Performing Sector: Technology      (49.1%)
+  Total Test Days:                      366
+  Best Daily Return Accuracy:          96.0%
+  Worst Daily Return Accuracy:          7.0%
+
+✅ Analysis completed successfully
+
+====================================================================================================
+⏱️  Total execution time: 46.69 seconds (0.78 minutes)
+End Time: 2025-10-13 16:26:49
+====================================================================================================
+✅ TRAINING AND ANALYSIS COMPLETED SUCCESSFULLY!
+====================================================================================================

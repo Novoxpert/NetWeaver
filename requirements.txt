@@ -1,0 +1,30 @@
+# PyTorch + CUDA (install first for dependency resolution)
+torch==2.0.1+cu118
+torchvision==0.15.2+cu118
+-f https://download.pytorch.org/whl/cu118/torch_stable.html
+
+# NumPy - FIXED: Use 1.x for PyTorch Geometric compatibility
+numpy>=1.21.0,<2.0
+
+# PyTorch Geometric - install after NumPy
+torch-geometric>=2.3.0
+
+# Scientific Computing
+pandas>=1.4.0,<2.1.0
+scikit-learn>=1.1.0,<1.4.0
+
+# Financial Data APIs
+yfinance>=0.1.87
+alpha-vantage>=2.3.1
+
+# Visualization
+matplotlib>=3.5.0,<3.8.0
+
+# Network & API
+requests>=2.28.0
+websocket-client>=1.4.0
+networkx>=2.8,<4.0
+
+# Additional dependencies that might be needed
+scipy>=1.8.0,<1.12.0
+tqdm>=4.64.0
