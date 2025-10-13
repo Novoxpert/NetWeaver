@@ -1,3 +1,3 @@
 [submodule "apps/Financial-GraphAttention"]
 	path = apps/Financial-GraphAttention
-	url = https://github.com/NovoXpertCo/Financial-GraphAttention
+	url = https://github.com/NovoXpertCo/Financial-GraphAttention.git
