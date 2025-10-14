@@ -28,6 +28,19 @@ from parse_arg import parse_basic_args
 from utils.data_utils import get_sector_info
 from utils.training_logger import setup_training_logger, restore_logger
 
+# Import metrics module
+try:
+    from utils.metrics_utils import (
+        calculate_daily_mrr,
+        calculate_daily_precision, 
+        calculate_daily_irr,
+        calculate_daily_accuracy
+    )
+    METRICS_AVAILABLE = True
+except ImportError:
+    METRICS_AVAILABLE = False
+    print("⚠️  Warning: metrics_utils not found. Using fallback metrics.")
+
 # Try to import analysis utilities (optional)
 try:
     from utils.analysis_utils import run_complete_analysis
@@ -35,6 +48,40 @@ try:
 except ImportError:
     ANALYSIS_AVAILABLE = False
     print("⚠️  Warning: analysis_utils not found. Analysis features will be disabled.")
+
+
+# ============================================================================
+# FALLBACK METRICS (if metrics_utils is not available)
+# ============================================================================
+
+if not METRICS_AVAILABLE:
+    def calculate_daily_mrr(actual, pred, k=5):
+        pred_ranking = np.argsort(pred)[::-1]
+        actual_ranking = np.argsort(actual)[::-1]
+        mrr = 0.0
+        for i in range(min(k, len(actual_ranking))):
+            actual_best_stock = actual_ranking[i]
+            pred_rank = np.where(pred_ranking == actual_best_stock)[0][0] + 1
+            mrr += 1.0 / pred_rank
+        return mrr / k
+
+    def calculate_daily_precision(actual, pred, k=5):
+        pred_top_k = set(np.argsort(pred)[-k:])
+        actual_top_k = set(np.argsort(actual)[-k:])
+        intersection = len(pred_top_k.intersection(actual_top_k))
+        return intersection / k
+
+    def calculate_daily_irr(actual, pred, k=5):
+        pred_top_k_indices = np.argsort(pred)[-k:]
+        actual_top_k_indices = np.argsort(actual)[-k:]
+        actual_top_k_return = np.sum(actual[actual_top_k_indices])
+        pred_top_k_return = np.sum(actual[pred_top_k_indices])
+        return actual_top_k_return - pred_top_k_return
+
+    def calculate_daily_accuracy(actual_cls, pred_cls):
+        pred_binary = (pred_cls > 0.5).astype(int)
+        actual_binary = actual_cls.astype(int)
+        return np.mean(pred_binary == actual_binary)
 
 
 # ============================================================================
@@ -220,95 +267,6 @@ def load_training_data(processed_data_dir, raw_data_dir):
         "outer_edge": outer_edge,
     }
 
-
-# ============================================================================
-# EVALUATION METRICS
-# ============================================================================
-
-def calculate_daily_mrr(actual, pred, k=5):
-    """
-    Calculate Mean Reciprocal Rank for a single day.
-    
-    Measures how well the predicted ranking matches the actual top performers.
-    Higher values indicate better ranking quality.
-    
-    Args:
-        actual (np.ndarray): Actual return values for all stocks (shape: [num_stocks])
-        pred (np.ndarray): Predicted return values for all stocks
-        k (int): Number of top stocks to consider
-        
-    Returns:
-        float: MRR score (0 to 1)
-    """
-    pred_ranking = np.argsort(pred)[::-1]
-    actual_ranking = np.argsort(actual)[::-1]
-    
-    mrr = 0.0
-    for i in range(min(k, len(actual_ranking))):
-        actual_best_stock = actual_ranking[i]
-        pred_rank = np.where(pred_ranking == actual_best_stock)[0][0] + 1
-        mrr += 1.0 / pred_rank
-    
-    return mrr
-
-
-def calculate_daily_precision(actual, pred, k=5):
-    """
-    Calculate Precision@k for a single day.
-    
-    Measures the proportion of predicted top-k stocks that are in actual top-k.
-    
-    Args:
-        actual (np.ndarray): Actual return values
-        pred (np.ndarray): Predicted return values
-        k (int): Number of top stocks to consider
-        
-    Returns:
-        float: Precision score (0 to 1)
-    """
-    pred_top_k = set(np.argsort(pred)[-k:])
-    actual_top_k = set(np.argsort(actual)[-k:])
-    intersection = len(pred_top_k.intersection(actual_top_k))
-    return intersection / k
-
-
-def calculate_daily_irr(actual, pred, k=5):
-    """
-    Calculate Information Ratio Regret for a single day.
-    
-    Measures the difference between actual returns of top-k performers and
-    the model's predicted top-k selections (using actual returns).
-    Lower values indicate better predictions.
-    
-    Args:
-        actual (np.ndarray): Actual return values
-        pred (np.ndarray): Predicted return values
-        k (int): Number of top stocks to consider
-        
-    Returns:
-        float: IRR value (higher is worse)
-    """
-    pred_top_k_indices = np.argsort(pred)[-k:]
-    actual_top_k_indices = np.argsort(actual)[-k:]
-    actual_top_k_return = np.sum(actual[actual_top_k_indices])
-    pred_top_k_return = np.sum(actual[pred_top_k_indices])
-    return actual_top_k_return - pred_top_k_return
-
-
-def calculate_daily_accuracy(actual_cls, pred_cls):
-    """
-    Calculate classification accuracy for direction prediction.
-    
-    Args:
-        actual_cls (np.ndarray): Actual direction labels (0 or 1)
-        pred_cls (np.ndarray): Predicted direction probabilities
-        
-    Returns:
-        float: Classification accuracy (0 to 1)
-    """
-    pred_binary = (pred_cls > 0.5).astype(int)
-    actual_binary = actual_cls.astype(int)
-    return np.mean(pred_binary == actual_binary)
 
 # ============================================================================
 # MODEL TRAINING
