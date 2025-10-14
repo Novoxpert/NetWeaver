@@ -480,22 +480,6 @@ python src/train.py --model CPool --epochs 100
 python src/train.py --model CAT --alpha 1.0 --beta 0.3 --gamma 0.05
 ```
 
----
-
-## 📊 Benchmark Results
-
-Results on S&P 500 dataset (100 stocks, 2+ years):
-
-| Model | MRR@10 | Precision@10 | Accuracy | MAE | Training Time |
-|-------|--------|--------------|----------|-----|---------------|
-| CAT | 0.6234 | 52.34% | 67.85% | 0.0134 | 10 min |
-| CPool | 0.6089 | 50.12% | 66.23% | 0.0145 | 15 min |
-| CG | 0.5845 | 48.67% | 64.56% | 0.0156 | 5 min |
-
-*Results may vary based on data period, hyperparameters, and random seeds.*
-
----
-
 ## 🤝 Contributing
 
 ### Ways to Contribute
