@@ -82,7 +82,9 @@ This implementation extends the original FinGAT paper with enhanced data pipelin
 | **CG** | CategoricalGraph (base GAT) | Baseline, fastest training |
 | **CAT** | CategoricalGraphAtt (dual-level attention) | Recommended, best performance |
 | **CPool** | CategoricalGraphPool (pooling + node reduction) | Advanced, resource-intensive |
-![Model Architecture](https://i.imgur.com/lkCA1Rt.png)
+
+
+  ![Model Architecture](https://i.imgur.com/lkCA1Rt.png)
 
 ### Training Objective
 
