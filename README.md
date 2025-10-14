@@ -86,15 +86,6 @@ This implementation extends the original FinGAT paper with enhanced data pipelin
 
   ![Model Architecture](https://i.imgur.com/lkCA1Rt.png)
 
-### Training Objective
-
-```
-Loss = α × Regression Loss (L1) 
-     + β × Classification Loss (BCE) 
-     + γ × Ranking Loss (Pairwise)
-```
-
----
 
 ## 📊 Dataset
 
@@ -237,6 +228,15 @@ python -c "from utils.data_utils import update_data_with_options; update_data_wi
 
 ## 🎓 Training
 
+### Training Objective
+
+```
+Loss = α × Regression Loss (L1) 
+     + β × Classification Loss (BCE) 
+     + γ × Ranking Loss (Pairwise)
+```
+
+---
 ### Training Commands
 
 **Basic Training**
