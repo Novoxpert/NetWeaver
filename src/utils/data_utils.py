@@ -1,5 +1,5 @@
 """
-Data management utilities for FinGAT stock prediction model.
+Data management utilities for NetWeaver stock prediction model.
 
 This module provides utility functions for:
 - Reading stock information from equal_groups_40.csv

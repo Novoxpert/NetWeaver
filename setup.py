@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-FinGAT Project Setup Script
+NetWeaver Project Setup Script
 
 Runs data pipeline and training in sequence:
 1. Data preprocessing (data_pipeline.py)
@@ -51,7 +51,7 @@ def run_command(cmd, description):
 def main():
     """Main setup execution."""
     print("="*50)
-    print("FinGAT Project Setup")
+    print("NetWeaver Project Setup")
     print("="*50)
     
     project_root = get_project_root()

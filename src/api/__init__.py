@@ -1,5 +1,5 @@
 """
-API module for FinGAT stock prediction model.
+API module for NetWeaver stock prediction model.
 Location: src/api/__init__.py
 """
 

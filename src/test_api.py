@@ -147,7 +147,7 @@ def check_api_documentation():
 def main():
     """Run all tests."""
     print("╔════════════════════════════════════════╗")
-    print("║     FinGAT API Debug Script             ║")
+    print("║     NetWeaver API Debug Script             ║")
     print("╚════════════════════════════════════════╝\n")
     
     # Test 1: Basic connection
