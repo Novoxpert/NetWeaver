@@ -293,7 +293,45 @@ def load_training_data(processed_data_dir, config_dir):
 # MODEL TRAINING
 # ============================================================================
 
-def train(args, data_dict, device, model_save_dir):
+def load_last_baseline_model(model_save_dir, mode='train'):
+    """
+    Load the most recently saved model for comparison.
+    
+    Args:
+        model_save_dir (str): Directory containing saved models
+        mode (str): Current training mode ('train' or 'finetune')
+    
+    Returns:
+        tuple: (baseline_mrr, baseline_model_path) or (None, None) if not found
+    """
+    if not os.path.exists(model_save_dir):
+        return None, None
+    
+    # Get all model files
+    model_files = [f for f in os.listdir(model_save_dir) if f.endswith('.pth')]
+    
+    if not model_files:
+        return None, None
+    
+    # Get full paths with modification times
+    model_paths = [os.path.join(model_save_dir, f) for f in model_files]
+    
+    # Sort by modification time (newest first)
+    model_paths.sort(key=os.path.getmtime, reverse=True)
+    
+    # Get the most recent model
+    last_model_path = model_paths[0]
+    
+    try:
+        checkpoint = torch.load(last_model_path, map_location='cpu')
+        baseline_mrr = checkpoint.get('best_MRR', 0)
+        return baseline_mrr, last_model_path
+    except Exception as e:
+        print(f"⚠️  Could not load last model: {str(e)}")
+        return None, None
+
+
+def train(args, data_dict, device, model_save_dir, mode='train'):
     """
     Execute complete training pipeline.
     
@@ -302,6 +340,7 @@ def train(args, data_dict, device, model_save_dir):
         data_dict: Dictionary containing all loaded data
         device: PyTorch device
         model_save_dir: Directory for saving best model
+        mode (str): Training mode - 'train' or 'finetune'
     
     Returns:
         tuple: (best_model, best_results_MRR, best_top_stocks, test_data, test_y, test_cls)
@@ -359,6 +398,21 @@ def train(args, data_dict, device, model_save_dir):
     test_shape = test_y.shape[0]
     
     ks_list = [5, 10, 20]
+    
+    # Load baseline model for comparison
+    baseline_mrr, baseline_model_path = load_best_baseline_model(model_save_dir, mode)
+    
+    if baseline_mrr is not None:
+        print(f"\n📊 Baseline Model Found:")
+        print(f"   Path: {os.path.basename(baseline_model_path)}")
+        print(f"   MRR@10: {baseline_mrr:.4f}")
+        if mode == 'finetune':
+            print(f"   ⚠️  Fine-tuning mode: Model will only be saved if it beats baseline MRR@10")
+        else:
+            print(f"   ℹ️  Training mode: Will save model if it beats current baseline")
+    else:
+        print(f"\n📊 No baseline model found. Will save first successful model.")
+        baseline_mrr = 0
     
     # Initialize model
     if model_name == "CG":
@@ -525,58 +579,85 @@ def train(args, data_dict, device, model_save_dir):
         # Save best model
         current_mrr = final_results[1][2]  # k=10 as main metric
         
+        # Check if current model beats baseline
         if current_mrr > global_best_MRR:
             global_best_MRR = current_mrr
             best_results_MRR = final_results
             best_top_stocks = all_top_stocks_info
             best_model_object = copy.deepcopy(model)
             
-            best_model_state = {
-                "model_state_dict": model.state_dict(),
-                "model_config": {
-                    "model_name": model_name,
-                    "input_dim": input_dim,
-                    "time_step": time_step,
-                    "hidden_dim": hidden_dim,
-                    "agg_week_num": agg_week_num,
-                    "use_gru": use_gru,
-                    "num_sectors": num_sectors,
-                    "max_stocks": max_stocks,
-                    "device": str(device),
-                },
-                "edges": {
-                    "inner_edge": inner_edge.cpu().numpy(),
-                    "inner10_edge": inner10_edge.cpu().numpy(),
-                    "inner1Sec_edge": inner1Sec_edge.cpu().numpy(),
-                    "outer_edge": outer_edge.cpu().numpy(),
-                },
-                "training_args": {
-                    "lr": lr,
-                    "l2": l2,
-                    "alpha": alpha,
-                    "beta": beta,
-                    "gamma": gamma,
-                },
-                "performance": final_results,
-                "epoch": epoch + 1,
-                "best_MRR": global_best_MRR,
-                "company_names": company_names,
-            }
+            # Only save if beats baseline (for finetune) or is better than previous epochs
+            should_save = False
+            if mode == 'finetune':
+                if baseline_mrr is not None and current_mrr > baseline_mrr:
+                    should_save = True
+                    print(f"🎯 Fine-tune improvement! MRR@10: {baseline_mrr:.4f} → {current_mrr:.4f} (+{current_mrr - baseline_mrr:.4f})")
+                elif baseline_mrr is None:
+                    should_save = True
+                    print(f"🏆 New baseline model with MRR@10: {current_mrr:.4f}")
+            else:  # train mode
+                should_save = True
+                if baseline_mrr is not None and current_mrr > baseline_mrr:
+                    print(f"🎯 Training improvement! MRR@10: {baseline_mrr:.4f} → {current_mrr:.4f} (+{current_mrr - baseline_mrr:.4f})")
+                else:
+                    print(f"🏆 New best MRR: {global_best_MRR:.4f} at epoch {epoch + 1}")
             
-            print(f"🏆 New best MRR: {global_best_MRR:.4f} at epoch {epoch + 1}")
+            if should_save:
+                best_model_state = {
+                    "model_state_dict": model.state_dict(),
+                    "model_config": {
+                        "model_name": model_name,
+                        "input_dim": input_dim,
+                        "time_step": time_step,
+                        "hidden_dim": hidden_dim,
+                        "agg_week_num": agg_week_num,
+                        "use_gru": use_gru,
+                        "num_sectors": num_sectors,
+                        "max_stocks": max_stocks,
+                        "device": str(device),
+                    },
+                    "edges": {
+                        "inner_edge": inner_edge.cpu().numpy(),
+                        "inner10_edge": inner10_edge.cpu().numpy(),
+                        "inner1Sec_edge": inner1Sec_edge.cpu().numpy(),
+                        "outer_edge": outer_edge.cpu().numpy(),
+                    },
+                    "training_args": {
+                        "lr": lr,
+                        "l2": l2,
+                        "alpha": alpha,
+                        "beta": beta,
+                        "gamma": gamma,
+                    },
+                    "performance": final_results,
+                    "epoch": epoch + 1,
+                    "best_MRR": global_best_MRR,
+                    "company_names": company_names,
+                    "mode": mode,
+                    "baseline_mrr": baseline_mrr,
+                }
+                
+                # Update baseline for next comparison
+                baseline_mrr = global_best_MRR
     
     # Save the final best model
     if best_model_state is not None:
         timestamp = datetime.now().strftime("%Y%m%d_%H%M")
-        model_save_path = os.path.join(
-            model_save_dir, f"best_model_{model_name}_{timestamp}.pth"
-        )
+        model_filename = f"best_model_{model_name}_{mode}_{timestamp}.pth"
+        model_save_path = os.path.join(model_save_dir, model_filename)
         
         torch.save(best_model_state, model_save_path)
         print(f"\n✅ Best model saved to: {model_save_path}")
         print(f"   - Model: {model_name}")
+        print(f"   - Mode: {mode.upper()}")
         print(f"   - Best MRR@10: {global_best_MRR:.4f}")
         print(f"   - Epoch: {best_model_state['epoch']}")
+        if baseline_mrr is not None and baseline_mrr > 0:
+            improvement = global_best_MRR - best_model_state.get('baseline_mrr', 0)
+            if improvement > 0:
+                print(f"   - Improvement: +{improvement:.4f} over baseline")
+    else:
+        print(f"\n⚠️  No model saved - did not beat baseline MRR@10: {baseline_mrr:.4f}")
     
     return best_model_object, best_results_MRR, best_top_stocks, test_data, test_y, test_cls
 
@@ -644,7 +725,7 @@ if __name__ == "__main__":
         
         print("\n🚀 Starting training process...")
         best_model, best_results_MRR, best_top_stocks, test_data, test_y, test_cls = train(
-            args, data_dict, args.device, model_save_dir
+            args, data_dict, args.device, model_save_dir, mode=mode
         )
         
         elapsed_time = time.time() - start_time
