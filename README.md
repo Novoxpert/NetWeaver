@@ -461,9 +461,6 @@ python src/train.py --model CG --epochs 50
 ### Data Issues
 
 ```bash
-# Check specific stock freshness
-python -c "from utils.data_utils import check_data_freshness; print(check_data_freshness('AAPL', 7))"
-
 # Force data update
 python src/data_pipeline.py --force-update
 ```

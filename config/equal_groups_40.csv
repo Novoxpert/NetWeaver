@@ -1,0 +1,41 @@
+symbol,asset_class,group_equalized,name,rank_in_group,group_size
+NASDAQ:AAPL,Equity,US Mega Tech,Apple Inc.,1,5
+NASDAQ:MSFT,Equity,US Mega Tech,Microsoft Corp.,2,5
+NASDAQ:NVDA,Equity,US Mega Tech,NVIDIA Corp.,3,5
+NASDAQ:GOOGL,Equity,US Mega Tech,Alphabet Inc. (Class A),4,5
+NASDAQ:META,Equity,US Mega Tech,Meta Platforms Inc.,5,5
+NASDAQ:AMZN,Equity,US Platforms/Software & Retail,Amazon.com Inc.,1,5
+NYSE:CRM,Equity,US Platforms/Software & Retail,Salesforce Inc.,2,5
+NASDAQ:COST,Equity,US Platforms/Software & Retail,Costco Wholesale Corp.,3,5
+NYSE:NOW,Equity,US Platforms/Software & Retail,ServiceNow Inc.,4,5
+NYSE:ORCL,Equity,US Platforms/Software & Retail,Oracle Corp.,5,5
+NASDAQ:AVGO,Equity,Semiconductors & Hardware,Broadcom Inc.,1,5
+NYSE:TSM,Equity,Semiconductors & Hardware,Taiwan Semiconductor Mfg.,2,5
+NASDAQ:ASML,Equity,Semiconductors & Hardware,ASML Holding NV,3,5
+NASDAQ:QCOM,Equity,Semiconductors & Hardware,QUALCOMM Inc.,4,5
+NYSE:IBM,Equity,Semiconductors & Hardware,IBM,5,5
+NYSE:JPM,Equity,US Financials,JPMorgan Chase & Co.,1,5
+NYSE:BAC,Equity,US Financials,Bank of America Corp.,2,5
+NYSE:WFC,Equity,US Financials,Wells Fargo & Co.,3,5
+NYSE:MS,Equity,US Financials,Morgan Stanley,4,5
+NYSE:BRK.A,Equity,US Financials,Berkshire Hathaway Inc. (B),5,5
+NYSE:XOM,Equity,Energy & Staples & Consumer,Exxon Mobil Corp.,1,5
+NYSE:CVX,Equity,Energy & Staples & Consumer,Chevron Corp.,2,5
+NYSE:KO,Equity,Energy & Staples & Consumer,Coca-Cola Co.,3,5
+NASDAQ:PEP,Equity,Energy & Staples & Consumer,PepsiCo Inc.,4,5
+NYSE:MCD,Equity,Energy & Staples & Consumer,McDonald's Corp.,5,5
+BINANCE:BTCUSDT,Crypto,Crypto Majors,Bitcoin,1,5
+BINANCE:ETHUSDT,Crypto,Crypto Majors,Ethereum,2,5
+BINANCE:BNBUSDT,Crypto,Crypto Majors,BNB,3,5
+BINANCE:SOLUSDT,Crypto,Crypto Majors,Solana,4,5
+BINANCE:XRPUSDT,Crypto,Crypto Majors,XRP,5,5
+SP:SPX,Index,Global Indices,S&P 500,1,5
+TVC:IXIC,Index,Global Indices,Nasdaq Composite,2,5
+XETR:DAX,Index,Global Indices,DAX (Germany),3,5
+TVC:NI225,Index,Global Indices,Nikkei 225 (Japan),4,5
+TVC:UKX,Index,Global Indices,FTSE 100 (UK),5,5
+FX:EURUSD,FX,FX + Metals + Risk,EUR/USD,1,5
+FX_IDC:USDJPY,FX,FX + Metals + Risk,USD/JPY,2,5
+OANDA:XAUUSD,Commodity,FX + Metals + Risk,Gold (XAU/USD),3,5
+BIST:XAGUSD1!,Commodity,FX + Metals + Risk,Silver (XAG/USD),4,5
+CBOE:VIX,Risk Index,FX + Metals + Risk,CBOE Volatility Index (VIX),5,5

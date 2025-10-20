@@ -1,4 +1,6 @@
-/data/raw/*
-/data/processed/*
+# /data/raw/*
+# /data/processed/*
+/data/raw/SP500_dataset1
+/data/raw/SP500_dataset
 venv/
 results/
