@@ -85,14 +85,6 @@ This implementation extends the original FinGAT paper with enhanced data pipelin
 
   ![Model Architecture](https://i.imgur.com/lkCA1Rt.png)
 
-### Training Objective
-
-```
-Loss = α × Regression Loss (L1) 
-     + β × Classification Loss (BCE) 
-     + γ × Ranking Loss (Pairwise)
-```
-
 ---
 
 ## 📊 Dataset
@@ -100,7 +92,6 @@ Loss = α × Regression Loss (L1)
 ### Specifications
 
 - **Stocks**: 100 S&P 500 companies
-- **Sectors**: 9 economic sectors (Technology, Healthcare, Financials, etc.)
 - **Time Period**: 2+ years of daily historical data
 - **Time Steps**: 7-day windows
 - **Data Source**: Yahoo Finance API
@@ -198,11 +189,6 @@ Creates `Stock_category.csv` with real S&P 500 sector classifications
 - Interactive update options available
 - Minimum requirement: 80 successful downloads
 
-**Stage 4: Feature Engineering**
-Generates 40+ features per stock including price, technical indicators, and sector information
-
-**Stage 5: Graph Construction**
-Creates four graph types: full intra-sector, subset (50%), pooling, and inter-sector
 
 ### Data Pipeline Outputs
 
@@ -235,6 +221,14 @@ python -c "from utils.data_utils import update_data_with_options; update_data_wi
 ---
 
 ## 🎓 Training
+
+### Training Objective
+
+```
+Loss = α × Regression Loss (L1) 
+     + β × Classification Loss (BCE) 
+     + γ × Ranking Loss (Pairwise)
+```
 
 ### Training Commands
 
