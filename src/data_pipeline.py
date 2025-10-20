@@ -1,5 +1,5 @@
 """
-Complete data processing pipeline for FinGAT stock prediction model with API.
+Complete data processing pipeline for NetWeaver stock prediction model with API.
 
 This pipeline orchestrates the entire data preparation process:
 - CUDA/CPU configuration detection and setup
@@ -11,9 +11,9 @@ This pipeline orchestrates the entire data preparation process:
 - Pickle file creation for model training
 
 Usage:
-    python data_pipeline.py --start 2020-01-01 --end 2025-10-20
-    python data_pipeline.py --start 2020-01-01 --end 2025-10-20 --force-update
-    python data_pipeline.py --start 2020-01-01 --end 2025-10-20 --no-force-update
+    python src/data_pipeline.py --start "2025-10-20 05:33:00" --end "2025-10-20 09:30:00"
+    python src/data_pipeline.py --start "2025-10-20 05:33:00" --end "2025-10-20 09:30:00" --force-update
+    python src/data_pipeline.py --start "2025-10-20" --end "2025-10-21"
 """
 
 import pandas as pd
@@ -22,12 +22,12 @@ import os
 import sys
 import pickle
 import argparse
-from datetime import datetime, timedelta
+from datetime import datetime
 from sklearn.preprocessing import StandardScaler
 import torch
 
 # Import API client
-from api.api_client import get_data_for_date_range, load_stock_categories
+from api.api_client import get_data_for_date_range
 
 # Use relative path that works on both Windows and Linux
 script_dir = os.path.dirname(os.path.abspath(__file__))
@@ -39,6 +39,7 @@ config_dir = os.path.join(project_root, "config")
 # Create data directories if they don't exist
 os.makedirs(data_dir, exist_ok=True)
 os.makedirs(processed_dir, exist_ok=True)
+os.makedirs(os.path.join(data_dir, "stock_data"), exist_ok=True)
 print(f"Using raw data directory: {data_dir}")
 print(f"Using processed data directory: {processed_dir}")
 
@@ -53,91 +54,44 @@ def fix_device_config(use_cpu=False):
         if use_cpu:
             content = content.replace('default="cuda:1"', 'default="cpu"')
             content = content.replace('default="cuda:0"', 'default="cpu"')
-            print("  Updated parse.arg.py: device -> cpu")
+            print("  Updated parse_arg.py: device -> cpu")
         else:
             content = content.replace('default="cuda:1"', 'default="cuda:0"')
             content = content.replace('default="cpu"', 'default="cuda:0"')
-            print("  Updated parse.arg.py: device -> cuda:0")
+            print("  Updated parse_arg.py: device -> cuda:0")
 
         with open(parse_arg_path, "w", encoding="utf-8") as f:
             f.write(content)
 
     except Exception as e:
-        print(f"  Could not update parse.arg.py: {e}")
+        print(f"  Could not update parse_arg.py: {e}")
 
 
-def create_Stock_category_file():
+def parse_datetime_arg(date_str):
     """
-    Create Stock_category.csv from equal_groups_40.csv.
-    This converts the format to match the expected structure.
-    """
-    try:
-        # Load equal_groups_40.csv
-        equal_groups_path = os.path.join(config_dir, "equal_groups_40.csv")
-        if not os.path.exists(equal_groups_path):
-            print(f"❌ Error: {equal_groups_path} not found!")
-            return False
-        
-        df = pd.read_csv(equal_groups_path)
-        
-        # Create Stock_category.csv with format: company, category
-        stock_category = pd.DataFrame({
-            'company': df['symbol'],
-            'category': df['group_equalized']
-        })
-        
-        output_path = os.path.join(data_dir, "Stock_category.csv")
-        stock_category.to_csv(output_path, index=False)
-        print(f"✅ Created {output_path} with {len(stock_category)} stocks")
-        return True
-        
-    except Exception as e:
-        print(f"❌ Error creating Stock_category.csv: {e}")
-        return False
-
-
-def fetch_data_from_api(start_date, end_date, force_update=True):
-    """
-    Fetch stock data with embeddings from custom API.
+    Parse datetime argument with flexible format support.
     
-    Args:
-        start_date (str): Start date in format YYYY-MM-DD
-        end_date (str): End date in format YYYY-MM-DD
-        force_update (bool): If True, fetch even if data exists
-        
-    Returns:
-        bool: True if successful
+    Supports:
+    - "2025-10-20 05:33:00" (with time)
+    - "2025-10-20 05:33:00+00:00" (with timezone)
+    - "2025-10-20" (date only, defaults to 00:00:00)
     """
-    print("\n=== Fetching Data from API ===")
-    print(f"Date range: {start_date} to {end_date}")
+    formats = [
+        "%Y-%m-%d %H:%M:%S%z",
+        "%Y-%m-%d %H:%M:%S",
+        "%Y-%m-%d"
+    ]
     
-    # Check if data already exists
-    dataset_dir = os.path.join(data_dir, "stock_data")
-    if os.path.exists(dataset_dir) and not force_update:
-        csv_files = [f for f in os.listdir(dataset_dir) if f.endswith('.csv')]
-        if len(csv_files) > 0:
-            print(f"Found {len(csv_files)} existing data files")
-            print("Use --force-update to force update")
-            return True
+    for fmt in formats:
+        try:
+            return datetime.strptime(date_str.strip(), fmt)
+        except ValueError:
+            continue
     
-    # Fetch from API
-    try:
-        df, names, sectors = get_data_for_date_range(
-            start_date=start_date,
-            end_date=end_date,
-            output_dir=dataset_dir
-        )
-        
-        if df is None or len(df) == 0:
-            print("❌ No data received from API")
-            return False
-        
-        print(f"✅ Successfully fetched {len(df)} records for {df['symbol'].nunique()} stocks")
-        return True
-        
-    except Exception as e:
-        print(f"❌ Error fetching from API: {e}")
-        return False
+    raise ValueError(
+        f"Invalid date format: {date_str}. "
+        f"Use one of: YYYY-MM-DD HH:MM:SS, YYYY-MM-DD HH:MM:SS+HH:MM, or YYYY-MM-DD"
+    )
 
 
 def get_sector_info():
@@ -162,6 +116,56 @@ def get_sector_info():
         return 8, {}, 5, 5
 
 
+def fetch_data_from_api(start_date, end_date, force_update=True):
+    """
+    Fetch stock data with embeddings from custom API.
+    
+    Args:
+        start_date (datetime): Start datetime
+        end_date (datetime): End datetime
+        force_update (bool): If True, fetch even if data exists
+        
+    Returns:
+        bool: True if successful
+    """
+    print("\n=== Fetching Data from API ===")
+    print(f"Date range: {start_date} to {end_date}")
+    
+    # Check if data already exists
+    dataset_dir = os.path.join(data_dir, "stock_data")
+    if os.path.exists(dataset_dir) and not force_update:
+        csv_files = [f for f in os.listdir(dataset_dir) if f.endswith('.csv')]
+        if len(csv_files) > 0:
+            print(f"Found {len(csv_files)} existing data files")
+            print("Use --force-update to force update")
+            return True
+    
+    # Format dates as ISO 8601 strings for API
+    start_str = start_date.isoformat()
+    end_str = end_date.isoformat()
+    
+    # Fetch from API
+    try:
+        df, names, sectors = get_data_for_date_range(
+            start_date=start_str,
+            end_date=end_str,
+            output_dir=dataset_dir
+        )
+        
+        if df is None or len(df) == 0:
+            print("No data received from API")
+            return False
+        
+        print(f"Successfully fetched {len(df)} records for {df['symbol'].nunique()} stocks")
+        return True
+        
+    except Exception as e:
+        print(f"Error fetching from API: {e}")
+        import traceback
+        traceback.print_exc()
+        return False
+
+
 def create_graph_edges(num_sectors, max_stocks):
     """Create edge files for graph structure used in GAT architecture."""
     stocks_per_sector = max_stocks
@@ -179,12 +183,12 @@ def create_graph_edges(num_sectors, max_stocks):
 
     inner_edges_array = np.array(inner_edges)
     np.save(os.path.join(data_dir, "full_inner_edge.npy"), inner_edges_array)
-    print(f"  ✅ full_inner_edge.npy ({len(inner_edges_array)} edges)")
+    print(f"  ✓ full_inner_edge.npy ({len(inner_edges_array)} edges)")
 
     # edge_10.npy - subset of inner edges (50%)
     edge_10_array = inner_edges_array[: len(inner_edges_array) // 2]
     np.save(os.path.join(data_dir, "edge_10.npy"), edge_10_array)
-    print(f"  ✅ edge_10.npy ({len(edge_10_array)} edges)")
+    print(f"  ✓ edge_10.npy ({len(edge_10_array)} edges)")
 
     # inner1Sec_edge.npy - small graph for pooling
     inner_edge21Sec = []
@@ -195,7 +199,7 @@ def create_graph_edges(num_sectors, max_stocks):
 
     inner1Sec_edge = np.array(inner_edge21Sec)
     np.save(os.path.join(data_dir, "inner1Sec_edge.npy"), inner1Sec_edge)
-    print(f"  ✅ inner1Sec_edge.npy ({len(inner1Sec_edge)} edges)")
+    print(f"  ✓ inner1Sec_edge.npy ({len(inner1Sec_edge)} edges)")
 
     # outer_edge.npy - between sector connections
     outer_edges = []
@@ -206,47 +210,52 @@ def create_graph_edges(num_sectors, max_stocks):
 
     outer_edges_array = np.array(outer_edges)
     np.save(os.path.join(data_dir, "outer_edge.npy"), outer_edges_array)
-    print(f"  ✅ outer_edge.npy ({len(outer_edges_array)} edges)")
+    print(f"  ✓ outer_edge.npy ({len(outer_edges_array)} edges)")
 
 
 def process_data_and_create_pickle():
     """
     Process stock data with embeddings and create pickle file for model training.
     
-    Now includes:
+    Includes:
     - Date, Open, High, Low, Close, Volume (OHLCV)
-    - Fused embedding (64 dimensions)
-    - All previous features (normalized close, return ratio, moving averages, etc.)
+    - Fused embedding (64 dimensions or as provided)
     """
     print("  Loading stock data from API...")
 
-    # Load Stock_category.csv
-    SP500_name = pd.read_csv(os.path.join(data_dir, "Stock_category.csv"))
+    # Load equal_groups_40.csv for category mapping
+    equal_groups_path = os.path.join(config_dir, "equal_groups_40.csv")
+    SP500_name = pd.read_csv(equal_groups_path)
     
     # Load stock data with embeddings
     SP500_stock = {}
     dataset_dir = os.path.join(data_dir, "stock_data")
     
-    for target in SP500_name["company"]:
+    for target in SP500_name["symbol"]:
         file_path = os.path.join(dataset_dir, f"{target.replace(':', '_')}.csv")
         if not os.path.exists(file_path):
-            print(f"  ⚠️ Skipping {target} - CSV file not found")
+            print(f"  Warning: Skipping {target} - CSV file not found")
             continue
 
         try:
             da = {}
-            da["category"] = SP500_name[SP500_name.company == target]["category"].iloc[0]
+            category_row = SP500_name[SP500_name.symbol == target]
+            if len(category_row) == 0:
+                print(f"  Warning: Skipping {target} - Not found in equal_groups_40.csv")
+                continue
+                
+            da["category"] = category_row["group_equalized"].iloc[0]
             stock_df = pd.read_csv(file_path)
             
             # Check if required columns exist
             if 'Date' not in stock_df.columns or 'Close' not in stock_df.columns:
-                print(f"  ⚠️ Skipping {target} - Missing required columns")
+                print(f"  Warning: Skipping {target} - Missing required columns")
                 continue
             
             da["stock_price"] = stock_df
             SP500_stock[target] = da
         except Exception as e:
-            print(f"  ⚠️ Error loading {target}: {e}")
+            print(f"  Warning: Error loading {target}: {e}")
             continue
 
     if len(SP500_stock) < 10:
@@ -254,16 +263,16 @@ def process_data_and_create_pickle():
             f"Not enough stock data available. Found only {len(SP500_stock)} stocks. Need at least 10."
         )
     
-    # Find reference stock (stock with shortest data length)
-    min_length = float('inf')
+    # Find reference stock (stock with most data)
+    max_length = 0
     reference_stock = None
     for target, data in SP500_stock.items():
         length = len(data["stock_price"])
-        if length < min_length:
-            min_length = length
+        if length > max_length:
+            max_length = length
             reference_stock = target
     
-    print(f"  Reference stock: {reference_stock} ({min_length} records)")
+    print(f"  Reference stock: {reference_stock} ({max_length} records)")
 
     # Align all stocks to have same dates
     need_day = np.array(SP500_stock[reference_stock]["stock_price"]["Date"])
@@ -274,14 +283,15 @@ def process_data_and_create_pickle():
             ].reset_index(drop=True)
 
             if len(SP500_stock[target]["stock_price"]) < 30:
-                print(f"  ⚠️ Removing {target} - insufficient data after alignment")
+                print(f"  Warning: Removing {target} - insufficient data after alignment")
                 del SP500_stock[target]
                 continue
 
             SP500_stock[target]["stock_price"].index = SP500_stock[target]["stock_price"]["Date"]
         except Exception as e:
-            print(f"  ⚠️ Error processing {target}: {e}")
-            del SP500_stock[target]
+            print(f"  Warning: Error processing {target}: {e}")
+            if target in SP500_stock:
+                del SP500_stock[target]
 
     if len(SP500_stock) < 10:
         raise ValueError(
@@ -316,38 +326,26 @@ def process_data_and_create_pickle():
                     return_ratio.append((data[i] - prev) / prev)
         SP500_stock[target]["stock_price"]["return ratio"] = return_ratio
     
-    # Relative price differences (if Open/High/Low available)
+    # Relative price differences
     for target in SP500_stock.keys():
         data = SP500_stock[target]["stock_price"]
-        if 'Open' in data.columns:
-            mask = (data['Close'] != 0) & (~data['Close'].isna())
-            data.loc[mask, "c_open"] = (data.loc[mask, "Open"] / data.loc[mask, "Close"]) - 1
-            data["c_open"] = data["c_open"].fillna(0)
-        else:
-            data["c_open"] = 0
-            
-        if 'High' in data.columns:
-            mask = (data['Close'] != 0) & (~data['Close'].isna())
-            data.loc[mask, "c_high"] = (data.loc[mask, "High"] / data.loc[mask, "Close"]) - 1
-            data["c_high"] = data["c_high"].fillna(0)
-        else:
-            data["c_high"] = 0
-            
-        if 'Low' in data.columns:
-            mask = (data['Close'] != 0) & (~data['Close'].isna())
-            data.loc[mask, "c_low"] = (data.loc[mask, "Low"] / data.loc[mask, "Close"]) - 1
-            data["c_low"] = data["c_low"].fillna(0)
-        else:
-            data["c_low"] = 0
+        
+        for col, name in [('Open', 'c_open'), ('High', 'c_high'), ('Low', 'c_low')]:
+            if col in data.columns:
+                mask = (data['Close'] != 0) & (~data['Close'].isna())
+                data.loc[mask, name] = (data.loc[mask, col] / data.loc[mask, "Close"]) - 1
+                data[name] = data[name].fillna(0)
+            else:
+                data[name] = 0
 
     # Moving averages
     for target in SP500_stock.keys():
         data = np.array(SP500_stock[target]["stock_price"]["Close"])
-        for i in [5, 10, 15, 20, 25, 30]:
+        for window in [5, 10, 15, 20, 25, 30]:
             q = []
             for day in range(len(data)):
-                if day >= i - 1:
-                    slice_data = data[day - i + 1 : day + 1]
+                if day >= window - 1:
+                    slice_data = data[day - window + 1 : day + 1]
                     mean = np.mean(slice_data)
                     curr = data[day]
                     if curr == 0 or np.isnan(curr) or np.isnan(mean):
@@ -356,18 +354,18 @@ def process_data_and_create_pickle():
                         q.append((mean / curr) - 1)
                 else:
                     q.append(0)
-            SP500_stock[target]["stock_price"][f"{i}-days"] = q
+            SP500_stock[target]["stock_price"][f"{window}-days"] = q
 
     # Category labels (one-hot encoding)
     for target in SP500_stock.keys():
-        for label in SP500_name["category"].unique():
+        for label in SP500_name["group_equalized"].unique():
             cate = SP500_stock[target]["category"]
             SP500_stock[target]["stock_price"][f"label_{label}"] = 1 if label == cate else 0
 
     # Extract features (skip first 30 days for moving average warmup)
     features = {}
     for target in SP500_stock.keys():
-        # Select numeric columns only (skip Date and non-numeric)
+        # Select numeric columns only
         numeric_cols = SP500_stock[target]["stock_price"].select_dtypes(include=[np.number]).columns
         features[target] = SP500_stock[target]["stock_price"][numeric_cols].iloc[30:].reset_index(drop=True)
 
@@ -393,8 +391,9 @@ def process_data_and_create_pickle():
         train_Y_buy_or_not[i] = Y_buy_or_not[i][:train_day]
         test_data[i] = features[i].iloc[train_day:, :]
         test_Y_buy_or_not[i] = Y_buy_or_not[i][train_day:]
-    print("len(train_data[reference_stock])")
-    print(len(train_data[reference_stock]))
+    
+    print(f"Train samples: {len(train_data[reference_stock])}")
+
     # Create sliding windows
     def create_sliding_windows(week):
         max_weeks = 4
@@ -472,28 +471,22 @@ def process_data_and_create_pickle():
 
 def run_pipeline(start_date, end_date, force_data_update=True):
     """Execute the complete data processing pipeline."""
-    print("=== Complete FinGAT Data Processing Pipeline (API Version) ===\n")
+    print("=== NetWeaver Data Processing Pipeline (API Version) ===\n")
 
     # Step 1: Check CUDA availability
     if torch.cuda.is_available():
         device_count = torch.cuda.device_count()
-        print(f"✅ CUDA available with {device_count} device(s)")
+        print(f"✓ CUDA available with {device_count} device(s)")
         if device_count == 1:
-            print("⚠️ Only cuda:0 available, will update parse.arg.py")
+            print("Note: Only cuda:0 available")
             fix_device_config(use_cpu=False)
         else:
-            print(f"✅ Multiple CUDA devices: cuda:0 to cuda:{device_count - 1}")
+            print(f"✓ Multiple CUDA devices: cuda:0 to cuda:{device_count - 1}")
     else:
-        print("⚠️ CUDA not available, will set device to CPU")
+        print("Note: CUDA not available, will set device to CPU")
         fix_device_config(use_cpu=True)
 
-    # Step 2: Create Stock_category.csv from equal_groups_40.csv
-    print("\nCreating Stock_category.csv from equal_groups_40.csv...")
-    if not create_Stock_category_file():
-        print("❌ Failed to create Stock_category.csv")
-        return False
-
-    # Step 3: Fetch data from API
+    # Step 2: Fetch data from API
     success = fetch_data_from_api(
         start_date=start_date,
         end_date=end_date,
@@ -501,37 +494,36 @@ def run_pipeline(start_date, end_date, force_data_update=True):
     )
     
     if not success:
-        print("❌ Data fetch failed. Exiting...")
+        print("Error: Data fetch failed. Exiting...")
         return False
 
-    # Step 4: Create edge files
+    # Step 3: Create edge files
     print("\nCreating graph edge files...")
     num_sectors, stocks_per_sector, max_stocks, min_stocks = get_sector_info()
     print(f"Number of sectors: {num_sectors}")
     print(f"Maximum stocks in a sector: {max_stocks}")
     create_graph_edges(num_sectors, max_stocks)
 
-    # Step 5: Process data and create pickle
+    # Step 4: Process data and create pickle
     print("\nRunning data preprocessing...")
     try:
         process_data_and_create_pickle()
-        print("✅ Successfully created model_data.pickle")
+        print("✓ Successfully created model_data.pickle")
     except Exception as e:
-        print(f"❌ Error creating pickle file: {e}")
+        print(f"Error creating pickle file: {e}")
         import traceback
         traceback.print_exc()
         return False
 
     print("\n=== Pipeline Complete! ===")
-    print("\n📁 Files created:")
-    print("  ✅ Stock_category.csv")
-    print("  ✅ stock_data/ (CSV files with embeddings)")
-    print("  ✅ full_inner_edge.npy")
-    print("  ✅ edge_10.npy")
-    print("  ✅ inner1Sec_edge.npy")
-    print("  ✅ outer_edge.npy")
-    print("  ✅ data/processed/model_data.pickle")
-    print("\n🚀 Next step: Run python train.py")
+    print("\nFiles created:")
+    print("  ✓ data/raw/stock_data/ (CSV files with embeddings)")
+    print("  ✓ data/raw/full_inner_edge.npy")
+    print("  ✓ data/raw/edge_10.npy")
+    print("  ✓ data/raw/inner1Sec_edge.npy")
+    print("  ✓ data/raw/outer_edge.npy")
+    print("  ✓ data/processed/model_data.pickle")
+    print("\nNext step: python train.py")
 
     return True
 
@@ -539,13 +531,13 @@ def run_pipeline(start_date, end_date, force_data_update=True):
 def main():
     """Main entry point for the data pipeline script."""
     parser = argparse.ArgumentParser(
-        description='FinGAT Data Processing Pipeline',
+        description='NetWeaver Data Processing Pipeline',
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
-  python data_pipeline.py --start 2020-01-01 --end 2025-10-20
-  python data_pipeline.py --start 2020-01-01 --end 2025-10-20 --force-update
-  python data_pipeline.py --start 2020-01-01 --end 2025-10-20 --no-force-update
+  python src/data_pipeline.py --start "2025-10-20 05:33:00" --end "2025-10-20 09:30:00"
+  python src/data_pipeline.py --start "2025-10-20" --end "2025-10-21"
+  python src/data_pipeline.py --start "2025-10-20 05:33:00" --end "2025-10-20 09:30:00" --force-update
         """
     )
     
@@ -553,14 +545,14 @@ Examples:
         '--start', '-s',
         type=str,
         required=True,
-        help='Start date (YYYY-MM-DD)'
+        help='Start datetime (YYYY-MM-DD HH:MM:SS or YYYY-MM-DD)'
     )
     
     parser.add_argument(
         '--end', '-e',
         type=str,
         required=True,
-        help='End date (YYYY-MM-DD)'
+        help='End datetime (YYYY-MM-DD HH:MM:SS or YYYY-MM-DD)'
     )
     
     parser.add_argument(
@@ -579,25 +571,25 @@ Examples:
     
     args = parser.parse_args()
     
-    # Validate dates
+    # Parse dates with flexible format
     try:
-        start_dt = datetime.strptime(args.start, "%Y-%m-%d")
-        end_dt = datetime.strptime(args.end, "%Y-%m-%d")
+        start_dt = parse_datetime_arg(args.start)
+        end_dt = parse_datetime_arg(args.end)
         
         if start_dt >= end_dt:
-            print("❌ Error: Start date must be before end date")
+            print("Error: Start date must be before end date")
             sys.exit(1)
             
     except ValueError as e:
-        print(f"❌ Error: Invalid date format. Use YYYY-MM-DD")
+        print(f"Error: {e}")
         sys.exit(1)
     
-    print(f"Date range: {args.start} to {args.end}")
+    print(f"Date range: {start_dt} to {end_dt}")
     print(f"Force update: {args.force_update}\n")
     
     success = run_pipeline(
-        start_date=args.start,
-        end_date=args.end,
+        start_date=start_dt,
+        end_date=end_dt,
         force_data_update=args.force_update
     )
 

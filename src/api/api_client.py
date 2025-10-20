@@ -6,69 +6,54 @@ Location: src/api/api_client.py
 import requests
 import pandas as pd
 import numpy as np
-from datetime import datetime, timedelta
-from typing import Dict, List, Tuple
+from datetime import datetime
+from typing import Dict, List, Tuple, Optional
 import os
-import json
 
-# Load configuration
-config_path = os.path.join(os.path.dirname(__file__), "..", "..", "config", "config.json")
-with open(config_path, 'r') as f:
-    config = json.load(f)
-
-API_BASE_URL = config['api']['base_url']
-API_ENDPOINT = config['api']['endpoint']
-API_TIMEOUT = config['api']['timeout']
+# Configuration
+API_BASE_URL = "http://192.168.20.136:8001"
+API_ENDPOINT = "/fused_embeddings"
+API_TIMEOUT = 300
 API_URL = API_BASE_URL + API_ENDPOINT
 
-# Load stock categories from equal_groups_40.csv
-STOCK_CATEGORIES_PATH = os.path.join(os.path.dirname(__file__), "..", "..", "config", "equal_groups_40.csv")
 
-
-def load_stock_categories() -> Tuple[Dict[str, str], Dict[str, str]]:
+def convert_to_api_format(dt: datetime) -> str:
     """
-    Load stock categories from equal_groups_40.csv.
+    Convert datetime to API format (space-separated, no T).
+    
+    Args:
+        dt: datetime object
     
     Returns:
-        Tuple of (symbol_to_name, symbol_to_sector) dictionaries
+        String in format "YYYY-MM-DD HH:MM:SS"
     """
-    try:
-        df = pd.read_csv(STOCK_CATEGORIES_PATH)
-        
-        # Create dictionaries
-        symbol_to_name = {}
-        symbol_to_sector = {}
-        
-        for _, row in df.iterrows():
-            symbol = row['symbol']
-            name = row['name']
-            sector = row['group_equalized']
-            
-            symbol_to_name[symbol] = name
-            symbol_to_sector[symbol] = sector
-        
-        print(f"Loaded {len(symbol_to_name)} stock categories from equal_groups_40.csv")
-        return symbol_to_name, symbol_to_sector
-        
-    except Exception as e:
-        print(f"Warning: Could not load stock categories: {e}")
-        return {}, {}
+    return dt.strftime("%Y-%m-%d %H:%M:%S")
 
 
-def fetch_embeddings(start_date: datetime, end_date: datetime) -> Dict:
+def fetch_embeddings(start_date: str, end_date: str) -> Optional[Dict]:
     """
     Fetch fused embeddings from API for given date range.
     
     Args:
-        start_date: Start datetime
-        end_date: End datetime
+        start_date: Start datetime as string or datetime object
+        end_date: End datetime as string or datetime object
     
     Returns:
-        Dictionary with raw API response
+        Dictionary with raw API response, or None on error
     """
+    # Convert datetime objects to strings if needed
+    if isinstance(start_date, datetime):
+        start_date = convert_to_api_format(start_date)
+    if isinstance(end_date, datetime):
+        end_date = convert_to_api_format(end_date)
+    
+    # Remove T from ISO format if present
+    start_date = start_date.replace("T", " ").split("+")[0].split("Z")[0].strip()
+    end_date = end_date.replace("T", " ").split("+")[0].split("Z")[0].strip()
+    
     params = {
-        "start_date": start_date.isoformat(),
-        "end_date": end_date.isoformat()
+        "start_date": start_date,
+        "end_date": end_date
     }
     
     try:
@@ -77,14 +62,20 @@ def fetch_embeddings(start_date: datetime, end_date: datetime) -> Dict:
         response = requests.get(API_URL, params=params, timeout=API_TIMEOUT)
         response.raise_for_status()
         data = response.json()
-        print(f"Received {data.get('count', 0)} records")
+        
+        if 'data' in data:
+            count = len(data.get('data', []))
+            print(f"Received {count} records")
         return data
     except requests.exceptions.RequestException as e:
         print(f"API Error: {e}")
         return None
+    except Exception as e:
+        print(f"Error processing API response: {e}")
+        return None
 
 
-def process_api_data(api_response: Dict) -> pd.DataFrame:
+def process_api_data(api_response: Optional[Dict]) -> Optional[pd.DataFrame]:
     """
     Convert API response to pandas DataFrame.
     
@@ -92,7 +83,7 @@ def process_api_data(api_response: Dict) -> pd.DataFrame:
         api_response: Raw API response
     
     Returns:
-        DataFrame with columns: date, symbol, fused_embedding (as list), open, high, low, close, volume
+        DataFrame with columns: date, symbol, Open, High, Low, Close, Volume, embedding_*
         Returns None if no data available
     """
     if not api_response or 'data' not in api_response:
@@ -106,14 +97,14 @@ def process_api_data(api_response: Dict) -> pd.DataFrame:
     records = []
     for item in api_response['data']:
         records.append({
-            'date': item['date'],
-            'symbol': item['symbol'],
-            'fused_embedding': item['fused_embedding'],  # Keep as list for expansion later
-            'open': item.get('open', 0),
-            'high': item.get('high', 0),
-            'low': item.get('low', 0),
-            'close': item.get('close', 0),
-            'volume': item.get('volume', 0)
+            'date': item.get('date'),
+            'symbol': item.get('symbol'),
+            'fused_embedding': item.get('fused_embedding', []),
+            'open': float(item.get('open', 0)),
+            'high': float(item.get('high', 0)),
+            'low': float(item.get('low', 0)),
+            'close': float(item.get('close', 0)),
+            'volume': float(item.get('volume', 0))
         })
     
     df = pd.DataFrame(records)
@@ -123,32 +114,55 @@ def process_api_data(api_response: Dict) -> pd.DataFrame:
 
 
 def get_unique_symbols(df: pd.DataFrame) -> List[str]:
-    """
-    Extract unique symbols from dataframe.
-    
-    Args:
-        df: DataFrame from process_api_data
-    
-    Returns:
-        List of unique symbols
-    """
+    """Extract unique symbols from dataframe."""
     return df['symbol'].unique().tolist()
 
 
-def create_symbol_info_mapping(symbols: List[str]) -> Tuple[Dict[str, str], Dict[str, str]]:
+def load_stock_categories(config_path: str) -> Tuple[Dict[str, str], Dict[str, str]]:
     """
-    Create mapping of symbols to names and sectors from equal_groups_40.csv.
+    Load stock categories from equal_groups_40.csv.
     
     Args:
-        symbols: List of symbols from API
+        config_path: Path to equal_groups_40.csv
     
     Returns:
         Tuple of (symbol_to_name, symbol_to_sector) dictionaries
     """
-    # Load from CSV
-    symbol_to_name, symbol_to_sector = load_stock_categories()
+    try:
+        df = pd.read_csv(config_path)
+        
+        symbol_to_name = {}
+        symbol_to_sector = {}
+        
+        for _, row in df.iterrows():
+            symbol = row['symbol']
+            name = row.get('name', symbol)
+            sector = row.get('group_equalized', 'Unknown')
+            
+            symbol_to_name[symbol] = name
+            symbol_to_sector[symbol] = sector
+        
+        print(f"Loaded {len(symbol_to_name)} stock categories")
+        return symbol_to_name, symbol_to_sector
+        
+    except Exception as e:
+        print(f"Warning: Could not load stock categories: {e}")
+        return {}, {}
+
+
+def create_symbol_info_mapping(symbols: List[str], config_path: str) -> Tuple[Dict[str, str], Dict[str, str]]:
+    """
+    Create mapping of symbols to names and sectors.
     
-    # Filter for only symbols present in API response
+    Args:
+        symbols: List of symbols from API
+        config_path: Path to equal_groups_40.csv
+    
+    Returns:
+        Tuple of (symbol_to_name, symbol_to_sector) dictionaries
+    """
+    symbol_to_name, symbol_to_sector = load_stock_categories(config_path)
+    
     filtered_names = {}
     filtered_sectors = {}
     
@@ -157,7 +171,6 @@ def create_symbol_info_mapping(symbols: List[str]) -> Tuple[Dict[str, str], Dict
             filtered_names[symbol] = symbol_to_name[symbol]
             filtered_sectors[symbol] = symbol_to_sector[symbol]
         else:
-            # Fallback for unknown symbols
             filtered_names[symbol] = symbol
             filtered_sectors[symbol] = "Unknown"
     
@@ -166,7 +179,7 @@ def create_symbol_info_mapping(symbols: List[str]) -> Tuple[Dict[str, str], Dict
 
 def save_api_data_to_csv(df: pd.DataFrame, output_dir: str):
     """
-    Save API data as CSV files per symbol, expanding fused_embedding into 64 columns.
+    Save API data as CSV files per symbol, expanding fused_embedding into columns.
     
     Args:
         df: DataFrame from process_api_data
@@ -178,116 +191,62 @@ def save_api_data_to_csv(df: pd.DataFrame, output_dir: str):
         symbol_data = df[df['symbol'] == symbol].copy()
         symbol_data = symbol_data.sort_values('date').reset_index(drop=True)
         
-        # Expand fused_embedding into separate columns (assuming 64 dimensions)
-        embedding_df = pd.DataFrame(symbol_data['fused_embedding'].tolist(), 
-                                    columns=[f'embedding_{i}' for i in range(len(symbol_data['fused_embedding'].iloc[0]))])
+        # Extract embeddings (assume all rows have same embedding dimension)
+        embedding_list = symbol_data['fused_embedding'].tolist()
+        if len(embedding_list) > 0 and len(embedding_list[0]) > 0:
+            embedding_dim = len(embedding_list[0])
+            embedding_array = np.array([e if isinstance(e, (list, np.ndarray)) else [] 
+                                       for e in embedding_list])
+            
+            # Handle variable length embeddings
+            if embedding_array.size > 0:
+                embedding_df = pd.DataFrame(
+                    embedding_array,
+                    columns=[f'embedding_{i}' for i in range(embedding_dim)]
+                )
+            else:
+                embedding_df = pd.DataFrame()
+        else:
+            embedding_df = pd.DataFrame()
         
-        # Create output DataFrame with Date, OHLCV, and embedding columns
+        # Create output DataFrame with OHLCV
         output_df = pd.DataFrame({
             'Date': symbol_data['date'].dt.strftime('%Y-%m-%d %H:%M:%S'),
-            'Open': symbol_data['open'],
-            'High': symbol_data['high'],
-            'Low': symbol_data['low'],
-            'Close': symbol_data['close'],
-            'Volume': symbol_data['volume']
+            'Open': symbol_data['open'].values,
+            'High': symbol_data['high'].values,
+            'Low': symbol_data['low'].values,
+            'Close': symbol_data['close'].values,
+            'Volume': symbol_data['volume'].values
         })
         
-        # Concatenate embedding columns
-        output_df = pd.concat([output_df, embedding_df], axis=1)
+        # Concatenate embeddings
+        if len(embedding_df) > 0:
+            output_df = pd.concat([output_df, embedding_df], axis=1)
         
-        # Create filename from symbol (replace : with _)
+        # Save to CSV
         filename = symbol.replace(':', '_') + '.csv'
         filepath = os.path.join(output_dir, filename)
         
         output_df.to_csv(filepath, index=False)
-        print(f"Saved: {filename} ({len(output_df)} records)")
-
-
-def fetch_embeddings_by_stock(stock: str) -> Dict:
-    """
-    Fetch fused embeddings for a specific stock.
-    
-    Args:
-        stock: Stock symbol (e.g., "NASDAQ:AAPL")
-    
-    Returns:
-        Dictionary with raw API response
-    """
-    params = {
-        "stocks": stock
-    }
-    
-    try:
-        print(f"Fetching data for stock: {stock}")
-        response = requests.get(API_URL, params=params, timeout=API_TIMEOUT)
-        response.raise_for_status()
-        data = response.json()
-        print(f"Received {data.get('count', 0)} records")
-        return data
-    except requests.exceptions.RequestException as e:
-        print(f"API Error: {e}")
-        return None
-
-
-def get_data_for_stocks(stocks: List[str], output_dir: str = None) -> Tuple[pd.DataFrame, Dict[str, str], Dict[str, str]]:
-    """
-    Fetch and process data for specific stocks.
-    
-    Args:
-        stocks: List of stock symbols (e.g., ["NASDAQ:AAPL", "NASDAQ:MSFT"])
-        output_dir: Optional directory to save CSV files
-    
-    Returns:
-        Tuple of (processed_dataframe, symbol_to_name_mapping, symbol_to_sector_mapping)
-    """
-    # Fetch from API
-    api_data = None
-    combined_data = {'data': []}
-    for stock in stocks:
-        data = fetch_embeddings_by_stock(stock)
-        if data and 'data' in data:
-            combined_data['data'].extend(data['data'])
-    api_data = combined_data
-
-    # Process data
-    df = process_api_data(api_data)
-    if df is None or len(df) == 0:
-        print("No data returned from API")
-        return None, None, None
-    
-    # Create name and sector mappings
-    symbols = get_unique_symbols(df)
-    names, sectors = create_symbol_info_mapping(symbols)
-    
-    print(f"Processed {len(symbols)} unique symbols")
-    print(f"Date range: {df['date'].min()} to {df['date'].max()}")
-    
-    # Save CSVs if output_dir provided
-    if output_dir:
-        save_api_data_to_csv(df, output_dir)
-    
-    return df, names, sectors
+        print(f"Saved: {filename} ({len(output_df)} records, {embedding_dim if 'embedding_dim' in locals() else 0} embedding dims)")
 
 
 def get_data_for_date_range(start_date: str, end_date: str, 
-                            output_dir: str = None) -> Tuple[pd.DataFrame, Dict[str, str], Dict[str, str]]:
+                            output_dir: Optional[str] = None) -> Tuple[Optional[pd.DataFrame], Optional[Dict], Optional[Dict]]:
     """
     Main function: Fetch and process data for given date range.
     
     Args:
-        start_date: Start date string (YYYY-MM-DD)
-        end_date: End date string (YYYY-MM-DD)
+        start_date: Start date string (ISO format: "2025-10-20T05:33:00")
+        end_date: End date string (ISO format: "2025-10-20T09:30:00")
         output_dir: Optional directory to save CSV files
     
     Returns:
         Tuple of (processed_dataframe, symbol_to_name_mapping, symbol_to_sector_mapping)
+        or (None, None, None) on failure
     """
-    # Parse dates
-    start = datetime.fromisoformat(start_date)
-    end = datetime.fromisoformat(end_date)
-    
     # Fetch from API
-    api_data = fetch_embeddings(start, end)
+    api_data = fetch_embeddings(start_date, end_date)
     if not api_data:
         return None, None, None
     
@@ -297,9 +256,13 @@ def get_data_for_date_range(start_date: str, end_date: str,
         print("No data returned from API")
         return None, None, None
     
+    # Get config path
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    config_path = os.path.join(script_dir, "..", "..", "config", "equal_groups_40.csv")
+    
     # Create name and sector mappings
     symbols = get_unique_symbols(df)
-    names, sectors = create_symbol_info_mapping(symbols)
+    names, sectors = create_symbol_info_mapping(symbols, config_path)
     
     print(f"Processed {len(symbols)} unique symbols")
     print(f"Date range: {df['date'].min()} to {df['date'].max()}")
