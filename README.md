@@ -180,10 +180,7 @@ python src/run_analysis.py \
 **Stage 1: Device Detection**
 Automatic CUDA availability check and configuration
 
-**Stage 2: Category File Creation**
-Creates `Stock_category.csv` with real S&P 500 sector classifications
-
-**Stage 3: Data Download & Update**
+**Stage 2: Data Download & Update**
 - Downloads from Yahoo Finance with automatic retry logic
 - Smart update: Only refreshes data older than 7 days
 - Interactive update options available
@@ -195,7 +192,6 @@ Creates `Stock_category.csv` with real S&P 500 sector classifications
 ```
 data/
 ├── raw/
-│   ├── Stock_category.csv          # 100 stocks × 9 sectors
 │   ├── SP500_dataset/              # Individual stock CSVs
 │   ├── full_inner_edge.npy         # Intra-sector graph
 │   ├── edge_10.npy                 # Subset graph
@@ -425,7 +421,6 @@ NetWeaver/
 │       └── training_logger.py   # Logging utilities
 ├── data/
 │   ├── raw/
-│   │   ├── Stock_category.csv
 │   │   ├── SP500_dataset/
 │   │   └── *.npy (graph files)
 │   └── processed/
@@ -554,9 +549,6 @@ If you use NetWeaver in your research, please cite:
 ---
 
 ## ❓ FAQ
-
-**Q: What's the minimum number of stocks?**
-A: Minimum 50 stocks required. Modify `Stock_category.csv` as needed.
 
 **Q: Can I use this for day trading?**
 A: No, model is designed for next-day predictions, not intraday trading.

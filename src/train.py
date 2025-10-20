@@ -5,8 +5,17 @@ Handles complete training pipeline including data loading, model training,
 evaluation, and comprehensive performance analysis.
 
 Usage:
+    # Training mode (default)
     python train.py --model CAT --epochs 20 --lr 0.0005 --device cuda:0
+    python train.py --model CAT --epochs 20 --mode train
+    
+    # Fine-tuning mode
+    python train.py --model CAT --epochs 20 --mode finetune
+    
+    # With analysis control
     python train.py --model CAT --epochs 20 --no_analysis
+    python train.py --model CAT --epochs 20 --analysis_level basic
+    python train.py --model CAT --epochs 20 --mode finetune --analysis_level full
 """
 
 import pickle
@@ -205,13 +214,16 @@ def run_analysis_if_enabled(config, model, test_data, test_y, test_cls,
         return None
 
 
-def setup_paths():
+def setup_paths(mode='train'):
     """
     Initialize and validate project directory structure.
     
+    Args:
+        mode (str): Training mode - 'train' or 'finetune' (default: 'train')
+    
     Returns:
         tuple: (script_dir, project_root, data_dir, raw_data_dir, 
-                processed_data_dir, model_save_dir, results_dir)
+                processed_data_dir, model_save_dir, results_dir, config_dir)
     """
     script_dir = os.path.dirname(os.path.abspath(__file__))
     project_root = os.path.dirname(script_dir)
@@ -220,26 +232,30 @@ def setup_paths():
     raw_data_dir = os.path.join(data_dir, "raw")
     processed_data_dir = os.path.join(data_dir, "processed")
     model_save_dir = os.path.join(project_root, "results", "saved_models")
-    results_dir = os.path.join(project_root, "results", "train")
     
-    for directory in [raw_data_dir, processed_data_dir, model_save_dir, results_dir]:
+    # Results directory based on mode
+    results_dir = os.path.join(project_root, "results", mode)
+    
+    config_dir = os.path.join(project_root, "config")
+    
+    for directory in [raw_data_dir, processed_data_dir, model_save_dir, results_dir, config_dir]:
         os.makedirs(directory, exist_ok=True)
     
     return (script_dir, project_root, data_dir, raw_data_dir, 
-            processed_data_dir, model_save_dir, results_dir)
+            processed_data_dir, model_save_dir, results_dir, config_dir)
 
 
 # ============================================================================
 # DATA LOADING
 # ============================================================================
 
-def load_training_data(processed_data_dir, raw_data_dir):
+def load_training_data(processed_data_dir, config_dir):
     """
     Load all required training data from disk.
     
     Args:
         processed_data_dir (str): Path to processed data directory
-        raw_data_dir (str): Path to raw data directory
+        config_dir (str): Path to config directory (contains equal_groups_40.csv)
         
     Returns:
         dict: Contains all loaded data (tensors, edges, labels, company names)
@@ -249,8 +265,13 @@ def load_training_data(processed_data_dir, raw_data_dir):
     with open(pickle_path, "rb") as f:
         data = pickle.load(f)
     
-    sp500_df = pd.read_csv(os.path.join(raw_data_dir, "Stock_category.csv"))
-    company_names = sp500_df["company"].tolist()
+    # Load from equal_groups_40.csv in config directory
+    groups_df = pd.read_csv(os.path.join(config_dir, "equal_groups_40.csv"))
+    company_names = groups_df["name"].tolist()
+    
+    # Load edge data (unchanged)
+    raw_data_dir = os.path.dirname(processed_data_dir)
+    raw_data_dir = os.path.join(raw_data_dir, "raw")
     
     inner_edge = np.load(os.path.join(raw_data_dir, "full_inner_edge.npy"))
     inner10_edge = np.load(os.path.join(raw_data_dir, "edge_10.npy"))
@@ -259,7 +280,7 @@ def load_training_data(processed_data_dir, raw_data_dir):
     
     return {
         "data": data,
-        "sp500_df": sp500_df,
+        "groups_df": groups_df,  # Changed from sp500_df
         "company_names": company_names,
         "inner_edge": inner_edge,
         "inner10_edge": inner10_edge,
@@ -565,21 +586,33 @@ if __name__ == "__main__":
     Main execution block for training script.
     
     Usage:
+        # Training mode (default)
         python train.py --model CAT --epochs 50
+        python train.py --model CAT --epochs 50 --mode train
+        
+        # Fine-tuning mode
+        python train.py --model CAT --epochs 50 --mode finetune
+        
+        # With analysis control
         python train.py --model CAT --epochs 50 --no_analysis
         python train.py --model CAT --epochs 50 --analysis_level basic
+        python train.py --model CAT --epochs 50 --mode finetune --analysis_level full
     """
     start_time = time.time()
     
-    # Setup paths
-    script_dir, project_root, data_dir, raw_data_dir, processed_data_dir, model_save_dir, results_dir = setup_paths()
+    # Parse arguments first to get mode
+    args = parse_basic_args()
+    
+    # Get mode from args (default: 'train')
+    mode = getattr(args, 'mode', 'train')
+    
+    # Setup paths with mode
+    script_dir, project_root, data_dir, raw_data_dir, processed_data_dir, model_save_dir, results_dir, config_dir = setup_paths(mode)
     
     # Setup logging
-    log_file, original_stdout = setup_training_logger(project_root)
+    log_file, original_stdout = setup_training_logger(project_root, mode=mode)
     
     try:
-        args = parse_basic_args()
-        
         # Configure analysis (customize here)
         analysis_config = AnalysisConfig(level='full')
         
@@ -593,15 +626,17 @@ if __name__ == "__main__":
         print("NetWeaver MODEL TRAINING")
         print("=" * 100)
         print(f"Start Time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+        print(f"Mode: {mode.upper()} 🎯")
         print(f"Device: {args.device}")
         print(f"Model: {args.model}")
         print(f"Epochs: {args.epochs}")
+        print(f"Results Directory: {results_dir}")
         print("=" * 100)
         
         analysis_config.print_config()
         
         print("\n📂 Loading training data...")
-        data_dict = load_training_data(processed_data_dir, raw_data_dir)
+        data_dict = load_training_data(processed_data_dir, config_dir)
         print(f"✅ Data loaded successfully")
         print(f"   - Training samples: {data_dict['data']['train']['x1'].shape[0]}")
         print(f"   - Test samples: {data_dict['data']['test']['x1'].shape[0]}")
@@ -636,7 +671,7 @@ if __name__ == "__main__":
             test_y=test_y,
             test_cls=test_cls,
             company_names=data_dict["company_names"],
-            sp500_df=data_dict["sp500_df"],
+            sp500_df=data_dict["groups_df"],  # Changed from sp500_df
             device=args.device,
             best_top_stocks=best_top_stocks
         )

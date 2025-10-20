@@ -172,9 +172,9 @@ def print_daily_top_stocks_analysis(
 
                 # Sector statistics
                 if sp500_df is not None and not sp500_df.empty:
-                    sector_row = sp500_df[sp500_df["company"] == company]
+                    sector_row = sp500_df[sp500_df["name"] == company]
                     if not sector_row.empty:
-                        sector = sector_row.iloc[0]["category"]
+                        sector = sector_row.iloc[0]["group_equalized"]
                         if sector not in sector_stats:
                             sector_stats[sector] = {"total": 0, "return_correct": 0, "cls_correct": 0}
                         sector_stats[sector]["total"] += 1
@@ -369,9 +369,9 @@ def analyze_all_stocks_all_days(
         
         sector = "Unknown"
         if sp500_df is not None and not sp500_df.empty:
-            sector_row = sp500_df[sp500_df["company"] == company]
+            sector_row = sp500_df[sp500_df["name"] == company]
             if not sector_row.empty:
-                sector = sector_row.iloc[0]["category"]
+                sector = sector_row.iloc[0]["group_equalized"]
 
         stock_performance.append({
             "company": company,

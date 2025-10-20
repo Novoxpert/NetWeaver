@@ -63,6 +63,13 @@ def parse_basic_args():
     parser.add_argument(
         "--weight", type=float, default=0.5, help="Classification threshold"
     )
+    parser.add_argument(
+        "--mode",
+        type=str,
+        default="train",
+        choices=["train", "finetune"],
+        help="Training mode: train or finetune (default: train)"
+    )
     return parser.parse_args()
 
 

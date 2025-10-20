@@ -34,7 +34,7 @@ def load_model_and_data(model_path, data_dir):
         data_dir (str): Path to data directory
         
     Returns:
-        tuple: (model, test_data, test_y, test_cls, company_names, sp500_df, device)
+        tuple: (model, test_data, test_y, test_cls, company_names, groups_df, device)
     """
     print(f"📂 Loading model from: {model_path}")
     
@@ -107,15 +107,15 @@ def load_model_and_data(model_path, data_dir):
     print(f"\n📂 Loading test data from: {data_dir}")
     
     processed_data_dir = os.path.join(data_dir, "processed")
-    raw_data_dir = os.path.join(data_dir, "raw")
+    config_dir = os.path.join(Path(data_dir).parent, "config")
     
     pickle_path = os.path.join(processed_data_dir, "model_data.pickle")
     with open(pickle_path, "rb") as f:
         data = pickle.load(f)
     
-    # Load company names and sector info
-    sp500_df = pd.read_csv(os.path.join(raw_data_dir, "Stock_category.csv"))
-    company_names = checkpoint.get('company_names', sp500_df["company"].tolist())
+    # Load company names and group info from equal_groups_40.csv
+    groups_df = pd.read_csv(os.path.join(config_dir, "equal_groups_40.csv"))
+    company_names = checkpoint.get('company_names', groups_df["name"].tolist())
     
     # Prepare test data
     test_w1 = torch.Tensor(data["test"]["x1"]).float().to(device)
@@ -130,7 +130,7 @@ def load_model_and_data(model_path, data_dir):
     print(f"✅ Test data loaded successfully")
     print(f"   Test samples: {test_y.shape[0]} days × {test_y.shape[1]} stocks")
     
-    return model, test_data, test_y, test_cls, company_names, sp500_df, device
+    return model, test_data, test_y, test_cls, company_names, groups_df, device
 
 
 def parse_args():
@@ -234,7 +234,7 @@ def main():
         print("=" * 100)
         
         # Load model and data
-        model, test_data, test_y, test_cls, company_names, sp500_df, device = load_model_and_data(
+        model, test_data, test_y, test_cls, company_names, groups_df, device = load_model_and_data(
             args.model_path, 
             args.data_dir
         )
@@ -248,7 +248,7 @@ def main():
             test_y=test_y,
             test_cls=test_cls,
             company_names=company_names,
-            sp500_df=sp500_df,
+            sp500_df=groups_df,  # Changed from sp500_df to groups_df
             device=device,
             best_top_stocks=None,  # Can be loaded if saved separately
             ks_list=args.ks

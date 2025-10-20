@@ -23,12 +23,13 @@ class TeeLogger:
             f.flush()
 
 
-def setup_training_logger(project_root=None):
+def setup_training_logger(project_root=None, mode='train'):
     """
     Configure dual console and file logging for training.
     
     Args:
         project_root (str, optional): Project root directory
+        mode (str): Training mode - 'train' or 'finetune' (default: 'train')
         
     Returns:
         tuple: (log_file, original_stdout)
@@ -37,7 +38,8 @@ def setup_training_logger(project_root=None):
         script_dir = os.path.dirname(os.path.abspath(__file__))
         project_root = os.path.dirname(os.path.dirname(script_dir))
     
-    results_dir = os.path.join(project_root, "results", "train")
+    # Create results directory based on mode
+    results_dir = os.path.join(project_root, "results", mode)
     os.makedirs(results_dir, exist_ok=True)
     
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -48,6 +50,7 @@ def setup_training_logger(project_root=None):
     sys.stdout = TeeLogger(original_stdout, log_file)
     
     print(f"Training log: {log_filename}")
+    print(f"Mode: {mode.upper()}")
     
     return log_file, original_stdout
 
