@@ -5,7 +5,6 @@ Location: test_api.py
 
 import requests
 import json
-from datetime import datetime, timedelta
 
 API_BASE_URL = "http://192.168.20.136:8001"
 API_ENDPOINT = "/fused_embeddings"

@@ -13,9 +13,6 @@ All functions handle cross-platform file paths (Windows/Linux).
 
 import pandas as pd
 import os
-from datetime import datetime, timedelta
-import yfinance as yf
-import pickle
 
 # Use relative path that works on both Windows and Linux
 script_dir = os.path.dirname(os.path.abspath(__file__))

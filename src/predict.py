@@ -10,7 +10,7 @@ Usage:
     python predict.py --model_path results/saved_models/best_model_CAT_20241020_1430.pth --save_results
 """
 
-import pickle
+
 import numpy as np
 import pandas as pd
 import os
