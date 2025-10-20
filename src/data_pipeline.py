@@ -381,15 +381,6 @@ def process_data_and_create_pickle():
     # Training & Testing split (20% train, 80% test)
     train_size = 0.2
     days = len(features[reference_stock])
-    
-    print("days = features")
-    # ,features["NASDAQ:AAPL"] )
-    if "NASDAQ:AAPL" in features:
-        aapl_features_path = os.path.join(processed_dir, "NASDAQ_AAPL_features.txt")
-        features["NASDAQ:AAPL"].to_csv(aapl_features_path, sep='\t', index=False)
-        print(f"  ✅ Saved NASDAQ:AAPL features to {aapl_features_path}")
-    else:
-        print("  ⚠️ NASDAQ:AAPL not found in features")
     train_day = int(days * train_size)
 
     train_data = {}
@@ -402,7 +393,8 @@ def process_data_and_create_pickle():
         train_Y_buy_or_not[i] = Y_buy_or_not[i][:train_day]
         test_data[i] = features[i].iloc[train_day:, :]
         test_Y_buy_or_not[i] = Y_buy_or_not[i][train_day:]
-
+    print("len(train_data[reference_stock])")
+    print(len(train_data[reference_stock]))
     # Create sliding windows
     def create_sliding_windows(week):
         max_weeks = 4

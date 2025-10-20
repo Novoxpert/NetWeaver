@@ -1,0 +1,998 @@
+Training log: C:\Project\FinGAT\Code\NetWeaver\results\train\training_log_20251020_150039.txt
+====================================================================================================
+NetWeaver MODEL TRAINING
+====================================================================================================
+Start Time: 2025-10-20 15:00:39
+Device: cuda:0
+Model: CAT
+Epochs: 20
+====================================================================================================
+
+================================================================================
+📊 ANALYSIS CONFIGURATION
+================================================================================
+  Status: ENABLED ✅
+  Level:             full
+  Daily Top-K:       Yes
+  All Stocks:        Yes
+  Save CSV:          Yes
+  Days to Show:      5
+  K Values:          [5, 10, 20]
+================================================================================
+
+📂 Loading training data...
+✅ Data loaded successfully
+   - Training samples: 4
+   - Test samples: 46
+   - Number of stocks: 40
+
+🚀 Starting training process...
+Loaded 40 stocks from equal_groups_40.csv
+🚀 Starting training with 8 sectors, max_stocks 5
+🚀 Model: CAT
+Configuration: Time steps=7, Features=88, Train samples=4
+Learning rate=0.0001, L2=0, Alpha=1, Beta=1, Gamma=1
+🚀 Starting training with 8 sectors, 5 max stocks per sector
+Total trainable parameters: 16,900
+Evaluating at epoch 1...
+Results per k:
+k=5: MAE=0.2653, ACC=0.5255, MRR=0.1845, Precision=0.2783
+k=10: MAE=0.2653, ACC=0.5255, MRR=0.1290, Precision=0.2196
+k=20: MAE=0.2653, ACC=0.5255, MRR=0.0995, Precision=0.4533
+🏆 New best MRR: 0.1290 at epoch 1
+Evaluating at epoch 2...
+Results per k:
+k=5: MAE=0.2533, ACC=0.5609, MRR=0.1833, Precision=0.2783
+k=10: MAE=0.2533, ACC=0.5609, MRR=0.1285, Precision=0.2196
+k=20: MAE=0.2533, ACC=0.5609, MRR=0.0983, Precision=0.4543
+Evaluating at epoch 3...
+Results per k:
+k=5: MAE=0.2420, ACC=0.5924, MRR=0.1825, Precision=0.2826
+k=10: MAE=0.2420, ACC=0.5924, MRR=0.1282, Precision=0.2174
+k=20: MAE=0.2420, ACC=0.5924, MRR=0.0977, Precision=0.4543
+Evaluating at epoch 4...
+Results per k:
+k=5: MAE=0.2310, ACC=0.6130, MRR=0.1821, Precision=0.2739
+k=10: MAE=0.2310, ACC=0.6130, MRR=0.1279, Precision=0.2196
+k=20: MAE=0.2310, ACC=0.6130, MRR=0.0977, Precision=0.4511
+Evaluating at epoch 5...
+Results per k:
+k=5: MAE=0.2202, ACC=0.6130, MRR=0.1800, Precision=0.2739
+k=10: MAE=0.2202, ACC=0.6130, MRR=0.1268, Precision=0.2217
+k=20: MAE=0.2202, ACC=0.6130, MRR=0.0974, Precision=0.4489
+Evaluating at epoch 6...
+Results per k:
+k=5: MAE=0.2094, ACC=0.6130, MRR=0.1803, Precision=0.2652
+k=10: MAE=0.2094, ACC=0.6130, MRR=0.1269, Precision=0.2239
+k=20: MAE=0.2094, ACC=0.6130, MRR=0.0977, Precision=0.4467
+Evaluating at epoch 7...
+Results per k:
+k=5: MAE=0.1985, ACC=0.6168, MRR=0.1850, Precision=0.2565
+k=10: MAE=0.1985, ACC=0.6168, MRR=0.1292, Precision=0.2239
+k=20: MAE=0.1985, ACC=0.6168, MRR=0.0987, Precision=0.4457
+🏆 New best MRR: 0.1292 at epoch 7
+Evaluating at epoch 8...
+Results per k:
+k=5: MAE=0.1878, ACC=0.6467, MRR=0.1832, Precision=0.2522
+k=10: MAE=0.1878, ACC=0.6467, MRR=0.1282, Precision=0.2130
+k=20: MAE=0.1878, ACC=0.6467, MRR=0.0980, Precision=0.4467
+Evaluating at epoch 9...
+Results per k:
+k=5: MAE=0.1771, ACC=0.7136, MRR=0.1823, Precision=0.2522
+k=10: MAE=0.1771, ACC=0.7136, MRR=0.1276, Precision=0.2130
+k=20: MAE=0.1771, ACC=0.7136, MRR=0.0976, Precision=0.4500
+Evaluating at epoch 10...
+Results per k:
+k=5: MAE=0.1637, ACC=0.7592, MRR=0.1839, Precision=0.2696
+k=10: MAE=0.1637, ACC=0.7592, MRR=0.1293, Precision=0.2348
+k=20: MAE=0.1637, ACC=0.7592, MRR=0.0977, Precision=0.4641
+🏆 New best MRR: 0.1293 at epoch 10
+Evaluating at epoch 11...
+Results per k:
+k=5: MAE=0.1536, ACC=0.7630, MRR=0.1800, Precision=0.2478
+k=10: MAE=0.1536, ACC=0.7630, MRR=0.1272, Precision=0.2435
+k=20: MAE=0.1536, ACC=0.7630, MRR=0.0961, Precision=0.4652
+Evaluating at epoch 12...
+Results per k:
+k=5: MAE=0.1441, ACC=0.7630, MRR=0.1797, Precision=0.2391
+k=10: MAE=0.1441, ACC=0.7630, MRR=0.1271, Precision=0.2543
+k=20: MAE=0.1441, ACC=0.7630, MRR=0.0956, Precision=0.4674
+Evaluating at epoch 13...
+Results per k:
+k=5: MAE=0.1341, ACC=0.7630, MRR=0.1800, Precision=0.2391
+k=10: MAE=0.1341, ACC=0.7630, MRR=0.1278, Precision=0.2522
+k=20: MAE=0.1341, ACC=0.7630, MRR=0.0957, Precision=0.4793
+Evaluating at epoch 14...
+Results per k:
+k=5: MAE=0.1248, ACC=0.7788, MRR=0.1801, Precision=0.2304
+k=10: MAE=0.1248, ACC=0.7788, MRR=0.1286, Precision=0.2609
+k=20: MAE=0.1248, ACC=0.7788, MRR=0.0964, Precision=0.4946
+Evaluating at epoch 15...
+Results per k:
+k=5: MAE=0.1159, ACC=0.8207, MRR=0.1768, Precision=0.2391
+k=10: MAE=0.1159, ACC=0.8207, MRR=0.1281, Precision=0.2565
+k=20: MAE=0.1159, ACC=0.8207, MRR=0.0962, Precision=0.5087
+Evaluating at epoch 16...
+Results per k:
+k=5: MAE=0.1070, ACC=0.8587, MRR=0.1764, Precision=0.2435
+k=10: MAE=0.1070, ACC=0.8587, MRR=0.1289, Precision=0.2565
+k=20: MAE=0.1070, ACC=0.8587, MRR=0.0974, Precision=0.5283
+Evaluating at epoch 17...
+Results per k:
+k=5: MAE=0.0986, ACC=0.8745, MRR=0.1745, Precision=0.2348
+k=10: MAE=0.0986, ACC=0.8745, MRR=0.1290, Precision=0.2543
+k=20: MAE=0.0986, ACC=0.8745, MRR=0.0985, Precision=0.5304
+Evaluating at epoch 18...
+Results per k:
+k=5: MAE=0.0904, ACC=0.8880, MRR=0.1668, Precision=0.2261
+k=10: MAE=0.0904, ACC=0.8880, MRR=0.1270, Precision=0.2457
+k=20: MAE=0.0904, ACC=0.8880, MRR=0.0983, Precision=0.5402
+Evaluating at epoch 19...
+Results per k:
+k=5: MAE=0.0821, ACC=0.8880, MRR=0.1500, Precision=0.2174
+k=10: MAE=0.0821, ACC=0.8880, MRR=0.1188, Precision=0.2587
+k=20: MAE=0.0821, ACC=0.8880, MRR=0.0950, Precision=0.5457
+Evaluating at epoch 20...
+Results per k:
+k=5: MAE=0.0757, ACC=0.8880, MRR=0.1481, Precision=0.2000
+k=10: MAE=0.0757, ACC=0.8880, MRR=0.1188, Precision=0.2609
+k=20: MAE=0.0757, ACC=0.8880, MRR=0.0964, Precision=0.5500
+
+✅ Best model saved to: C:\Project\FinGAT\Code\NetWeaver\results\saved_models\best_model_CAT_20251020_1500.pth
+   - Model: CAT
+   - Best MRR@10: 0.1293
+   - Epoch: 10
+
+⏱️  Training completed in 4.35 seconds (0.07 minutes)
+
+====================================================================================================
+TRAINING SUMMARY
+====================================================================================================
+Best Model Performance (MRR@10): 0.1293
+
+Detailed Results:
+k     MAE        Accuracy     MRR        Precision 
+--------------------------------------------------
+5     0.1637     0.7592       0.1839     0.2696    
+10    0.1637     0.7592       0.1293     0.2348    
+20    0.1637     0.7592       0.0977     0.4641    
+
+====================================================================================================
+RUNNING ANALYSIS
+====================================================================================================
+
+================================================================================
+📊 ANALYSIS CONFIGURATION
+================================================================================
+  Status: ENABLED ✅
+  Level:             full
+  Daily Top-K:       Yes
+  All Stocks:        Yes
+  Save CSV:          Yes
+  Days to Show:      5
+  K Values:          [5, 10, 20]
+================================================================================
+
+📊 Running comprehensive analysis...
+This may take a few minutes...
+
+
+====================================================================================================
+DAILY TOP STOCKS ANALYSIS
+====================================================================================================
+
+==========================================================================================
+Top-5 Analysis
+==========================================================================================
+
+🔸 FIRST 5 DAYS:
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 1 - Top 5 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. OANDA:XAUUSD Pred Ret:  0.2083 (↑) Real Ret: -0.0004 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 2. CBOE:VIX Pred Ret:  0.0753 (↑) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+ 3. BIST:XAGUSD1! Pred Ret:  0.0243 (↑) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+ 4. BINANCE:BTCUSDT Pred Ret:  0.0036 (↑) Real Ret: -0.0008 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 5. FX_IDC:USDJPY Pred Ret:  0.0031 (↑) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 2 - Top 5 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. OANDA:XAUUSD Pred Ret:  0.1677 (↑) Real Ret: -0.0011 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 2. CBOE:VIX Pred Ret:  0.0856 (↑) Real Ret:  0.0058 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 3. BIST:XAGUSD1! Pred Ret:  0.0399 (↑) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+ 4. BINANCE:ETHUSDT Pred Ret:  0.0339 (↑) Real Ret: -0.0020 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 5. FX_IDC:USDJPY Pred Ret:  0.0247 (↑) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 3 - Top 5 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. OANDA:XAUUSD Pred Ret:  0.2178 (↑) Real Ret:  0.0001 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 2. CBOE:VIX Pred Ret:  0.0702 (↑) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+ 3. BINANCE:BTCUSDT Pred Ret:  0.0357 (↑) Real Ret:  0.0002 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 4. BINANCE:ETHUSDT Pred Ret:  0.0335 (↑) Real Ret:  0.0008 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 5. BIST:XAGUSD1! Pred Ret:  0.0185 (↑) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 4 - Top 5 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. OANDA:XAUUSD Pred Ret:  0.1761 (↑) Real Ret:  0.0011 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 2. CBOE:VIX Pred Ret:  0.0712 (↑) Real Ret:  0.0014 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 3. BINANCE:ETHUSDT Pred Ret:  0.0387 (↑) Real Ret: -0.0000 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 4. BINANCE:BTCUSDT Pred Ret:  0.0367 (↑) Real Ret: -0.0003 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 5. BIST:XAGUSD1! Pred Ret:  0.0217 (↑) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 5 - Top 5 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. OANDA:XAUUSD Pred Ret:  0.1905 (↑) Real Ret:  0.0002 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 2. CBOE:VIX Pred Ret:  0.0908 (↑) Real Ret: -0.0010 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 3. BINANCE:BTCUSDT Pred Ret:  0.0535 (↑) Real Ret:  0.0001 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 4. BIST:XAGUSD1! Pred Ret:  0.0485 (↑) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+ 5. BINANCE:ETHUSDT Pred Ret:  0.0444 (↑) Real Ret:  0.0002 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+
+🔸 LAST 5 DAYS:
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 42 - Top 5 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. BINANCE:ETHUSDT Pred Ret:  0.0171 (↑) Real Ret: -0.0005 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 2. BINANCE:BTCUSDT Pred Ret:  0.0075 (↑) Real Ret: -0.0003 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 3. NYSE:BRK.A Pred Ret: -0.0664 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 4. CBOE:VIX Pred Ret: -0.0676 (↓) Real Ret: -1.0000 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+ 5. NASDAQ:NVDA Pred Ret: -0.0903 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 43 - Top 5 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. BINANCE:BTCUSDT Pred Ret: -0.0497 (↓) Real Ret: -0.0006 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+ 2. BINANCE:ETHUSDT Pred Ret: -0.0503 (↓) Real Ret: -0.0005 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+ 3. NYSE:BRK.A Pred Ret: -0.0673 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 4. CBOE:VIX Pred Ret: -0.0780 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 5. NASDAQ:NVDA Pred Ret: -0.0926 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 44 - Top 5 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. CBOE:VIX Pred Ret: -0.0637 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 2. NYSE:BRK.A Pred Ret: -0.0688 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 3. BINANCE:BTCUSDT Pred Ret: -0.0789 (↓) Real Ret:  0.0003 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+ 4. TVC:UKX  Pred Ret: -0.0820 (↓) Real Ret: -0.0002 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+ 5. OANDA:XAUUSD Pred Ret: -0.0872 (↓) Real Ret: -0.0002 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 45 - Top 5 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. NYSE:BRK.A Pred Ret: -0.0696 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 2. BINANCE:BTCUSDT Pred Ret: -0.0696 (↓) Real Ret: -0.0002 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+ 3. CBOE:VIX Pred Ret: -0.0702 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 4. NASDAQ:NVDA Pred Ret: -0.0939 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 5. BIST:XAGUSD1! Pred Ret: -0.0997 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 46 - Top 5 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. BINANCE:BTCUSDT Pred Ret: -0.0483 (↓) Real Ret:  0.0001 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+ 2. NYSE:BRK.A Pred Ret: -0.0684 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 3. CBOE:VIX Pred Ret: -0.0844 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 4. NASDAQ:NVDA Pred Ret: -0.0931 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 5. NASDAQ:GOOGL Pred Ret: -0.1036 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+
+==========================================================================================
+📊 OVERALL STATISTICS (Top-5)
+==========================================================================================
+  Return Direction Accuracy: 50.43%
+  Classification Accuracy: 69.57%
+  Total Predictions: 230
+
+──────────────────────────────────────────────────────────────────────────────────────────
+📈 STOCK-WISE ACCURACY (Top-5 selections)
+──────────────────────────────────────────────────────────────────────────────────────────
+Company    | Frequency | Return Acc | Cls Acc | Total Selections
+──────────────────────────────────────────────────────────────────────────────────────────
+CBOE:VIX   |    100.0% |      58.7% |   63.0% |   46/46
+BIST:XAGUSD1! |     82.6% |      23.7% |  100.0% |   38/46
+BINANCE:BTCUSDT |     73.9% |      52.9% |   50.0% |   34/46
+OANDA:XAUUSD |     71.7% |      48.5% |   45.5% |   33/46
+BINANCE:ETHUSDT |     52.2% |      50.0% |   41.7% |   24/46
+FX_IDC:USDJPY |     47.8% |      22.7% |  100.0% |   22/46
+NYSE:BRK.A |     28.3% |     100.0% |  100.0% |   13/46
+FX:EURUSD  |     19.6% |      66.7% |  100.0% |    9/46
+NASDAQ:NVDA |     10.9% |     100.0% |  100.0% |    5/46
+TVC:UKX    |      8.7% |      75.0% |   25.0% |    4/46
+BINANCE:BNBUSDT |      2.2% |     100.0% |    0.0% |    1/46
+NASDAQ:GOOGL |      2.2% |     100.0% |  100.0% |    1/46
+
+──────────────────────────────────────────────────────────────────────────────────────────
+🏭 SECTOR-WISE ACCURACY (Top-5 selections)
+──────────────────────────────────────────────────────────────────────────────────────────
+Sector          | Frequency | Return Acc | Cls Acc | Total Selections
+──────────────────────────────────────────────────────────────────────────────────────────
+FX + Metals + Risk |     64.3% |      42.6% |   76.4% |  148
+Crypto Majors   |     25.7% |      52.5% |   45.8% |   59
+US Financials   |      5.7% |     100.0% |  100.0% |   13
+US Mega Tech    |      2.6% |     100.0% |  100.0% |    6
+Global Indices  |      1.7% |      75.0% |   25.0% |    4
+
+──────────────────────────────────────────────────────────────────────────────────────────
+🔝 Most Frequently Selected Stocks (Top-5)
+──────────────────────────────────────────────────────────────────────────────────────────
+  CBOE:VIX  :  46/46 days (100.0%)
+  BIST:XAGUSD1!:  38/46 days ( 82.6%)
+  BINANCE:BTCUSDT:  34/46 days ( 73.9%)
+  OANDA:XAUUSD:  33/46 days ( 71.7%)
+  BINANCE:ETHUSDT:  24/46 days ( 52.2%)
+  FX_IDC:USDJPY:  22/46 days ( 47.8%)
+  NYSE:BRK.A:  13/46 days ( 28.3%)
+  FX:EURUSD :   9/46 days ( 19.6%)
+  NASDAQ:NVDA:   5/46 days ( 10.9%)
+  TVC:UKX   :   4/46 days (  8.7%)
+
+==========================================================================================
+Top-10 Analysis
+==========================================================================================
+
+🔸 FIRST 5 DAYS:
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 1 - Top 10 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. OANDA:XAUUSD Pred Ret:  0.2083 (↑) Real Ret: -0.0004 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 2. CBOE:VIX Pred Ret:  0.0753 (↑) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+ 3. BIST:XAGUSD1! Pred Ret:  0.0243 (↑) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+ 4. BINANCE:BTCUSDT Pred Ret:  0.0036 (↑) Real Ret: -0.0008 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 5. FX_IDC:USDJPY Pred Ret:  0.0031 (↑) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+ 6. FX:EURUSD Pred Ret: -0.0154 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 7. NYSE:BRK.A Pred Ret: -0.0506 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 8. BINANCE:ETHUSDT Pred Ret: -0.0671 (↓) Real Ret: -0.0005 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+ 9. NASDAQ:NVDA Pred Ret: -0.0805 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+10. NASDAQ:GOOGL Pred Ret: -0.0937 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 2 - Top 10 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. OANDA:XAUUSD Pred Ret:  0.1677 (↑) Real Ret: -0.0011 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 2. CBOE:VIX Pred Ret:  0.0856 (↑) Real Ret:  0.0058 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 3. BIST:XAGUSD1! Pred Ret:  0.0399 (↑) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+ 4. BINANCE:ETHUSDT Pred Ret:  0.0339 (↑) Real Ret: -0.0020 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 5. FX_IDC:USDJPY Pred Ret:  0.0247 (↑) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+ 6. FX:EURUSD Pred Ret:  0.0023 (↑) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+ 7. BINANCE:BTCUSDT Pred Ret:  0.0006 (↑) Real Ret: -0.0011 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 8. NYSE:BRK.A Pred Ret: -0.0532 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 9. NASDAQ:NVDA Pred Ret: -0.0821 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+10. BINANCE:BNBUSDT Pred Ret: -0.0873 (↓) Real Ret: -0.0023 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 3 - Top 10 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. OANDA:XAUUSD Pred Ret:  0.2178 (↑) Real Ret:  0.0001 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 2. CBOE:VIX Pred Ret:  0.0702 (↑) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+ 3. BINANCE:BTCUSDT Pred Ret:  0.0357 (↑) Real Ret:  0.0002 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 4. BINANCE:ETHUSDT Pred Ret:  0.0335 (↑) Real Ret:  0.0008 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 5. BIST:XAGUSD1! Pred Ret:  0.0185 (↑) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+ 6. FX_IDC:USDJPY Pred Ret: -0.0067 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 7. FX:EURUSD Pred Ret: -0.0210 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 8. NYSE:BRK.A Pred Ret: -0.0527 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 9. NASDAQ:NVDA Pred Ret: -0.0815 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+10. NASDAQ:GOOGL Pred Ret: -0.0957 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 4 - Top 10 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. OANDA:XAUUSD Pred Ret:  0.1761 (↑) Real Ret:  0.0011 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 2. CBOE:VIX Pred Ret:  0.0712 (↑) Real Ret:  0.0014 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 3. BINANCE:ETHUSDT Pred Ret:  0.0387 (↑) Real Ret: -0.0000 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 4. BINANCE:BTCUSDT Pred Ret:  0.0367 (↑) Real Ret: -0.0003 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 5. BIST:XAGUSD1! Pred Ret:  0.0217 (↑) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+ 6. FX_IDC:USDJPY Pred Ret:  0.0018 (↑) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+ 7. FX:EURUSD Pred Ret: -0.0159 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 8. NYSE:BRK.A Pred Ret: -0.0493 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 9. NASDAQ:NVDA Pred Ret: -0.0787 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+10. NASDAQ:GOOGL Pred Ret: -0.0934 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 5 - Top 10 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. OANDA:XAUUSD Pred Ret:  0.1905 (↑) Real Ret:  0.0002 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 2. CBOE:VIX Pred Ret:  0.0908 (↑) Real Ret: -0.0010 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 3. BINANCE:BTCUSDT Pred Ret:  0.0535 (↑) Real Ret:  0.0001 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 4. BIST:XAGUSD1! Pred Ret:  0.0485 (↑) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+ 5. BINANCE:ETHUSDT Pred Ret:  0.0444 (↑) Real Ret:  0.0002 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 6. FX_IDC:USDJPY Pred Ret:  0.0344 (↑) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+ 7. FX:EURUSD Pred Ret:  0.0125 (↑) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+ 8. NYSE:BRK.A Pred Ret: -0.0441 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 9. NASDAQ:NVDA Pred Ret: -0.0750 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+10. NYSE:BAC Pred Ret: -0.0884 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+
+🔸 LAST 5 DAYS:
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 42 - Top 10 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. BINANCE:ETHUSDT Pred Ret:  0.0171 (↑) Real Ret: -0.0005 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 2. BINANCE:BTCUSDT Pred Ret:  0.0075 (↑) Real Ret: -0.0003 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 3. NYSE:BRK.A Pred Ret: -0.0664 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 4. CBOE:VIX Pred Ret: -0.0676 (↓) Real Ret: -1.0000 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+ 5. NASDAQ:NVDA Pred Ret: -0.0903 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 6. BINANCE:BNBUSDT Pred Ret: -0.0951 (↓) Real Ret: -0.0009 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+ 7. BIST:XAGUSD1! Pred Ret: -0.0957 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 8. TVC:UKX  Pred Ret: -0.0991 (↓) Real Ret:  0.0002 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+ 9. NASDAQ:GOOGL Pred Ret: -0.1007 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+10. NYSE:BAC Pred Ret: -0.1114 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 43 - Top 10 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. BINANCE:BTCUSDT Pred Ret: -0.0497 (↓) Real Ret: -0.0006 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+ 2. BINANCE:ETHUSDT Pred Ret: -0.0503 (↓) Real Ret: -0.0005 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+ 3. NYSE:BRK.A Pred Ret: -0.0673 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 4. CBOE:VIX Pred Ret: -0.0780 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 5. NASDAQ:NVDA Pred Ret: -0.0926 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 6. NASDAQ:GOOGL Pred Ret: -0.1017 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 7. BIST:XAGUSD1! Pred Ret: -0.1072 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 8. NYSE:BAC Pred Ret: -0.1124 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 9. TVC:UKX  Pred Ret: -0.1169 (↓) Real Ret: -0.0001 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+10. NYSE:WFC Pred Ret: -0.1188 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 44 - Top 10 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. CBOE:VIX Pred Ret: -0.0637 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 2. NYSE:BRK.A Pred Ret: -0.0688 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 3. BINANCE:BTCUSDT Pred Ret: -0.0789 (↓) Real Ret:  0.0003 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+ 4. TVC:UKX  Pred Ret: -0.0820 (↓) Real Ret: -0.0002 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+ 5. OANDA:XAUUSD Pred Ret: -0.0872 (↓) Real Ret: -0.0002 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+ 6. NASDAQ:NVDA Pred Ret: -0.0933 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 7. BIST:XAGUSD1! Pred Ret: -0.0987 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 8. NASDAQ:GOOGL Pred Ret: -0.1016 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 9. NYSE:BAC Pred Ret: -0.1138 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+10. BINANCE:BNBUSDT Pred Ret: -0.1169 (↓) Real Ret:  0.0006 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 45 - Top 10 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. NYSE:BRK.A Pred Ret: -0.0696 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 2. BINANCE:BTCUSDT Pred Ret: -0.0696 (↓) Real Ret: -0.0002 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+ 3. CBOE:VIX Pred Ret: -0.0702 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 4. NASDAQ:NVDA Pred Ret: -0.0939 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 5. BIST:XAGUSD1! Pred Ret: -0.0997 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 6. NASDAQ:GOOGL Pred Ret: -0.1031 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 7. TVC:UKX  Pred Ret: -0.1135 (↓) Real Ret: -0.0002 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+ 8. NYSE:BAC Pred Ret: -0.1146 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 9. NYSE:WFC Pred Ret: -0.1202 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+10. NASDAQ:META Pred Ret: -0.1208 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 46 - Top 10 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. BINANCE:BTCUSDT Pred Ret: -0.0483 (↓) Real Ret:  0.0001 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+ 2. NYSE:BRK.A Pred Ret: -0.0684 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 3. CBOE:VIX Pred Ret: -0.0844 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 4. NASDAQ:NVDA Pred Ret: -0.0931 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 5. NASDAQ:GOOGL Pred Ret: -0.1036 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 6. NYSE:BAC Pred Ret: -0.1134 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 7. BIST:XAGUSD1! Pred Ret: -0.1168 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 8. NYSE:WFC Pred Ret: -0.1187 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 9. NASDAQ:META Pred Ret: -0.1204 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+10. TVC:UKX  Pred Ret: -0.1204 (↓) Real Ret:  0.0001 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+
+==========================================================================================
+📊 OVERALL STATISTICS (Top-10)
+==========================================================================================
+  Return Direction Accuracy: 67.17%
+  Classification Accuracy: 79.13%
+  Total Predictions: 460
+
+──────────────────────────────────────────────────────────────────────────────────────────
+📈 STOCK-WISE ACCURACY (Top-10 selections)
+──────────────────────────────────────────────────────────────────────────────────────────
+Company    | Frequency | Return Acc | Cls Acc | Total Selections
+──────────────────────────────────────────────────────────────────────────────────────────
+CBOE:VIX   |    100.0% |      58.7% |   63.0% |   46/46
+BIST:XAGUSD1! |    100.0% |      37.0% |  100.0% |   46/46
+NYSE:BRK.A |    100.0% |     100.0% |  100.0% |   46/46
+NASDAQ:NVDA |    100.0% |     100.0% |  100.0% |   46/46
+BINANCE:BTCUSDT |     97.8% |      60.0% |   44.4% |   45/46
+FX_IDC:USDJPY |     84.8% |      43.6% |  100.0% |   39/46
+BINANCE:ETHUSDT |     80.4% |      43.2% |   45.9% |   37/46
+OANDA:XAUUSD |     73.9% |      50.0% |   44.1% |   34/46
+FX:EURUSD  |     69.6% |      59.4% |  100.0% |   32/46
+NASDAQ:GOOGL |     65.2% |     100.0% |  100.0% |   30/46
+NYSE:BAC   |     52.2% |     100.0% |  100.0% |   24/46
+TVC:UKX    |     47.8% |      50.0% |   50.0% |   22/46
+NYSE:WFC   |     13.0% |     100.0% |  100.0% |    6/46
+BINANCE:BNBUSDT |     10.9% |      80.0% |   20.0% |    5/46
+NASDAQ:META |      4.3% |     100.0% |  100.0% |    2/46
+
+──────────────────────────────────────────────────────────────────────────────────────────
+🏭 SECTOR-WISE ACCURACY (Top-10 selections)
+──────────────────────────────────────────────────────────────────────────────────────────
+Sector          | Frequency | Return Acc | Cls Acc | Total Selections
+──────────────────────────────────────────────────────────────────────────────────────────
+FX + Metals + Risk |     42.8% |      49.2% |   81.7% |  197
+Crypto Majors   |     18.9% |      54.0% |   43.7% |   87
+US Mega Tech    |     17.0% |     100.0% |  100.0% |   78
+US Financials   |     16.5% |     100.0% |  100.0% |   76
+Global Indices  |      4.8% |      50.0% |   50.0% |   22
+
+──────────────────────────────────────────────────────────────────────────────────────────
+🔝 Most Frequently Selected Stocks (Top-10)
+──────────────────────────────────────────────────────────────────────────────────────────
+  CBOE:VIX  :  46/46 days (100.0%)
+  BIST:XAGUSD1!:  46/46 days (100.0%)
+  NYSE:BRK.A:  46/46 days (100.0%)
+  NASDAQ:NVDA:  46/46 days (100.0%)
+  BINANCE:BTCUSDT:  45/46 days ( 97.8%)
+  FX_IDC:USDJPY:  39/46 days ( 84.8%)
+  BINANCE:ETHUSDT:  37/46 days ( 80.4%)
+  OANDA:XAUUSD:  34/46 days ( 73.9%)
+  FX:EURUSD :  32/46 days ( 69.6%)
+  NASDAQ:GOOGL:  30/46 days ( 65.2%)
+
+==========================================================================================
+Top-20 Analysis
+==========================================================================================
+
+🔸 FIRST 5 DAYS:
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 1 - Top 20 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. OANDA:XAUUSD Pred Ret:  0.2083 (↑) Real Ret: -0.0004 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 2. CBOE:VIX Pred Ret:  0.0753 (↑) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+ 3. BIST:XAGUSD1! Pred Ret:  0.0243 (↑) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+ 4. BINANCE:BTCUSDT Pred Ret:  0.0036 (↑) Real Ret: -0.0008 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 5. FX_IDC:USDJPY Pred Ret:  0.0031 (↑) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+ 6. FX:EURUSD Pred Ret: -0.0154 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 7. NYSE:BRK.A Pred Ret: -0.0506 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 8. BINANCE:ETHUSDT Pred Ret: -0.0671 (↓) Real Ret: -0.0005 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+ 9. NASDAQ:NVDA Pred Ret: -0.0805 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+10. NASDAQ:GOOGL Pred Ret: -0.0937 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+11. NYSE:BAC Pred Ret: -0.0954 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+12. NYSE:WFC Pred Ret: -0.1015 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+13. NYSE:JPM Pred Ret: -0.1048 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+14. BINANCE:BNBUSDT Pred Ret: -0.1060 (↓) Real Ret:  0.0003 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+15. NASDAQ:META Pred Ret: -0.1081 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+16. NASDAQ:MSFT Pred Ret: -0.1336 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+17. NASDAQ:AAPL Pred Ret: -0.1344 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+18. NYSE:CVX Pred Ret: -0.1451 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+19. NYSE:MS  Pred Ret: -0.1527 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+20. NYSE:TSM Pred Ret: -0.1539 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 2 - Top 20 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. OANDA:XAUUSD Pred Ret:  0.1677 (↑) Real Ret: -0.0011 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 2. CBOE:VIX Pred Ret:  0.0856 (↑) Real Ret:  0.0058 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 3. BIST:XAGUSD1! Pred Ret:  0.0399 (↑) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+ 4. BINANCE:ETHUSDT Pred Ret:  0.0339 (↑) Real Ret: -0.0020 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 5. FX_IDC:USDJPY Pred Ret:  0.0247 (↑) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+ 6. FX:EURUSD Pred Ret:  0.0023 (↑) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+ 7. BINANCE:BTCUSDT Pred Ret:  0.0006 (↑) Real Ret: -0.0011 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 8. NYSE:BRK.A Pred Ret: -0.0532 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 9. NASDAQ:NVDA Pred Ret: -0.0821 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+10. BINANCE:BNBUSDT Pred Ret: -0.0873 (↓) Real Ret: -0.0023 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+11. NASDAQ:GOOGL Pred Ret: -0.0954 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+12. NYSE:BAC Pred Ret: -0.0979 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+13. NYSE:WFC Pred Ret: -0.1041 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+14. NYSE:JPM Pred Ret: -0.1072 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+15. NASDAQ:META Pred Ret: -0.1095 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+16. TVC:UKX  Pred Ret: -0.1107 (↓) Real Ret: -0.0002 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+17. NASDAQ:MSFT Pred Ret: -0.1350 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+18. NASDAQ:AAPL Pred Ret: -0.1361 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+19. NYSE:CVX Pred Ret: -0.1475 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+20. NYSE:MS  Pred Ret: -0.1551 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 3 - Top 20 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. OANDA:XAUUSD Pred Ret:  0.2178 (↑) Real Ret:  0.0001 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 2. CBOE:VIX Pred Ret:  0.0702 (↑) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+ 3. BINANCE:BTCUSDT Pred Ret:  0.0357 (↑) Real Ret:  0.0002 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 4. BINANCE:ETHUSDT Pred Ret:  0.0335 (↑) Real Ret:  0.0008 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 5. BIST:XAGUSD1! Pred Ret:  0.0185 (↑) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+ 6. FX_IDC:USDJPY Pred Ret: -0.0067 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 7. FX:EURUSD Pred Ret: -0.0210 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 8. NYSE:BRK.A Pred Ret: -0.0527 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 9. NASDAQ:NVDA Pred Ret: -0.0815 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+10. NASDAQ:GOOGL Pred Ret: -0.0957 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+11. NYSE:BAC Pred Ret: -0.0972 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+12. NYSE:WFC Pred Ret: -0.1041 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+13. NYSE:JPM Pred Ret: -0.1066 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+14. NASDAQ:META Pred Ret: -0.1090 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+15. BINANCE:BNBUSDT Pred Ret: -0.1129 (↓) Real Ret: -0.0005 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+16. TVC:UKX  Pred Ret: -0.1134 (↓) Real Ret:  0.0003 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+17. NASDAQ:MSFT Pred Ret: -0.1348 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+18. NASDAQ:AAPL Pred Ret: -0.1367 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+19. NYSE:CVX Pred Ret: -0.1467 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+20. NYSE:MS  Pred Ret: -0.1541 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 4 - Top 20 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. OANDA:XAUUSD Pred Ret:  0.1761 (↑) Real Ret:  0.0011 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 2. CBOE:VIX Pred Ret:  0.0712 (↑) Real Ret:  0.0014 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 3. BINANCE:ETHUSDT Pred Ret:  0.0387 (↑) Real Ret: -0.0000 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 4. BINANCE:BTCUSDT Pred Ret:  0.0367 (↑) Real Ret: -0.0003 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 5. BIST:XAGUSD1! Pred Ret:  0.0217 (↑) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+ 6. FX_IDC:USDJPY Pred Ret:  0.0018 (↑) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+ 7. FX:EURUSD Pred Ret: -0.0159 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 8. NYSE:BRK.A Pred Ret: -0.0493 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 9. NASDAQ:NVDA Pred Ret: -0.0787 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+10. NASDAQ:GOOGL Pred Ret: -0.0934 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+11. NYSE:BAC Pred Ret: -0.0937 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+12. NYSE:WFC Pred Ret: -0.1002 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+13. NYSE:JPM Pred Ret: -0.1032 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+14. NASDAQ:META Pred Ret: -0.1066 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+15. TVC:UKX  Pred Ret: -0.1202 (↓) Real Ret:  0.0001 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+16. NASDAQ:MSFT Pred Ret: -0.1328 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+17. NASDAQ:AAPL Pred Ret: -0.1345 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+18. NYSE:CVX Pred Ret: -0.1433 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+19. NYSE:MS  Pred Ret: -0.1504 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+20. NYSE:TSM Pred Ret: -0.1519 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 5 - Top 20 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. OANDA:XAUUSD Pred Ret:  0.1905 (↑) Real Ret:  0.0002 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 2. CBOE:VIX Pred Ret:  0.0908 (↑) Real Ret: -0.0010 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 3. BINANCE:BTCUSDT Pred Ret:  0.0535 (↑) Real Ret:  0.0001 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 4. BIST:XAGUSD1! Pred Ret:  0.0485 (↑) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+ 5. BINANCE:ETHUSDT Pred Ret:  0.0444 (↑) Real Ret:  0.0002 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 6. FX_IDC:USDJPY Pred Ret:  0.0344 (↑) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+ 7. FX:EURUSD Pred Ret:  0.0125 (↑) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+ 8. NYSE:BRK.A Pred Ret: -0.0441 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 9. NASDAQ:NVDA Pred Ret: -0.0750 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+10. NYSE:BAC Pred Ret: -0.0884 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+11. NASDAQ:GOOGL Pred Ret: -0.0900 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+12. NYSE:WFC Pred Ret: -0.0949 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+13. NYSE:JPM Pred Ret: -0.0979 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+14. NASDAQ:META Pred Ret: -0.1036 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+15. BINANCE:BNBUSDT Pred Ret: -0.1129 (↓) Real Ret:  0.0004 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+16. TVC:UKX  Pred Ret: -0.1285 (↓) Real Ret:  0.0000 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+17. NASDAQ:MSFT Pred Ret: -0.1298 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+18. NASDAQ:AAPL Pred Ret: -0.1312 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+19. NYSE:CVX Pred Ret: -0.1380 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+20. NYSE:MS  Pred Ret: -0.1452 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+
+🔸 LAST 5 DAYS:
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 42 - Top 20 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. BINANCE:ETHUSDT Pred Ret:  0.0171 (↑) Real Ret: -0.0005 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 2. BINANCE:BTCUSDT Pred Ret:  0.0075 (↑) Real Ret: -0.0003 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✗ Dir Match: ✗
+ 3. NYSE:BRK.A Pred Ret: -0.0664 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 4. CBOE:VIX Pred Ret: -0.0676 (↓) Real Ret: -1.0000 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+ 5. NASDAQ:NVDA Pred Ret: -0.0903 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 6. BINANCE:BNBUSDT Pred Ret: -0.0951 (↓) Real Ret: -0.0009 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+ 7. BIST:XAGUSD1! Pred Ret: -0.0957 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 8. TVC:UKX  Pred Ret: -0.0991 (↓) Real Ret:  0.0002 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+ 9. NASDAQ:GOOGL Pred Ret: -0.1007 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+10. NYSE:BAC Pred Ret: -0.1114 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+11. NASDAQ:META Pred Ret: -0.1174 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+12. NYSE:WFC Pred Ret: -0.1180 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+13. NYSE:JPM Pred Ret: -0.1209 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+14. FX_IDC:USDJPY Pred Ret: -0.1242 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+15. NASDAQ:MSFT Pred Ret: -0.1429 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+16. NASDAQ:AAPL Pred Ret: -0.1444 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+17. FX:EURUSD Pred Ret: -0.1465 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+18. NYSE:CVX Pred Ret: -0.1608 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+19. NYSE:IBM Pred Ret: -0.1643 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+20. NYSE:MS  Pred Ret: -0.1675 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 43 - Top 20 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. BINANCE:BTCUSDT Pred Ret: -0.0497 (↓) Real Ret: -0.0006 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+ 2. BINANCE:ETHUSDT Pred Ret: -0.0503 (↓) Real Ret: -0.0005 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+ 3. NYSE:BRK.A Pred Ret: -0.0673 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 4. CBOE:VIX Pred Ret: -0.0780 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 5. NASDAQ:NVDA Pred Ret: -0.0926 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 6. NASDAQ:GOOGL Pred Ret: -0.1017 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 7. BIST:XAGUSD1! Pred Ret: -0.1072 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 8. NYSE:BAC Pred Ret: -0.1124 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 9. TVC:UKX  Pred Ret: -0.1169 (↓) Real Ret: -0.0001 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+10. NYSE:WFC Pred Ret: -0.1188 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+11. NASDAQ:META Pred Ret: -0.1194 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+12. NYSE:JPM Pred Ret: -0.1220 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+13. OANDA:XAUUSD Pred Ret: -0.1234 (↓) Real Ret: -0.0004 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+14. BINANCE:BNBUSDT Pred Ret: -0.1304 (↓) Real Ret: -0.0022 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+15. FX_IDC:USDJPY Pred Ret: -0.1357 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+16. NASDAQ:MSFT Pred Ret: -0.1450 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+17. NASDAQ:AAPL Pred Ret: -0.1467 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+18. FX:EURUSD Pred Ret: -0.1582 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+19. NYSE:CVX Pred Ret: -0.1619 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+20. NYSE:IBM Pred Ret: -0.1664 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 44 - Top 20 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. CBOE:VIX Pred Ret: -0.0637 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 2. NYSE:BRK.A Pred Ret: -0.0688 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 3. BINANCE:BTCUSDT Pred Ret: -0.0789 (↓) Real Ret:  0.0003 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+ 4. TVC:UKX  Pred Ret: -0.0820 (↓) Real Ret: -0.0002 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+ 5. OANDA:XAUUSD Pred Ret: -0.0872 (↓) Real Ret: -0.0002 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+ 6. NASDAQ:NVDA Pred Ret: -0.0933 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 7. BIST:XAGUSD1! Pred Ret: -0.0987 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 8. NASDAQ:GOOGL Pred Ret: -0.1016 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 9. NYSE:BAC Pred Ret: -0.1138 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+10. BINANCE:BNBUSDT Pred Ret: -0.1169 (↓) Real Ret:  0.0006 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+11. NYSE:WFC Pred Ret: -0.1195 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+12. NASDAQ:META Pred Ret: -0.1201 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+13. NYSE:JPM Pred Ret: -0.1235 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+14. FX_IDC:USDJPY Pred Ret: -0.1272 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+15. NASDAQ:MSFT Pred Ret: -0.1457 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+16. NASDAQ:AAPL Pred Ret: -0.1474 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+17. FX:EURUSD Pred Ret: -0.1497 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+18. NYSE:CVX Pred Ret: -0.1634 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+19. BINANCE:ETHUSDT Pred Ret: -0.1634 (↓) Real Ret:  0.0007 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+20. NYSE:IBM Pred Ret: -0.1670 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 45 - Top 20 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. NYSE:BRK.A Pred Ret: -0.0696 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 2. BINANCE:BTCUSDT Pred Ret: -0.0696 (↓) Real Ret: -0.0002 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+ 3. CBOE:VIX Pred Ret: -0.0702 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 4. NASDAQ:NVDA Pred Ret: -0.0939 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 5. BIST:XAGUSD1! Pred Ret: -0.0997 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 6. NASDAQ:GOOGL Pred Ret: -0.1031 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 7. TVC:UKX  Pred Ret: -0.1135 (↓) Real Ret: -0.0002 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+ 8. NYSE:BAC Pred Ret: -0.1146 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 9. NYSE:WFC Pred Ret: -0.1202 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+10. NASDAQ:META Pred Ret: -0.1208 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+11. NYSE:JPM Pred Ret: -0.1243 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+12. FX_IDC:USDJPY Pred Ret: -0.1293 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+13. BINANCE:BNBUSDT Pred Ret: -0.1303 (↓) Real Ret: -0.0004 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+14. OANDA:XAUUSD Pred Ret: -0.1382 (↓) Real Ret: -0.0006 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+15. BINANCE:ETHUSDT Pred Ret: -0.1425 (↓) Real Ret:  0.0005 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+16. NASDAQ:MSFT Pred Ret: -0.1462 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+17. NASDAQ:AAPL Pred Ret: -0.1479 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+18. FX:EURUSD Pred Ret: -0.1510 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+19. NYSE:CVX Pred Ret: -0.1642 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+20. NYSE:IBM Pred Ret: -0.1676 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Day 46 - Top 20 Stocks:
+──────────────────────────────────────────────────────────────────────────────────────────
+ 1. BINANCE:BTCUSDT Pred Ret: -0.0483 (↓) Real Ret:  0.0001 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+ 2. NYSE:BRK.A Pred Ret: -0.0684 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 3. CBOE:VIX Pred Ret: -0.0844 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 4. NASDAQ:NVDA Pred Ret: -0.0931 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 5. NASDAQ:GOOGL Pred Ret: -0.1036 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 6. NYSE:BAC Pred Ret: -0.1134 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 7. BIST:XAGUSD1! Pred Ret: -0.1168 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 8. NYSE:WFC Pred Ret: -0.1187 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+ 9. NASDAQ:META Pred Ret: -0.1204 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+10. TVC:UKX  Pred Ret: -0.1204 (↓) Real Ret:  0.0001 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+11. NYSE:JPM Pred Ret: -0.1233 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+12. BINANCE:BNBUSDT Pred Ret: -0.1447 (↓) Real Ret:  0.0005 (↑) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✗ Dir Match: ✓
+13. NASDAQ:MSFT Pred Ret: -0.1457 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+14. FX_IDC:USDJPY Pred Ret: -0.1465 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+15. NASDAQ:AAPL Pred Ret: -0.1469 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+16. BINANCE:ETHUSDT Pred Ret: -0.1497 (↓) Real Ret: -0.0005 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+17. XETR:DAX Pred Ret: -0.1544 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+18. NYSE:CVX Pred Ret: -0.1630 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+19. OANDA:XAUUSD Pred Ret: -0.1662 (↓) Real Ret: -0.0001 (↓) | Pred Dir: ↑ Real Dir: ↓ | Ret Match: ✓ Dir Match: ✗
+20. NYSE:IBM Pred Ret: -0.1667 (↓) Real Ret:  0.0000 (↓) | Pred Dir: ↑ Real Dir: ↑ | Ret Match: ✓ Dir Match: ✓
+
+==========================================================================================
+📊 OVERALL STATISTICS (Top-20)
+==========================================================================================
+  Return Direction Accuracy: 81.30%
+  Classification Accuracy: 88.04%
+  Total Predictions: 920
+
+──────────────────────────────────────────────────────────────────────────────────────────
+📈 STOCK-WISE ACCURACY (Top-20 selections)
+──────────────────────────────────────────────────────────────────────────────────────────
+Company    | Frequency | Return Acc | Cls Acc | Total Selections
+──────────────────────────────────────────────────────────────────────────────────────────
+CBOE:VIX   |    100.0% |      58.7% |   63.0% |   46/46
+BIST:XAGUSD1! |    100.0% |      37.0% |  100.0% |   46/46
+BINANCE:BTCUSDT |    100.0% |      58.7% |   45.7% |   46/46
+FX_IDC:USDJPY |    100.0% |      52.2% |  100.0% |   46/46
+NYSE:BRK.A |    100.0% |     100.0% |  100.0% |   46/46
+NASDAQ:NVDA |    100.0% |     100.0% |  100.0% |   46/46
+NASDAQ:GOOGL |    100.0% |     100.0% |  100.0% |   46/46
+NYSE:BAC   |    100.0% |     100.0% |  100.0% |   46/46
+NYSE:WFC   |    100.0% |     100.0% |  100.0% |   46/46
+NYSE:JPM   |    100.0% |     100.0% |  100.0% |   46/46
+NASDAQ:META |    100.0% |     100.0% |  100.0% |   46/46
+NASDAQ:MSFT |    100.0% |     100.0% |  100.0% |   46/46
+NASDAQ:AAPL |    100.0% |     100.0% |  100.0% |   46/46
+NYSE:CVX   |    100.0% |     100.0% |  100.0% |   46/46
+FX:EURUSD  |     97.8% |      71.1% |  100.0% |   45/46
+
+──────────────────────────────────────────────────────────────────────────────────────────
+🏭 SECTOR-WISE ACCURACY (Top-20 selections)
+──────────────────────────────────────────────────────────────────────────────────────────
+Sector          | Frequency | Return Acc | Cls Acc | Total Selections
+──────────────────────────────────────────────────────────────────────────────────────────
+US Mega Tech    |     25.0% |     100.0% |  100.0% |  230
+FX + Metals + Risk |     24.1% |      54.1% |   82.4% |  222
+US Financials   |     23.7% |     100.0% |  100.0% |  218
+Crypto Majors   |     12.1% |      51.4% |   46.8% |  111
+Energy & Staples & Consumer |      6.5% |     100.0% |  100.0% |   60
+Semiconductors & Hardware |      5.4% |     100.0% |  100.0% |   50
+Global Indices  |      3.2% |      44.8% |   58.6% |   29
+
+──────────────────────────────────────────────────────────────────────────────────────────
+🔝 Most Frequently Selected Stocks (Top-20)
+──────────────────────────────────────────────────────────────────────────────────────────
+  CBOE:VIX  :  46/46 days (100.0%)
+  BIST:XAGUSD1!:  46/46 days (100.0%)
+  BINANCE:BTCUSDT:  46/46 days (100.0%)
+  FX_IDC:USDJPY:  46/46 days (100.0%)
+  NYSE:BRK.A:  46/46 days (100.0%)
+  NASDAQ:NVDA:  46/46 days (100.0%)
+  NASDAQ:GOOGL:  46/46 days (100.0%)
+  NYSE:BAC  :  46/46 days (100.0%)
+  NYSE:WFC  :  46/46 days (100.0%)
+  NYSE:JPM  :  46/46 days (100.0%)
+
+====================================================================================================
+🌟 COMPREHENSIVE ALL-STOCKS ALL-DAYS DISTRIBUTION
+====================================================================================================
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Real Returns Distribution:
+──────────────────────────────────────────────────────────────────────────────────────────
+  Positive Returns:    192 ( 10.4%)
+  Negative Returns:    206 ( 11.2%)
+  Zero Returns:       1442 ( 78.4%)
+  Mean Return:         -0.001097
+  Std Return:           0.032954
+  Min Return:          -1.000000
+  Max Return:           0.007250
+
+──────────────────────────────────────────────────────────────────────────────────────────
+Real Direction Distribution:
+──────────────────────────────────────────────────────────────────────────────────────────
+  Up Movements:     1634 ( 88.8%)
+  Down Movements:    206 ( 11.2%)
+
+====================================================================================================
+🌟 COMPLETE ALL-STOCKS ALL-DAYS PERFORMANCE ANALYSIS
+====================================================================================================
+
+🔄 Running predictions for all test days...
+✅ Predictions completed: (46, 40)
+
+==========================================================================================
+📊 OVERALL PERFORMANCE METRICS
+==========================================================================================
+  Return Direction Accuracy:  85.87%
+  Classification Accuracy:    75.92%
+  Mean Absolute Error (MAE):     0.163713
+  Total Predictions:                1,840
+
+──────────────────────────────────────────────────────────────────────────────────────────
+📅 TOP 10 BEST DAYS (Return Direction Accuracy)
+──────────────────────────────────────────────────────────────────────────────────────────
+Rank  Day   |  Return Acc |   Cls Acc |        MAE |  Avg Actual
+──────────────────────────────────────────────────────────────────────────────────────────
+   1. Day  43 |     100.0% |    70.0% |    0.17359 |    -0.00016
+   2. Day  17 |      95.0% |    70.0% |    0.16415 |    -0.00010
+   3. Day  35 |      95.0% |    67.5% |    0.16518 |    -0.00004
+   4. Day  37 |      95.0% |    70.0% |    0.16772 |    -0.00009
+   5. Day  38 |      95.0% |    72.5% |    0.16675 |    -0.00001
+   6. Day  45 |      95.0% |    75.0% |    0.17271 |    -0.00002
+   7. Day  11 |      92.5% |    67.5% |    0.15603 |    -0.00027
+   8. Day  36 |      92.5% |    72.5% |    0.17410 |    -0.00007
+   9. Day  40 |      92.5% |    67.5% |    0.16960 |     0.00007
+  10. Day  41 |      92.5% |    65.0% |    0.16605 |    -0.00019
+
+──────────────────────────────────────────────────────────────────────────────────────────
+📅 TOP 10 WORST DAYS (Return Direction Accuracy)
+──────────────────────────────────────────────────────────────────────────────────────────
+Rank  Day   |  Return Acc |   Cls Acc |        MAE |  Avg Actual
+──────────────────────────────────────────────────────────────────────────────────────────
+   1. Day  14 |      75.0% |    82.5% |    0.16771 |     0.00003
+   2. Day  24 |      75.0% |    82.5% |    0.15922 |     0.00011
+   3. Day  29 |      75.0% |    82.5% |    0.15578 |     0.00003
+   4. Day   5 |      77.5% |    85.0% |    0.15602 |     0.00002
+   5. Day   9 |      77.5% |    82.5% |    0.15884 |     0.00018
+   6. Day  22 |      77.5% |    77.5% |    0.16380 |     0.00009
+   7. Day  23 |      77.5% |    87.5% |    0.16596 |     0.00012
+   8. Day  25 |      77.5% |    77.5% |    0.15613 |    -0.00000
+   9. Day  26 |      77.5% |    75.0% |    0.15408 |    -0.00003
+  10. Day   6 |      80.0% |    72.5% |    0.15794 |    -0.00004
+
+==========================================================================================
+📈 INDIVIDUAL STOCK PERFORMANCE
+==========================================================================================
+Company    | Return Acc |  Cls Acc |        MAE |  Avg Pred |  Avg Actual | Best | Worst | Sector         
+──────────────────────────────────────────────────────────────────────────────────────────
+NASDAQ:AAPL |     100.0% |   100.0% |    0.13838 |  -0.13838 |     0.00000 |    1 |     1 | US Mega Tech   
+NASDAQ:MSFT |     100.0% |   100.0% |    0.13641 |  -0.13641 |     0.00000 |    1 |     1 | US Mega Tech   
+NASDAQ:NVDA |     100.0% |   100.0% |    0.08327 |  -0.08327 |     0.00000 |    1 |     1 | US Mega Tech   
+NASDAQ:GOOGL |     100.0% |   100.0% |    0.09648 |  -0.09648 |     0.00000 |    1 |     1 | US Mega Tech   
+NASDAQ:META |     100.0% |   100.0% |    0.11103 |  -0.11103 |     0.00000 |    1 |     1 | US Mega Tech   
+NASDAQ:AMZN |     100.0% |     0.0% |    0.27325 |  -0.27325 |     0.00000 |    1 |     1 | US Platforms/Software & Retail
+NYSE:CRM   |     100.0% |     0.0% |    0.23385 |  -0.23385 |     0.00000 |    1 |     1 | US Platforms/Software & Retail
+NASDAQ:COST |     100.0% |     0.0% |    0.26995 |  -0.26995 |     0.00000 |    1 |     1 | US Platforms/Software & Retail
+NYSE:NOW   |     100.0% |     0.0% |    0.28334 |  -0.28334 |     0.00000 |    1 |     1 | US Platforms/Software & Retail
+NYSE:ORCL  |     100.0% |     0.0% |    0.23124 |  -0.23124 |     0.00000 |    1 |     1 | US Platforms/Software & Retail
+NASDAQ:AVGO |     100.0% |    84.8% |    0.18813 |  -0.18813 |     0.00000 |    1 |     1 | Semiconductors & Hardware
+NYSE:TSM   |     100.0% |   100.0% |    0.15802 |  -0.15802 |     0.00000 |    1 |     1 | Semiconductors & Hardware
+NASDAQ:ASML |     100.0% |   100.0% |    0.16998 |  -0.16998 |     0.00000 |    1 |     1 | Semiconductors & Hardware
+NASDAQ:QCOM |     100.0% |   100.0% |    0.17924 |  -0.17924 |     0.00000 |    1 |     1 | Semiconductors & Hardware
+NYSE:IBM   |     100.0% |   100.0% |    0.15769 |  -0.15769 |     0.00000 |    1 |     1 | Semiconductors & Hardware
+NYSE:JPM   |     100.0% |   100.0% |    0.10975 |  -0.10975 |     0.00000 |    1 |     1 | US Financials  
+NYSE:BAC   |     100.0% |   100.0% |    0.10023 |  -0.10023 |     0.00000 |    1 |     1 | US Financials  
+NYSE:WFC   |     100.0% |   100.0% |    0.10685 |  -0.10685 |     0.00000 |    1 |     1 | US Financials  
+NYSE:MS    |     100.0% |   100.0% |    0.15687 |  -0.15687 |     0.00000 |    1 |     1 | US Financials  
+NYSE:BRK.A |     100.0% |   100.0% |    0.05579 |  -0.05579 |     0.00000 |    1 |     1 | US Financials  
+NYSE:XOM   |     100.0% |   100.0% |    0.18363 |  -0.18363 |     0.00000 |    1 |     1 | Energy & Staples & Consumer
+NYSE:CVX   |     100.0% |   100.0% |    0.15001 |  -0.15001 |     0.00000 |    1 |     1 | Energy & Staples & Consumer
+NYSE:KO    |     100.0% |   100.0% |    0.17219 |  -0.17219 |     0.00000 |    1 |     1 | Energy & Staples & Consumer
+NASDAQ:PEP |     100.0% |   100.0% |    0.15876 |  -0.15876 |     0.00000 |    1 |     1 | Energy & Staples & Consumer
+NYSE:MCD   |     100.0% |   100.0% |    0.21271 |  -0.21271 |     0.00000 |    1 |     1 | Energy & Staples & Consumer
+SP:SPX     |     100.0% |   100.0% |    0.31200 |  -0.31200 |     0.00000 |    1 |     1 | Global Indices 
+TVC:IXIC   |     100.0% |   100.0% |    0.23877 |  -0.23877 |     0.00000 |    1 |     1 | Global Indices 
+TVC:NI225  |     100.0% |   100.0% |    0.30860 |  -0.30860 |     0.00000 |    1 |     1 | Global Indices 
+FX:EURUSD  |      71.7% |   100.0% |    0.05520 |  -0.05057 |     0.00000 |    1 |     2 | FX + Metals + Risk
+BINANCE:BTCUSDT |      58.7% |    45.7% |    0.03371 |  -0.00632 |    -0.00011 |    3 |     1 | Crypto Majors  
+CBOE:VIX   |      58.7% |    63.0% |    0.08728 |   0.03166 |    -0.02150 |    2 |     1 | FX + Metals + Risk
+BINANCE:SOLUSDT |      54.3% |    47.8% |    0.23747 |  -0.23769 |    -0.00022 |    1 |     3 | Crypto Majors  
+BINANCE:BNBUSDT |      52.2% |    47.8% |    0.18144 |  -0.18162 |    -0.00018 |    2 |     1 | Crypto Majors  
+BINANCE:XRPUSDT |      52.2% |    50.0% |    0.23915 |  -0.23920 |    -0.00004 |    4 |     1 | Crypto Majors  
+FX_IDC:USDJPY |      52.2% |   100.0% |    0.05214 |  -0.03056 |     0.00000 |    3 |     1 | FX + Metals + Risk
+OANDA:XAUUSD |      52.2% |    43.5% |    0.18577 |   0.07813 |    -0.00002 |    3 |     1 | FX + Metals + Risk
+TVC:UKX    |      50.0% |    50.0% |    0.12732 |  -0.12732 |    -0.00001 |    1 |     3 | Global Indices 
+BINANCE:ETHUSDT |      47.8% |    43.5% |    0.04901 |  -0.03010 |    -0.00014 |    1 |     2 | Crypto Majors  
+XETR:DAX   |      47.8% |    60.9% |    0.27412 |  -0.26315 |    -0.02166 |    1 |     3 | Global Indices 
+BIST:XAGUSD1! |      37.0% |   100.0% |    0.04949 |  -0.00821 |     0.00000 |   30 |     1 | FX + Metals + Risk
+
+==========================================================================================
+🏭 SECTOR-WISE PERFORMANCE
+==========================================================================================
+Sector               | Count |  Return Acc |   Cls Acc |        MAE
+──────────────────────────────────────────────────────────────────────────────────────────
+US Mega Tech         |     5 |     100.0% |   100.0% |    0.11312
+US Platforms/Software & Retail |     5 |     100.0% |     0.0% |    0.25833
+Semiconductors & Hardware |     5 |     100.0% |    97.0% |    0.17061
+US Financials        |     5 |     100.0% |   100.0% |    0.10590
+Energy & Staples & Consumer |     5 |     100.0% |   100.0% |    0.17546
+Global Indices       |     5 |      79.6% |    82.2% |    0.25216
+FX + Metals + Risk   |     5 |      54.3% |    81.3% |    0.08598
+Crypto Majors        |     5 |      53.0% |    47.0% |    0.14816
+
+==========================================================================================
+💹 REAL RETURNS DISTRIBUTION
+==========================================================================================
+  Positive:    192 ( 10.4%)
+  Negative:    206 ( 11.2%)
+  Zero:       1442 ( 78.4%)
+  Mean:        -0.001097
+  Std:          0.032954
+  Min:         -1.000000
+  Max:          0.007250
+
+====================================================================================================
+🎯 FINAL ANALYSIS SUMMARY
+====================================================================================================
+
+📊 Model Performance Summary:
+  Average Return Direction Accuracy:  85.87%
+  Average Classification Accuracy:    75.92%
+  Stocks with >60% Return Accuracy:    29 / 40
+  Stocks with >70% Return Accuracy:    29 / 40
+  Number of Sectors:                      8
+  Best Performing Sector:  US Mega Tech    (100.0%)
+  Worst Performing Sector: Crypto Majors   (53.0%)
+  Total Test Days:                       46
+  Best Daily Return Accuracy:         100.0%
+  Worst Daily Return Accuracy:         75.0%
+
+✅ Analysis completed successfully
+
+====================================================================================================
+⏱️  Total execution time: 4.82 seconds (0.08 minutes)
+End Time: 2025-10-20 15:00:44
+====================================================================================================
+✅ TRAINING AND ANALYSIS COMPLETED SUCCESSFULLY!
+====================================================================================================

@@ -1,0 +1,43 @@
+Training log: C:\Project\FinGAT\Code\NetWeaver\results\train\training_log_20251018_165038.txt
+====================================================================================================
+NetWeaver MODEL TRAINING
+====================================================================================================
+Start Time: 2025-10-18 16:50:38
+Device: cuda:0
+Model: CAT
+Epochs: 20
+====================================================================================================
+
+================================================================================
+📊 ANALYSIS CONFIGURATION
+================================================================================
+  Status: ENABLED ✅
+  Level:             full
+  Daily Top-K:       Yes
+  All Stocks:        Yes
+  Save CSV:          Yes
+  Days to Show:      5
+  K Values:          [5, 10, 20]
+================================================================================
+
+📂 Loading training data...
+✅ Data loaded successfully
+   - Training samples: 2
+   - Test samples: 38
+   - Number of stocks: 3
+
+🚀 Starting training process...
+🚀 Starting training with 1 sectors, max_stocks 3
+🚀 Model: CAT
+Configuration: Time steps=7, Features=31, Train samples=2
+Learning rate=0.0001, L2=0, Alpha=1, Beta=1, Gamma=1
+🚀 Starting training with 1 sectors, 3 max stocks per sector
+Total trainable parameters: 8,674
+
+====================================================================================================
+❌ ERROR DURING TRAINING
+====================================================================================================
+Error: index 0 is out of bounds for dimension 0 with size 0
+
+Full traceback:
+====================================================================================================
