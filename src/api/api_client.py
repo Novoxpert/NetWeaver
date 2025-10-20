@@ -9,11 +9,16 @@ import numpy as np
 from datetime import datetime
 from typing import Dict, List, Tuple, Optional
 import os
+import json
 
-# Configuration
-API_BASE_URL = "http://192.168.20.136:8001"
-API_ENDPOINT = "/fused_embeddings"
-API_TIMEOUT = 300
+# Load configuration
+config_path = os.path.join(os.path.dirname(__file__), "..", "..", "config", "config.json")
+with open(config_path, 'r') as f:
+    config = json.load(f)
+
+API_BASE_URL = config['api']['base_url']
+API_ENDPOINT = config['api']['endpoint']
+API_TIMEOUT = config['api']['timeout']
 API_URL = API_BASE_URL + API_ENDPOINT
 
 

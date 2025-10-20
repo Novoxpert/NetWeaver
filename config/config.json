@@ -2,7 +2,7 @@
   "api": {
     "base_url": "http://192.168.20.136:8001",
     "endpoint": "/fused_embeddings",
-    "timeout": 30
+    "timeout": 300
   },
   "data": {
     "min_symbols": 5,
