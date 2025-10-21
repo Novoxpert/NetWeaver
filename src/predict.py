@@ -1,517 +1,672 @@
 """
-NetWeaver Stock Prediction System
+NetWeaver Stock Prediction Script
 
-Loads trained model and makes predictions on new/recent stock data.
-Provides investment recommendations with risk analysis.
+Loads the latest trained model and makes predictions on new data.
 
 Usage:
-    python predict.py --model_path results/saved_models/best_model_CAT_20241020_1430.pth
-    python predict.py --model_path results/saved_models/best_model_CAT_20241020_1430.pth --top_k 10
-    python predict.py --model_path results/saved_models/best_model_CAT_20241020_1430.pth --save_results
+    # Basic prediction
+    python predict.py
+    
+    # With specific model
+    python predict.py --model_path results/saved_models/best_model_CAT_train_20250101_1200.pth
+    
+    # With custom device
+    python predict.py --device cuda:0
+    
+    # Save detailed results
+    python predict.py --save_details
 """
 
-
+import pickle
 import numpy as np
 import pandas as pd
 import os
 import torch
-import torch.nn as nn
 import sys
+from datetime import datetime
+import time
 import argparse
-from datetime import datetime, timedelta
-import yfinance as yf
-from sklearn.preprocessing import StandardScaler
-import warnings
-warnings.filterwarnings('ignore')
+import json
 
-# Add relative path
+# Add model path
 sys.path.append(os.path.join(os.path.dirname(__file__), "../apps/Financial-GraphAttention"))
 from model.graph_pool import CategoricalGraph, CategoricalGraphAtt, CategoricalGraphPool
 
-# Setup paths
-script_dir = os.path.dirname(os.path.abspath(__file__))
-project_root = os.path.dirname(script_dir)
-data_dir = os.path.join(project_root, "data", "raw")
-results_dir = os.path.join(project_root, "results", "predictions")
-os.makedirs(results_dir, exist_ok=True)
+# Import metrics
+try:
+    from utils.metrics_utils import (
+        calculate_daily_mrr,
+        calculate_daily_precision, 
+        calculate_daily_irr,
+        calculate_daily_accuracy
+    )
+    METRICS_AVAILABLE = True
+except ImportError:
+    METRICS_AVAILABLE = False
+    print("⚠️  Warning: metrics_utils not found. Using fallback metrics.")
+
+# Try to import analysis utilities
+try:
+    from utils.analysis_utils import run_complete_analysis
+    ANALYSIS_AVAILABLE = True
+except ImportError:
+    ANALYSIS_AVAILABLE = False
+    print("⚠️  Warning: analysis_utils not found. Analysis features will be disabled.")
 
 
-class StockPredictor:
+# ============================================================================
+# FALLBACK METRICS
+# ============================================================================
+
+if not METRICS_AVAILABLE:
+    def calculate_daily_mrr(actual, pred, k=5):
+        pred_ranking = np.argsort(pred)[::-1]
+        actual_ranking = np.argsort(actual)[::-1]
+        mrr = 0.0
+        for i in range(min(k, len(actual_ranking))):
+            actual_best_stock = actual_ranking[i]
+            pred_rank = np.where(pred_ranking == actual_best_stock)[0][0] + 1
+            mrr += 1.0 / pred_rank
+        return mrr / k
+
+    def calculate_daily_precision(actual, pred, k=5):
+        pred_top_k = set(np.argsort(pred)[-k:])
+        actual_top_k = set(np.argsort(actual)[-k:])
+        intersection = len(pred_top_k.intersection(actual_top_k))
+        return intersection / k
+
+    def calculate_daily_irr(actual, pred, k=5):
+        pred_top_k_indices = np.argsort(pred)[-k:]
+        actual_top_k_indices = np.argsort(actual)[-k:]
+        actual_top_k_return = np.sum(actual[actual_top_k_indices])
+        pred_top_k_return = np.sum(actual[pred_top_k_indices])
+        return actual_top_k_return - pred_top_k_return
+
+    def calculate_daily_accuracy(actual_cls, pred_cls):
+        pred_binary = (pred_cls > 0.5).astype(int)
+        actual_binary = actual_cls.astype(int)
+        return np.mean(pred_binary == actual_binary)
+
+
+# ============================================================================
+# PATH SETUP
+# ============================================================================
+
+def setup_paths():
+    """Initialize project directory structure."""
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    project_root = os.path.dirname(script_dir)
+    
+    data_dir = os.path.join(project_root, "data")
+    raw_data_dir = os.path.join(data_dir, "raw", "predict")
+    processed_data_dir = os.path.join(data_dir, "processed", "predict")
+    model_save_dir = os.path.join(project_root, "results", "saved_models")
+    results_dir = os.path.join(project_root, "results", "predict")
+    config_dir = os.path.join(project_root, "config")
+    
+    # Create results directory
+    os.makedirs(results_dir, exist_ok=True)
+    
+    return (script_dir, project_root, data_dir, raw_data_dir, 
+            processed_data_dir, model_save_dir, results_dir, config_dir)
+
+
+# ============================================================================
+# MODEL LOADING
+# ============================================================================
+
+def find_latest_model(model_save_dir):
     """
-    Main prediction system for NetWeaver model.
+    Find the most recent saved model.
     
-    Handles model loading, data preparation, prediction, and result analysis.
+    Args:
+        model_save_dir (str): Directory containing saved models
+    
+    Returns:
+        str or None: Path to latest model file
     """
+    if not os.path.exists(model_save_dir):
+        return None
     
-    def __init__(self, model_path, device='cuda:0'):
-        """
-        Initialize predictor with trained model.
-        
-        Args:
-            model_path (str): Path to saved model checkpoint
-            device (str): PyTorch device ('cuda:0', 'cuda:1', or 'cpu')
-        """
-        self.device = torch.device(device if torch.cuda.is_available() and 'cuda' in device else 'cpu')
-        self.model = None
-        self.model_config = None
-        self.company_names = None
-        self.sp500_df = None
-        self.scalers = {}
-        
-        print(f"🔧 Initializing predictor on device: {self.device}")
-        self.load_model(model_path)
-        self.load_company_info()
+    model_files = [f for f in os.listdir(model_save_dir) if f.endswith('.pth')]
     
-    def load_model(self, model_path):
-        """
-        Load trained model from checkpoint file.
-        
-        Args:
-            model_path (str): Path to .pth model file
-        """
-        print(f"📦 Loading model from: {model_path}")
-        
-        if not os.path.exists(model_path):
-            raise FileNotFoundError(f"Model file not found: {model_path}")
-        
-        checkpoint = torch.load(model_path, map_location=self.device)
-        
-        self.model_config = checkpoint['model_config']
-        self.company_names = checkpoint['company_names']
-        
-        # Extract edge information
-        edges = checkpoint['edges']
-        inner_edge = torch.tensor(edges['inner_edge'], dtype=torch.int64).to(self.device)
-        inner10_edge = torch.tensor(edges['inner10_edge'], dtype=torch.int64).to(self.device)
-        inner1Sec_edge = torch.tensor(edges['inner1Sec_edge'], dtype=torch.int64).to(self.device)
-        outer_edge = torch.tensor(edges['outer_edge'], dtype=torch.int64).to(self.device)
-        
-        # Recreate model architecture
-        model_name = self.model_config['model_name']
-        input_dim = self.model_config['input_dim']
-        time_step = self.model_config['time_step']
-        hidden_dim = self.model_config['hidden_dim']
-        agg_week_num = self.model_config['agg_week_num']
-        use_gru = self.model_config['use_gru']
-        num_sectors = self.model_config['num_sectors']
-        max_stocks = self.model_config['max_stocks']
-        
-        if model_name == "CG":
-            self.model = CategoricalGraph(
-                input_dim, time_step, hidden_dim, inner10_edge,
-                outer_edge, agg_week_num, self.device
-            ).to(self.device)
-        elif model_name == "CAT":
-            self.model = CategoricalGraphAtt(
-                input_dim, time_step, hidden_dim, inner_edge, outer_edge,
-                agg_week_num, use_gru, num_sectors, max_stocks, self.device
-            ).to(self.device)
-        elif model_name == "CPool":
-            self.model = CategoricalGraphPool(
-                input_dim, time_step, hidden_dim, inner_edge, inner1Sec_edge,
-                outer_edge, agg_week_num, use_gru, num_sectors, max_stocks, self.device
-            ).to(self.device)
-        
-        # Load trained weights
-        self.model.load_state_dict(checkpoint['model_state_dict'])
-        self.model.eval()
-        
-        print(f"✅ Model loaded successfully")
-        print(f"   - Architecture: {model_name}")
-        print(f"   - Best MRR@10: {checkpoint['best_MRR']:.4f}")
-        print(f"   - Trained epoch: {checkpoint['epoch']}")
-        print(f"   - Companies: {len(self.company_names)}")
+    if not model_files:
+        return None
     
-    def load_company_info(self):
-        """Load company sector information."""
-        stock_category_path = os.path.join(data_dir, "Stock_category.csv")
-        self.sp500_df = pd.read_csv(stock_category_path)
-        print(f"✅ Loaded {len(self.sp500_df)} company sector mappings")
+    # Get full paths with modification times
+    model_paths = [os.path.join(model_save_dir, f) for f in model_files]
     
-    def download_recent_data(self, days_back=60):
-        """
-        Download recent stock data for prediction.
-        
-        Args:
-            days_back (int): Number of days of historical data to download
-            
-        Returns:
-            dict: Dictionary of stock dataframes
-        """
-        print(f"\n📥 Downloading recent {days_back} days of data...")
-        
-        end_date = datetime.now()
-        start_date = end_date - timedelta(days=days_back)
-        
-        stock_data = {}
-        failed = []
-        
-        for i, symbol in enumerate(self.company_names):
-            try:
-                if (i + 1) % 20 == 0:
-                    print(f"   Progress: {i+1}/{len(self.company_names)}")
-                
-                ticker = yf.Ticker(symbol)
-                data = ticker.history(
-                    start=start_date.strftime("%Y-%m-%d"),
-                    end=end_date.strftime("%Y-%m-%d"),
-                    interval="1d",
-                    auto_adjust=True,
-                    prepost=False
-                )
-                
-                if len(data) < 30:
-                    print(f"   ⚠️ {symbol}: Insufficient data ({len(data)} days)")
-                    failed.append(symbol)
-                    continue
-                
-                data = data.reset_index()
-                data['Date'] = data['Date'].dt.strftime('%Y-%m-%d')
-                
-                stock_data[symbol] = data
-                
-            except Exception as e:
-                print(f"   ❌ {symbol}: {str(e)}")
-                failed.append(symbol)
-        
-        print(f"\n✅ Downloaded data for {len(stock_data)}/{len(self.company_names)} stocks")
-        if failed:
-            print(f"   ⚠️ Failed: {len(failed)} stocks")
-        
-        return stock_data
+    # Sort by modification time (newest first)
+    model_paths.sort(key=os.path.getmtime, reverse=True)
     
-    def prepare_features(self, stock_data):
-        """
-        Prepare features from raw stock data (same as training pipeline).
-        
-        Args:
-            stock_data (dict): Dictionary of stock dataframes
-            
-        Returns:
-            dict: Features for each stock
-        """
-        print("\n⚙️ Computing features...")
-        
-        features = {}
-        
-        for symbol, data in stock_data.items():
-            df = data.copy()
-            
-            # Normalize close prices
-            scaler = StandardScaler()
-            nor_close = scaler.fit_transform(df['Close'].values.reshape(-1, 1)).ravel()
-            df['nor_close'] = nor_close
-            self.scalers[symbol] = scaler
-            
-            # Return ratio
-            return_ratio = []
-            close_prices = df['Close'].values
-            for i in range(len(close_prices)):
-                if i == 0:
-                    return_ratio.append(0)
-                else:
-                    return_ratio.append((close_prices[i] - close_prices[i-1]) / close_prices[i-1])
-            df['return ratio'] = return_ratio
-            
-            # Relative price differences
-            df['c_open'] = (df['Open'] / df['Close']) - 1
-            df['c_high'] = (df['High'] / df['Close']) - 1
-            df['c_low'] = (df['Low'] / df['Close']) - 1
-            
-            # Moving averages
-            for window in [5, 10, 15, 20, 25, 30]:
-                ma_values = []
-                for day in range(len(df)):
-                    if day >= window - 1:
-                        ma = df['Close'].iloc[day - window + 1:day + 1].mean()
-                        ma_values.append((ma / df['Close'].iloc[day]) - 1)
-                    else:
-                        ma_values.append(0)
-                df[f'{window}-days'] = ma_values
-            
-            # Sector labels (one-hot encoding)
-            sector = self.sp500_df[self.sp500_df['company'] == symbol]['category'].iloc[0]
-            for cat in self.sp500_df['category'].unique():
-                df[f'label_{cat}'] = 1 if cat == sector else 0
-            
-            features[symbol] = df
-        
-        print(f"✅ Features computed for {len(features)} stocks")
-        return features
+    return model_paths[0]
+
+
+def load_model(model_path, device):
+    """
+    Load a saved model from checkpoint.
     
-    def create_prediction_sequences(self, features, num_weeks=4):
-        """
-        Create sliding window sequences for prediction (last available data).
-        
-        Args:
-            features (dict): Feature dataframes for each stock
-            num_weeks (int): Number of weeks to use (default 4)
-            
-        Returns:
-            list: List of tensors [week1, week2, week3, week4]
-        """
-        print(f"\n🔨 Creating {num_weeks}-week sequences...")
-        
-        # Skip first 30 days (for moving average warmup)
-        processed_features = {}
-        for symbol, df in features.items():
-            processed_features[symbol] = df.iloc[30:, 7:].reset_index(drop=True)
-        
-        # Get reference stock (shortest length)
-        ref_symbol = min(processed_features.keys(), 
-                        key=lambda x: len(processed_features[x]))
-        ref_length = len(processed_features[ref_symbol])
-        
-        print(f"   Reference stock: {ref_symbol} with {ref_length} days")
-        
-        if ref_length < 7 + num_weeks:
-            raise ValueError(f"Insufficient data: need at least {7 + num_weeks} days, got {ref_length}")
-        
-        # Create sequences for last available period
-        sequences = []
-        
-        for week_offset in range(num_weeks):
-            week_data = []
-            start_idx = ref_length - 7 - (num_weeks - 1 - week_offset)
-            
-            for symbol in self.company_names:
-                if symbol in processed_features:
-                    df = processed_features[symbol]
-                    week_slice = df.iloc[start_idx:start_idx + 7].values
-                    week_data.append(week_slice)
-                else:
-                    # Handle missing stocks with zeros
-                    week_data.append(np.zeros((7, processed_features[ref_symbol].shape[1])))
-            
-            sequences.append(torch.tensor(np.array(week_data), dtype=torch.float32).to(self.device))
-        
-        print(f"✅ Created sequences: {[s.shape for s in sequences]}")
-        return sequences
+    Args:
+        model_path (str): Path to model checkpoint
+        device: PyTorch device
     
-    def predict(self, sequences):
-        """
-        Make predictions using loaded model.
-        
-        Args:
-            sequences (list): List of weekly data tensors
-            
-        Returns:
-            tuple: (predicted_returns, predicted_directions)
-        """
-        print("\n🔮 Making predictions...")
-        
-        with torch.no_grad():
-            # Unsqueeze to add batch dimension
-            batch_sequences = [seq.unsqueeze(0) for seq in sequences]
-            
-            # Use only required number of weeks
-            agg_week_num = self.model_config['agg_week_num']
-            batch_sequences = batch_sequences[-agg_week_num:]
-            
-            # Predict
-            reg_pred, cls_pred = self.model(batch_sequences)
-            
-            # Convert to numpy
-            predicted_returns = reg_pred.cpu().numpy().flatten()
-            predicted_directions = cls_pred.cpu().numpy().flatten()
-        
-        print("✅ Predictions completed")
-        return predicted_returns, predicted_directions
+    Returns:
+        tuple: (model, checkpoint_data)
+    """
+    print(f"\n📂 Loading model from: {model_path}")
     
-    def analyze_predictions(self, predicted_returns, predicted_directions, top_k=10):
-        """
-        Analyze predictions and generate investment recommendations.
+    checkpoint = torch.load(model_path, map_location=device)
+    
+    # Extract model configuration
+    config = checkpoint['model_config']
+    edges = checkpoint['edges']
+    
+    model_name = config['model_name']
+    input_dim = config['input_dim']
+    time_step = config['time_step']
+    hidden_dim = config['hidden_dim']
+    agg_week_num = config['agg_week_num']
+    use_gru = config.get('use_gru', True)
+    num_sectors = config['num_sectors']
+    max_stocks = config['max_stocks']
+    
+    # Convert edges to tensors
+    inner_edge = torch.tensor(edges['inner_edge'], dtype=torch.int64).to(device)
+    inner10_edge = torch.tensor(edges['inner10_edge'], dtype=torch.int64).to(device)
+    inner1Sec_edge = torch.tensor(edges['inner1Sec_edge'], dtype=torch.int64).to(device)
+    outer_edge = torch.tensor(edges['outer_edge'], dtype=torch.int64).to(device)
+    
+    # Initialize model
+    if model_name == "CG":
+        model = CategoricalGraph(
+            input_dim, time_step, hidden_dim, inner10_edge, 
+            outer_edge, agg_week_num, device
+        ).to(device)
+    elif model_name == "CAT":
+        model = CategoricalGraphAtt(
+            input_dim, time_step, hidden_dim, inner_edge, outer_edge,
+            agg_week_num, use_gru, num_sectors, max_stocks, device
+        ).to(device)
+    elif model_name == "CPool":
+        model = CategoricalGraphPool(
+            input_dim, time_step, hidden_dim, inner_edge, inner1Sec_edge,
+            outer_edge, agg_week_num, use_gru, num_sectors, max_stocks, device
+        ).to(device)
+    else:
+        raise ValueError(f"Unknown model type: {model_name}")
+    
+    # Load model weights
+    model.load_state_dict(checkpoint['model_state_dict'])
+    model.eval()
+    
+    print(f"✅ Model loaded successfully")
+    print(f"   - Model Type: {model_name}")
+    print(f"   - Training Mode: {checkpoint.get('mode', 'unknown')}")
+    print(f"   - Epoch: {checkpoint.get('epoch', 'unknown')}")
+    print(f"   - Best MRR@10: {checkpoint.get('best_MRR', 0):.4f}")
+    
+    return model, checkpoint
+
+
+# ============================================================================
+# DATA LOADING
+# ============================================================================
+
+def load_prediction_data(processed_data_dir, config_dir):
+    """
+    Load prediction data from pickle file.
+    
+    Args:
+        processed_data_dir (str): Path to processed data directory
+        config_dir (str): Path to config directory
         
-        Args:
-            predicted_returns (np.array): Predicted return ratios
-            predicted_directions (np.array): Predicted price directions
-            top_k (int): Number of top stocks to recommend
-            
-        Returns:
-            pd.DataFrame: Ranked recommendations
-        """
-        print(f"\n📊 Analyzing top {top_k} recommendations...")
-        
-        # Create results dataframe
-        results = pd.DataFrame({
-            'Symbol': self.company_names[:len(predicted_returns)],
-            'Predicted_Return': predicted_returns,
-            'Predicted_Direction': predicted_directions,
-            'Direction_Binary': (predicted_directions > 0.5).astype(int)
-        })
-        
-        # Add sector information
-        results = results.merge(
-            self.sp500_df[['company', 'category']].rename(columns={'company': 'Symbol'}),
-            on='Symbol',
-            how='left'
+    Returns:
+        dict: Contains prediction data
+    """
+    pickle_path = os.path.join(processed_data_dir, "predict_data.pickle")
+    
+    if not os.path.exists(pickle_path):
+        raise FileNotFoundError(
+            f"Prediction data not found: {pickle_path}\n"
+            f"Please run: python src/data_pipeline.py --mode predict --start START --end END"
         )
-        results.rename(columns={'category': 'Sector'}, inplace=True)
-        
-        # Sort by predicted return
-        results = results.sort_values('Predicted_Return', ascending=False).reset_index(drop=True)
-        
-        # Add rank and confidence score
-        results['Rank'] = range(1, len(results) + 1)
-        results['Confidence'] = (results['Predicted_Direction'] * 100).round(2)
-        
-        # Filter only upward predictions for recommendations
-        buy_recommendations = results[results['Direction_Binary'] == 1].head(top_k)
-        
-        return results, buy_recommendations
     
-    def display_recommendations(self, recommendations, show_all=False):
-        """
-        Display formatted investment recommendations.
+    print(f"\n📂 Loading prediction data...")
+    print(f"   File: {pickle_path}")
+    
+    with open(pickle_path, "rb") as f:
+        data = pickle.load(f)
+    
+    # Load company information
+    groups_df = pd.read_csv(os.path.join(config_dir, "equal_groups_40.csv"))
+    
+    # Get stock symbols from data
+    stock_symbols = data.get('stock_symbols', list(data['features'].keys()))
+    
+    # Map symbols to company names
+    company_names = []
+    for symbol in stock_symbols:
+        match = groups_df[groups_df['symbol'] == symbol]
+        if len(match) > 0:
+            company_names.append(match['name'].iloc[0])
+        else:
+            company_names.append(symbol)
+    
+    print(f"✅ Data loaded successfully")
+    print(f"   - Number of stocks: {len(stock_symbols)}")
+    print(f"   - Number of samples: {len(list(data['features'].values())[0])}")
+    
+    return {
+        'features': data['features'],
+        'Y_buy_or_not': data.get('Y_buy_or_not', {}),
+        'normalize_scalar': data.get('normalize_scalar', {}),
+        'stock_symbols': stock_symbols,
+        'company_names': company_names,
+        'groups_df': groups_df
+    }
+
+
+# ============================================================================
+# PREDICTION
+# ============================================================================
+
+def run_prediction(model, data_dict, device, checkpoint, save_details=False):
+    """
+    Run predictions on the loaded data.
+    
+    Args:
+        model: Loaded model
+        data_dict: Dictionary containing prediction data
+        device: PyTorch device
+        checkpoint: Model checkpoint data
+        save_details (bool): Whether to save detailed predictions
+    
+    Returns:
+        dict: Prediction results
+    """
+    print(f"\n🔮 Running predictions...")
+    
+    features = data_dict['features']
+    Y_buy_or_not = data_dict['Y_buy_or_not']
+    stock_symbols = data_dict['stock_symbols']
+    company_names = data_dict['company_names']
+    
+    # Get model configuration
+    config = checkpoint['model_config']
+    agg_week_num = config['agg_week_num']
+    
+    # Get number of samples (days)
+    first_stock = stock_symbols[0]
+    num_samples = len(features[first_stock])
+    
+    # Check if we have enough data for the model
+    min_samples_required = 7 + (4 - 1)  # 7 days window + 3 weeks lookback
+    if num_samples < min_samples_required:
+        print(f"⚠️  Warning: Only {num_samples} samples available. Model requires at least {min_samples_required} samples.")
+        print(f"   Using available data but results may be limited.")
+    
+    # Prepare data in sliding window format (similar to training)
+    max_weeks = 4
+    usable_samples = max(0, num_samples - 7 - (max_weeks - 2))
+    
+    if usable_samples <= 0:
+        raise ValueError(
+            f"Not enough data for prediction. Have {num_samples} samples, "
+            f"need at least {7 + (max_weeks - 1)} samples."
+        )
+    
+    print(f"   Processing {usable_samples} prediction windows...")
+    
+    # Create sliding windows
+    all_predictions = []
+    all_day_info = []
+    
+    ks_list = [5, 10, 20]
+    
+    for sample_idx in range(usable_samples):
+        # Prepare weekly data
+        weekly_data = []
+        for w in range(max_weeks):
+            week_data = []
+            for symbol in stock_symbols:
+                stock_features = features[symbol]
+                window_data = stock_features.iloc[sample_idx + w : sample_idx + w + 7, :].values
+                week_data.append(window_data)
+            weekly_data.append(np.array(week_data))
         
-        Args:
-            recommendations (pd.DataFrame): Top stock recommendations
-            show_all (bool): Show all analysis or just summary
-        """
+        # Convert to tensors and take last agg_week_num weeks
+        batch_weekly = [torch.tensor(w, dtype=torch.float32).to(device) for w in weekly_data[-agg_week_num:]]
+        
+        # Run prediction
+        with torch.no_grad():
+            reg_pred, cls_pred = model(batch_weekly)
+            reg_pred = reg_pred.cpu().numpy()
+            cls_pred = cls_pred.cpu().numpy()
+        
+        # Get actual values (target day is sample_idx + max_weeks - 1 + 7)
+        target_idx = sample_idx + (max_weeks - 1) + 7
+        
+        actual_reg = []
+        actual_cls = []
+        for symbol in stock_symbols:
+            if target_idx < len(features[symbol]):
+                actual_reg.append(features[symbol]["return ratio"].iloc[target_idx])
+                if symbol in Y_buy_or_not and target_idx < len(Y_buy_or_not[symbol]):
+                    actual_cls.append(Y_buy_or_not[symbol].iloc[target_idx])
+                else:
+                    actual_cls.append(0)
+            else:
+                actual_reg.append(0)
+                actual_cls.append(0)
+        
+        actual_reg = np.array(actual_reg)
+        actual_cls = np.array(actual_cls)
+        
+        # Calculate metrics for this day
+        day_results = {'sample_idx': sample_idx, 'target_idx': target_idx}
+        
+        for k in ks_list:
+            top_k_indices = np.argsort(reg_pred)[-k:][::-1]
+            
+            mrr = calculate_daily_mrr(actual_reg, reg_pred, k)
+            precision = calculate_daily_precision(actual_reg, reg_pred, k)
+            irr = calculate_daily_irr(actual_reg, reg_pred, k)
+            
+            day_results[f"MRR_k{k}"] = mrr
+            day_results[f"Precision_k{k}"] = precision
+            day_results[f"IRR_k{k}"] = irr
+            
+            # Store top stocks info
+            if k == 10:  # Store detailed info for k=10
+                top_stocks = []
+                for idx in top_k_indices:
+                    stock_info = {
+                        "rank": int(np.where(top_k_indices == idx)[0][0] + 1),
+                        "symbol": stock_symbols[idx],
+                        "company": company_names[idx],
+                        "predicted_return": float(reg_pred[idx]),
+                        "actual_return": float(actual_reg[idx]),
+                        "predicted_direction": float(cls_pred[idx]),
+                        "actual_direction": float(actual_cls[idx]),
+                        "prediction_correct": bool((cls_pred[idx] > 0.5) == (actual_cls[idx] > 0.5))
+                    }
+                    top_stocks.append(stock_info)
+                day_results['top_10_stocks'] = top_stocks
+        
+        # Calculate overall metrics
+        mae = np.mean(np.abs(actual_reg - reg_pred))
+        accuracy = calculate_daily_accuracy(actual_cls, cls_pred)
+        
+        day_results['MAE'] = mae
+        day_results['Accuracy'] = accuracy
+        
+        all_day_info.append(day_results)
+        
+        # Store all predictions
+        all_predictions.append({
+            'sample_idx': sample_idx,
+            'predictions_return': reg_pred.tolist(),
+            'predictions_direction': cls_pred.tolist(),
+            'actual_return': actual_reg.tolist(),
+            'actual_direction': actual_cls.tolist()
+        })
+    
+    # Calculate summary statistics
+    summary = {}
+    for k in ks_list:
+        summary[f'avg_MRR_k{k}'] = np.mean([d[f'MRR_k{k}'] for d in all_day_info])
+        summary[f'avg_Precision_k{k}'] = np.mean([d[f'Precision_k{k}'] for d in all_day_info])
+        summary[f'avg_IRR_k{k}'] = np.mean([d[f'IRR_k{k}'] for d in all_day_info])
+    
+    summary['avg_MAE'] = np.mean([d['MAE'] for d in all_day_info])
+    summary['avg_Accuracy'] = np.mean([d['Accuracy'] for d in all_day_info])
+    
+    print(f"✅ Predictions completed")
+    print(f"   - Samples processed: {usable_samples}")
+    
+    return {
+        'summary': summary,
+        'daily_results': all_day_info,
+        'all_predictions': all_predictions if save_details else None,
+        'metadata': {
+            'num_stocks': len(stock_symbols),
+            'num_samples': usable_samples,
+            'stock_symbols': stock_symbols,
+            'company_names': company_names,
+            'model_name': config['model_name'],
+            'prediction_date': datetime.now().isoformat()
+        }
+    }
+
+
+# ============================================================================
+# SAVE RESULTS
+# ============================================================================
+
+def save_results(results, results_dir, save_details=False):
+    """
+    Save prediction results to files.
+    
+    Args:
+        results (dict): Prediction results
+        results_dir (str): Directory to save results
+        save_details (bool): Whether to save detailed predictions
+    """
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    
+    print(f"\n💾 Saving results to: {results_dir}")
+    
+    # Save summary
+    summary_file = os.path.join(results_dir, f"prediction_summary_{timestamp}.json")
+    with open(summary_file, 'w') as f:
+        json.dump({
+            'summary': results['summary'],
+            'metadata': results['metadata']
+        }, f, indent=2)
+    print(f"   ✓ Summary: {os.path.basename(summary_file)}")
+    
+    # Save daily results
+    daily_results_file = os.path.join(results_dir, f"daily_results_{timestamp}.json")
+    with open(daily_results_file, 'w') as f:
+        json.dump(results['daily_results'], f, indent=2)
+    print(f"   ✓ Daily results: {os.path.basename(daily_results_file)}")
+    
+    # Save top stocks CSV
+    top_stocks_data = []
+    for day in results['daily_results']:
+        if 'top_10_stocks' in day:
+            for stock in day['top_10_stocks']:
+                row = {
+                    'sample_idx': day['sample_idx'],
+                    'rank': stock['rank'],
+                    'symbol': stock['symbol'],
+                    'company': stock['company'],
+                    'predicted_return': stock['predicted_return'],
+                    'actual_return': stock['actual_return'],
+                    'predicted_direction': stock['predicted_direction'],
+                    'actual_direction': stock['actual_direction'],
+                    'correct': stock['prediction_correct']
+                }
+                top_stocks_data.append(row)
+    
+    if top_stocks_data:
+        df = pd.DataFrame(top_stocks_data)
+        csv_file = os.path.join(results_dir, f"top_10_stocks_{timestamp}.csv")
+        df.to_csv(csv_file, index=False)
+        print(f"   ✓ Top stocks CSV: {os.path.basename(csv_file)}")
+    
+    # Save detailed predictions if requested
+    if save_details and results['all_predictions']:
+        details_file = os.path.join(results_dir, f"detailed_predictions_{timestamp}.json")
+        with open(details_file, 'w') as f:
+            json.dump(results['all_predictions'], f, indent=2)
+        print(f"   ✓ Detailed predictions: {os.path.basename(details_file)}")
+    
+    print(f"✅ All results saved successfully")
+
+
+def print_summary(results):
+    """Print prediction summary to console."""
+    summary = results['summary']
+    metadata = results['metadata']
+    
+    print("\n" + "="*100)
+    print("PREDICTION SUMMARY")
+    print("="*100)
+    print(f"Model: {metadata['model_name']}")
+    print(f"Stocks: {metadata['num_stocks']}")
+    print(f"Samples: {metadata['num_samples']}")
+    print(f"Date: {metadata['prediction_date']}")
+    print("\n" + "-"*100)
+    print(f"{'Metric':<20} {'k=5':<15} {'k=10':<15} {'k=20':<15}")
+    print("-"*100)
+    
+    for metric in ['MRR', 'Precision', 'IRR']:
+        values = []
+        for k in [5, 10, 20]:
+            key = f'avg_{metric}_k{k}'
+            values.append(f"{summary[key]:.4f}")
+        print(f"{metric:<20} {values[0]:<15} {values[1]:<15} {values[2]:<15}")
+    
+    print("-"*100)
+    print(f"{'MAE':<20} {summary['avg_MAE']:.4f}")
+    print(f"{'Accuracy':<20} {summary['avg_Accuracy']:.4f}")
+    print("="*100)
+    
+    # Print sample of top stocks
+    if results['daily_results'] and 'top_10_stocks' in results['daily_results'][0]:
         print("\n" + "="*100)
-        print("🎯 INVESTMENT RECOMMENDATIONS")
+        print("SAMPLE PREDICTIONS (First Day, Top 5 Stocks)")
         print("="*100)
         
-        if len(recommendations) == 0:
-            print("⚠️ No buy recommendations found (all stocks predicted to go down)")
-            return
-        
-        print(f"\n📈 Top {len(recommendations)} BUY Recommendations:")
+        first_day = results['daily_results'][0]
+        print(f"Sample Index: {first_day['sample_idx']}")
+        print(f"MRR@10: {first_day['MRR_k10']:.4f}, Precision@10: {first_day['Precision_k10']:.4f}")
+        print("\n" + "-"*100)
+        print(f"{'Rank':<6} {'Symbol':<12} {'Company':<30} {'Pred Return':<12} {'Actual Return':<12}")
         print("-"*100)
         
-        for idx, row in recommendations.iterrows():
-            print(f"\n{row['Rank']}. {row['Symbol']} - {row['Sector']}")
-            print(f"   Expected Return: {row['Predicted_Return']*100:+.2f}%")
-            print(f"   Direction Confidence: {row['Confidence']:.1f}%")
-            print(f"   Recommendation: {'STRONG BUY' if row['Confidence'] > 70 else 'BUY' if row['Confidence'] > 55 else 'HOLD'}")
+        for stock in first_day['top_10_stocks'][:5]:
+            print(f"{stock['rank']:<6} {stock['symbol']:<12} {stock['company'][:28]:<30} "
+                  f"{stock['predicted_return']:<12.4f} {stock['actual_return']:<12.4f}")
         
-        # Sector diversification analysis
-        if show_all:
-            print("\n" + "="*100)
-            print("📊 SECTOR DIVERSIFICATION")
-            print("="*100)
-            sector_counts = recommendations['Sector'].value_counts()
-            for sector, count in sector_counts.items():
-                pct = (count / len(recommendations)) * 100
-                print(f"   {sector}: {count} stocks ({pct:.1f}%)")
-            
-            # Risk analysis
-            print("\n" + "="*100)
-            print("⚠️ RISK ANALYSIS")
-            print("="*100)
-            avg_confidence = recommendations['Confidence'].mean()
-            std_return = recommendations['Predicted_Return'].std()
-            
-            print(f"   Average Confidence: {avg_confidence:.1f}%")
-            print(f"   Return Volatility: {std_return*100:.2f}%")
-            
-            if avg_confidence > 70:
-                risk_level = "LOW"
-            elif avg_confidence > 60:
-                risk_level = "MEDIUM"
-            else:
-                risk_level = "HIGH"
-            
-            print(f"   Overall Risk Level: {risk_level}")
-    
-    def save_results(self, results, buy_recommendations, filename=None):
-        """
-        Save prediction results to CSV files.
-        
-        Args:
-            results (pd.DataFrame): All predictions
-            buy_recommendations (pd.DataFrame): Top buy recommendations
-            filename (str): Optional custom filename
-        """
-        if filename is None:
-            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-            filename = f"predictions_{timestamp}"
-        
-        # Save full results
-        full_path = os.path.join(results_dir, f"{filename}_full.csv")
-        results.to_csv(full_path, index=False)
-        print(f"\n💾 Full results saved to: {full_path}")
-        
-        # Save buy recommendations
-        buy_path = os.path.join(results_dir, f"{filename}_recommendations.csv")
-        buy_recommendations.to_csv(buy_path, index=False)
-        print(f"💾 Buy recommendations saved to: {buy_path}")
+        print("="*100)
 
 
-def parse_args():
-    """Parse command line arguments."""
-    parser = argparse.ArgumentParser(description='NetWeaver Stock Prediction System')
-    
-    parser.add_argument('--model_path', type=str, required=True,
-                       help='Path to trained model checkpoint (.pth file)')
-    parser.add_argument('--top_k', type=int, default=10,
-                       help='Number of top stocks to recommend (default: 10)')
-    parser.add_argument('--days_back', type=int, default=60,
-                       help='Days of historical data to download (default: 60)')
-    parser.add_argument('--device', type=str, default='cuda:0',
-                       help='Device to use for prediction (default: cuda:0)')
-    parser.add_argument('--save_results', action='store_true',
-                       help='Save prediction results to CSV files')
-    parser.add_argument('--show_all', action='store_true',
-                       help='Show detailed analysis including sectors and risk')
-    
-    return parser.parse_args()
-
+# ============================================================================
+# MAIN
+# ============================================================================
 
 def main():
     """Main execution function."""
-    print("\n" + "="*100)
-    print("NetWeaver STOCK PREDICTION SYSTEM")
-    print("="*100)
-    print(f"Start Time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
+    parser = argparse.ArgumentParser(
+        description='NetWeaver Stock Prediction',
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+Examples:
+  # Basic prediction (uses latest model)
+  python predict.py
+  
+  # With specific model
+  python predict.py --model_path results/saved_models/best_model_CAT_train_20250101_1200.pth
+  
+  # Save detailed predictions
+  python predict.py --save_details
+  
+  # Custom device
+  python predict.py --device cuda:0
+        """
+    )
     
-    args = parse_args()
+    parser.add_argument(
+        '--model_path', '-m',
+        type=str,
+        default=None,
+        help='Path to specific model file (default: use latest)'
+    )
+    
+    parser.add_argument(
+        '--device', '-d',
+        type=str,
+        default='cuda:0' if torch.cuda.is_available() else 'cpu',
+        help='Device to use (default: cuda:0 if available, else cpu)'
+    )
+    
+    parser.add_argument(
+        '--save_details',
+        action='store_true',
+        help='Save detailed predictions for all stocks and samples'
+    )
+    
+    args = parser.parse_args()
+    
+    start_time = time.time()
+    
+    # Setup paths
+    script_dir, project_root, data_dir, raw_data_dir, processed_data_dir, model_save_dir, results_dir, config_dir = setup_paths()
+    
+    print("="*100)
+    print("NetWeaver STOCK PREDICTION")
+    print("="*100)
+    print(f"Start Time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    print(f"Device: {args.device}")
+    print(f"Results Directory: {results_dir}")
+    print("="*100)
     
     try:
-        # Initialize predictor
-        predictor = StockPredictor(args.model_path, args.device)
+        # Load model
+        if args.model_path:
+            model_path = args.model_path
+        else:
+            model_path = find_latest_model(model_save_dir)
+            if model_path is None:
+                raise FileNotFoundError(
+                    f"No trained models found in {model_save_dir}\n"
+                    "Please train a model first using: python train.py"
+                )
+            print(f"📂 Using latest model: {os.path.basename(model_path)}")
         
-        # Download recent data
-        stock_data = predictor.download_recent_data(args.days_back)
+        device = torch.device(args.device)
+        model, checkpoint = load_model(model_path, device)
         
-        if len(stock_data) < 50:
-            print(f"\n❌ Error: Insufficient stock data ({len(stock_data)} stocks)")
-            print("   Need at least 50 stocks for reliable predictions")
-            return
+        # Load prediction data
+        data_dict = load_prediction_data(processed_data_dir, config_dir)
         
-        # Prepare features
-        features = predictor.prepare_features(stock_data)
-        
-        # Create sequences
-        sequences = predictor.create_prediction_sequences(features)
-        
-        # Make predictions
-        predicted_returns, predicted_directions = predictor.predict(sequences)
-        
-        # Analyze results
-        all_results, buy_recommendations = predictor.analyze_predictions(
-            predicted_returns, predicted_directions, args.top_k
+        # Run predictions
+        results = run_prediction(
+            model=model,
+            data_dict=data_dict,
+            device=device,
+            checkpoint=checkpoint,
+            save_details=args.save_details
         )
         
-        # Display recommendations
-        predictor.display_recommendations(buy_recommendations, args.show_all)
+        # Save results
+        save_results(results, results_dir, save_details=args.save_details)
         
-        # Save results if requested
-        if args.save_results:
-            predictor.save_results(all_results, buy_recommendations)
+        # Print summary
+        print_summary(results)
         
-        print("\n" + "="*100)
+        elapsed_time = time.time() - start_time
+        print(f"\n⏱️  Total time: {elapsed_time:.2f} seconds ({elapsed_time/60:.2f} minutes)")
         print(f"End Time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+        print("="*100)
         print("✅ PREDICTION COMPLETED SUCCESSFULLY!")
         print("="*100)
         
+    except KeyboardInterrupt:
+        print("\n\n⚠️  Prediction interrupted by user (Ctrl+C)")
+        
     except Exception as e:
-        print("\n" + "="*100)
+        print(f"\n{'='*100}")
         print("❌ ERROR DURING PREDICTION")
         print("="*100)
         print(f"Error: {str(e)}")
+        print("\nFull traceback:")
         import traceback
         traceback.print_exc()
+        print("="*100)
+        sys.exit(1)
 
 
 if __name__ == "__main__":

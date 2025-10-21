@@ -10,10 +10,21 @@ This pipeline orchestrates the entire data preparation process:
 - Train/test split generation with sliding windows
 - Pickle file creation for model training
 
+Modes:
+    - train: Training mode (data/raw/train, data/processed/train)
+    - finetune: Fine-tuning mode (data/raw/finetune, data/processed/finetune)
+    - predict: Prediction mode (data/raw/predict, data/processed/predict)
+
 Usage:
+    # Training mode (default)
     python src/data_pipeline.py --start "2025-10-20 05:33:00" --end "2025-10-20 09:30:00"
-    python src/data_pipeline.py --start "2025-10-20 05:33:00" --end "2025-10-20 09:30:00" --force-update
-    python src/data_pipeline.py --start "2025-10-20" --end "2025-10-21"
+    python src/data_pipeline.py --mode train --start "2025-10-20 05:33:00" --end "2025-10-20 09:30:00"
+    
+    # Fine-tuning mode
+    python src/data_pipeline.py --mode finetune --start "2025-10-20 05:33:00" --end "2025-10-20 09:30:00"
+    
+    # Prediction mode (for last 1 hour)
+    python src/data_pipeline.py --mode predict --start "2025-10-20 05:33:00" --end "2025-10-20 06:33:00"
 """
 
 import pandas as pd
@@ -22,7 +33,8 @@ import os
 import sys
 import pickle
 import argparse
-from datetime import datetime
+import shutil
+from datetime import datetime, timedelta
 from sklearn.preprocessing import StandardScaler
 import torch
 
@@ -32,16 +44,49 @@ from api.api_client import get_data_for_date_range
 # Use relative path that works on both Windows and Linux
 script_dir = os.path.dirname(os.path.abspath(__file__))
 project_root = os.path.dirname(script_dir)
-data_dir = os.path.join(project_root, "data", "raw")
-processed_dir = os.path.join(project_root, "data", "processed")
 config_dir = os.path.join(project_root, "config")
 
-# Create data directories if they don't exist
-os.makedirs(data_dir, exist_ok=True)
-os.makedirs(processed_dir, exist_ok=True)
-os.makedirs(os.path.join(data_dir, "stock_data"), exist_ok=True)
-print(f"Using raw data directory: {data_dir}")
-print(f"Using processed data directory: {processed_dir}")
+# Valid modes
+VALID_MODES = ['train', 'finetune', 'predict']
+
+
+def get_mode_directories(mode='train'):
+    """
+    Get data directories based on mode.
+    
+    Args:
+        mode (str): One of 'train', 'finetune', 'predict'
+        
+    Returns:
+        tuple: (data_dir, processed_dir, stock_data_dir)
+    """
+    if mode not in VALID_MODES:
+        raise ValueError(f"Invalid mode: {mode}. Must be one of {VALID_MODES}")
+    
+    data_dir = os.path.join(project_root, "data", "raw", mode)
+    processed_dir = os.path.join(project_root, "data", "processed", mode)
+    stock_data_dir = os.path.join(data_dir, "stock_data")
+    
+    return data_dir, processed_dir, stock_data_dir
+
+
+def clean_predict_directory(stock_data_dir):
+    """
+    Clean predict directory before fetching new data.
+    
+    Args:
+        stock_data_dir (str): Path to stock_data directory
+    """
+    if os.path.exists(stock_data_dir):
+        print(f"  Cleaning directory: {stock_data_dir}")
+        try:
+            shutil.rmtree(stock_data_dir)
+            print("  ✓ Directory cleaned successfully")
+        except Exception as e:
+            print(f"  Warning: Could not clean directory: {e}")
+    
+    # Recreate the directory
+    os.makedirs(stock_data_dir, exist_ok=True)
 
 
 def fix_device_config(use_cpu=False):
@@ -116,29 +161,40 @@ def get_sector_info():
         return 8, {}, 5, 5
 
 
-def fetch_data_from_api(start_date, end_date, force_update=True):
+def fetch_data_from_api(start_date, end_date, stock_data_dir, mode='train', force_update=True):
     """
     Fetch stock data with embeddings from custom API.
     
     Args:
         start_date (datetime): Start datetime
         end_date (datetime): End datetime
+        stock_data_dir (str): Directory to save stock data
+        mode (str): Mode of operation ('train', 'finetune', 'predict')
         force_update (bool): If True, fetch even if data exists
         
     Returns:
         bool: True if successful
     """
-    print("\n=== Fetching Data from API ===")
+    print(f"\n=== Fetching Data from API (Mode: {mode}) ===")
     print(f"Date range: {start_date} to {end_date}")
+    print(f"Output directory: {stock_data_dir}")
     
-    # Check if data already exists
-    dataset_dir = os.path.join(data_dir, "stock_data")
-    if os.path.exists(dataset_dir) and not force_update:
-        csv_files = [f for f in os.listdir(dataset_dir) if f.endswith('.csv')]
+    # For predict mode, always clean the directory first
+    if mode == 'predict':
+        print("\n  [Predict Mode] Cleaning old prediction data...")
+        clean_predict_directory(stock_data_dir)
+        force_update = True  # Always force update in predict mode
+    
+    # Check if data already exists (skip for predict mode)
+    if mode != 'predict' and os.path.exists(stock_data_dir) and not force_update:
+        csv_files = [f for f in os.listdir(stock_data_dir) if f.endswith('.csv')]
         if len(csv_files) > 0:
             print(f"Found {len(csv_files)} existing data files")
             print("Use --force-update to force update")
             return True
+    
+    # Ensure directory exists
+    os.makedirs(stock_data_dir, exist_ok=True)
     
     # Format dates as ISO 8601 strings for API
     start_str = start_date.isoformat()
@@ -149,7 +205,7 @@ def fetch_data_from_api(start_date, end_date, force_update=True):
         df, names, sectors = get_data_for_date_range(
             start_date=start_str,
             end_date=end_str,
-            output_dir=dataset_dir
+            output_dir=stock_data_dir
         )
         
         if df is None or len(df) == 0:
@@ -166,9 +222,11 @@ def fetch_data_from_api(start_date, end_date, force_update=True):
         return False
 
 
-def create_graph_edges(num_sectors, max_stocks):
+def create_graph_edges(data_dir, num_sectors, max_stocks):
     """Create edge files for graph structure used in GAT architecture."""
     stocks_per_sector = max_stocks
+    
+    print(f"  Creating graph edges in: {data_dir}")
     
     # full_inner_edge.npy - within sector connections
     inner_edges = []
@@ -213,9 +271,14 @@ def create_graph_edges(num_sectors, max_stocks):
     print(f"  ✓ outer_edge.npy ({len(outer_edges_array)} edges)")
 
 
-def process_data_and_create_pickle():
+def process_data_and_create_pickle(stock_data_dir, processed_dir, mode='train'):
     """
     Process stock data with embeddings and create pickle file for model training.
+    
+    Args:
+        stock_data_dir (str): Directory containing stock CSV files
+        processed_dir (str): Directory to save processed pickle file
+        mode (str): Mode of operation ('train', 'finetune', 'predict')
     
     Includes:
     - Date, Open, High, Low, Close, Volume (OHLCV)
@@ -229,10 +292,9 @@ def process_data_and_create_pickle():
     
     # Load stock data with embeddings
     SP500_stock = {}
-    dataset_dir = os.path.join(data_dir, "stock_data")
     
     for target in SP500_name["symbol"]:
-        file_path = os.path.join(dataset_dir, f"{target.replace(':', '_')}.csv")
+        file_path = os.path.join(stock_data_dir, f"{target.replace(':', '_')}.csv")
         if not os.path.exists(file_path):
             print(f"  Warning: Skipping {target} - CSV file not found")
             continue
@@ -258,9 +320,11 @@ def process_data_and_create_pickle():
             print(f"  Warning: Error loading {target}: {e}")
             continue
 
-    if len(SP500_stock) < 10:
+    min_stocks_required = 10 if mode != 'predict' else 5
+    if len(SP500_stock) < min_stocks_required:
         raise ValueError(
-            f"Not enough stock data available. Found only {len(SP500_stock)} stocks. Need at least 10."
+            f"Not enough stock data available. Found only {len(SP500_stock)} stocks. "
+            f"Need at least {min_stocks_required} for {mode} mode."
         )
     
     # Find reference stock (stock with most data)
@@ -282,7 +346,8 @@ def process_data_and_create_pickle():
                 SP500_stock[target]["stock_price"]["Date"].isin(need_day)
             ].reset_index(drop=True)
 
-            if len(SP500_stock[target]["stock_price"]) < 30:
+            min_records = 30 if mode != 'predict' else 10
+            if len(SP500_stock[target]["stock_price"]) < min_records:
                 print(f"  Warning: Removing {target} - insufficient data after alignment")
                 del SP500_stock[target]
                 continue
@@ -293,7 +358,7 @@ def process_data_and_create_pickle():
             if target in SP500_stock:
                 del SP500_stock[target]
 
-    if len(SP500_stock) < 10:
+    if len(SP500_stock) < min_stocks_required:
         raise ValueError(
             f"Not enough stocks after alignment. Only {len(SP500_stock)} stocks remain."
         )
@@ -363,20 +428,44 @@ def process_data_and_create_pickle():
             SP500_stock[target]["stock_price"][f"label_{label}"] = 1 if label == cate else 0
 
     # Extract features (skip first 30 days for moving average warmup)
+    skip_days = 30 if mode != 'predict' else min(10, max_length // 2)
     features = {}
     for target in SP500_stock.keys():
         # Select numeric columns only
         numeric_cols = SP500_stock[target]["stock_price"].select_dtypes(include=[np.number]).columns
-        features[target] = SP500_stock[target]["stock_price"][numeric_cols].iloc[30:].reset_index(drop=True)
+        features[target] = SP500_stock[target]["stock_price"][numeric_cols].iloc[skip_days:].reset_index(drop=True)
 
     # Create binary labels
     Y_buy_or_not = {}
     for target in SP500_stock.keys():
         Y_buy_or_not[target] = (features[target]["return ratio"] >= 0) * 1
 
-    print("  Creating train/test splits...")
+    # For predict mode, skip train/test split
+    if mode == 'predict':
+        print(f"  [Predict Mode] Saving features for prediction...")
+        
+        # Save all data for prediction (no train/test split)
+        predict_data = {
+            'features': features,
+            'Y_buy_or_not': Y_buy_or_not,
+            'normalize_scalar': normalize_scalar,
+            'stock_symbols': list(SP500_stock.keys()),
+            'mode': 'predict'
+        }
+        
+        os.makedirs(processed_dir, exist_ok=True)
+        with open(os.path.join(processed_dir, "predict_data.pickle"), "wb") as f:
+            pickle.dump(predict_data, f)
+        
+        print(f"  ✓ Saved predict_data.pickle")
+        print(f"    Total samples: {len(features[reference_stock])}")
+        print(f"    Companies: {len(SP500_stock)}")
+        print(f"    Features: {len(features[reference_stock].columns)}")
+        
+        return True
 
     # Training & Testing split (20% train, 80% test)
+    print("  Creating train/test splits...")
     train_size = 0.2
     days = len(features[reference_stock])
     train_day = int(days * train_size)
@@ -392,7 +481,7 @@ def process_data_and_create_pickle():
         test_data[i] = features[i].iloc[train_day:, :]
         test_Y_buy_or_not[i] = Y_buy_or_not[i][train_day:]
     
-    print(f"Train samples: {len(train_data[reference_stock])}")
+    print(f"  Train samples: {len(train_data[reference_stock])}")
 
     # Create sliding windows
     def create_sliding_windows(week):
@@ -459,6 +548,7 @@ def process_data_and_create_pickle():
     final_data = create_sliding_windows(4)
 
     print("  Saving pickle file...")
+    os.makedirs(processed_dir, exist_ok=True)
     with open(os.path.join(processed_dir, "model_data.pickle"), "wb") as f:
         pickle.dump(final_data, f)
 
@@ -469,9 +559,22 @@ def process_data_and_create_pickle():
     print(f"    Features: {final_data['train']['x1'].shape[3]}")
 
 
-def run_pipeline(start_date, end_date, force_data_update=True):
+def run_pipeline(start_date, end_date, mode='train', force_data_update=True):
     """Execute the complete data processing pipeline."""
-    print("=== NetWeaver Data Processing Pipeline (API Version) ===\n")
+    print(f"=== NetWeaver Data Processing Pipeline (Mode: {mode.upper()}) ===\n")
+
+    # Get mode-specific directories
+    data_dir, processed_dir, stock_data_dir = get_mode_directories(mode)
+    
+    print(f"Mode: {mode}")
+    print(f"Raw data directory: {data_dir}")
+    print(f"Processed data directory: {processed_dir}")
+    print(f"Stock data directory: {stock_data_dir}\n")
+    
+    # Create directories
+    os.makedirs(data_dir, exist_ok=True)
+    os.makedirs(processed_dir, exist_ok=True)
+    os.makedirs(stock_data_dir, exist_ok=True)
 
     # Step 1: Check CUDA availability
     if torch.cuda.is_available():
@@ -490,6 +593,8 @@ def run_pipeline(start_date, end_date, force_data_update=True):
     success = fetch_data_from_api(
         start_date=start_date,
         end_date=end_date,
+        stock_data_dir=stock_data_dir,
+        mode=mode,
         force_update=force_data_update
     )
     
@@ -497,33 +602,45 @@ def run_pipeline(start_date, end_date, force_data_update=True):
         print("Error: Data fetch failed. Exiting...")
         return False
 
-    # Step 3: Create edge files
-    print("\nCreating graph edge files...")
-    num_sectors, stocks_per_sector, max_stocks, min_stocks = get_sector_info()
-    print(f"Number of sectors: {num_sectors}")
-    print(f"Maximum stocks in a sector: {max_stocks}")
-    create_graph_edges(num_sectors, max_stocks)
+    # Step 3: Create edge files (skip for predict mode as it uses existing edges)
+    if mode != 'predict':
+        print("\nCreating graph edge files...")
+        num_sectors, stocks_per_sector, max_stocks, min_stocks = get_sector_info()
+        print(f"Number of sectors: {num_sectors}")
+        print(f"Maximum stocks in a sector: {max_stocks}")
+        create_graph_edges(data_dir, num_sectors, max_stocks)
+    else:
+        print("\n[Predict Mode] Skipping edge file creation (using existing edges)")
 
     # Step 4: Process data and create pickle
-    print("\nRunning data preprocessing...")
+    print(f"\nRunning data preprocessing for {mode} mode...")
     try:
-        process_data_and_create_pickle()
-        print("✓ Successfully created model_data.pickle")
+        process_data_and_create_pickle(stock_data_dir, processed_dir, mode)
+        
+        if mode == 'predict':
+            print("✓ Successfully created predict_data.pickle")
+        else:
+            print("✓ Successfully created model_data.pickle")
     except Exception as e:
         print(f"Error creating pickle file: {e}")
         import traceback
         traceback.print_exc()
         return False
 
-    print("\n=== Pipeline Complete! ===")
+    print(f"\n=== Pipeline Complete ({mode.upper()} mode)! ===")
     print("\nFiles created:")
-    print("  ✓ data/raw/stock_data/ (CSV files with embeddings)")
-    print("  ✓ data/raw/full_inner_edge.npy")
-    print("  ✓ data/raw/edge_10.npy")
-    print("  ✓ data/raw/inner1Sec_edge.npy")
-    print("  ✓ data/raw/outer_edge.npy")
-    print("  ✓ data/processed/model_data.pickle")
-    print("\nNext step: python train.py")
+    print(f"  ✓ {stock_data_dir}/ (CSV files with embeddings)")
+    
+    if mode != 'predict':
+        print(f"  ✓ {data_dir}/full_inner_edge.npy")
+        print(f"  ✓ {data_dir}/edge_10.npy")
+        print(f"  ✓ {data_dir}/inner1Sec_edge.npy")
+        print(f"  ✓ {data_dir}/outer_edge.npy")
+        print(f"  ✓ {processed_dir}/model_data.pickle")
+        print(f"\nNext step: python train.py --mode {mode}")
+    else:
+        print(f"  ✓ {processed_dir}/predict_data.pickle")
+        print(f"\nNext step: python predict.py")
 
     return True
 
@@ -535,10 +652,24 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
+  # Training mode (default)
   python src/data_pipeline.py --start "2025-10-20 05:33:00" --end "2025-10-20 09:30:00"
-  python src/data_pipeline.py --start "2025-10-20" --end "2025-10-21"
-  python src/data_pipeline.py --start "2025-10-20 05:33:00" --end "2025-10-20 09:30:00" --force-update
+  python src/data_pipeline.py --mode train --start "2025-10-20" --end "2025-10-21"
+  
+  # Fine-tuning mode
+  python src/data_pipeline.py --mode finetune --start "2025-10-20" --end "2025-10-21"
+  
+  # Prediction mode (for last 1 hour)
+  python src/data_pipeline.py --mode predict --start "2025-10-20 05:33:00" --end "2025-10-20 06:33:00"
         """
+    )
+    
+    parser.add_argument(
+        '--mode', '-m',
+        type=str,
+        default='train',
+        choices=VALID_MODES,
+        help=f'Processing mode: {", ".join(VALID_MODES)} (default: train)'
     )
     
     parser.add_argument(
@@ -571,6 +702,11 @@ Examples:
     
     args = parser.parse_args()
     
+    # Validate mode
+    if args.mode not in VALID_MODES:
+        print(f"Error: Invalid mode '{args.mode}'. Must be one of {VALID_MODES}")
+        sys.exit(1)
+    
     # Parse dates with flexible format
     try:
         start_dt = parse_datetime_arg(args.start)
@@ -584,20 +720,26 @@ Examples:
         print(f"Error: {e}")
         sys.exit(1)
     
+    print(f"Mode: {args.mode}")
     print(f"Date range: {start_dt} to {end_dt}")
     print(f"Force update: {args.force_update}\n")
     
     success = run_pipeline(
         start_date=start_dt,
         end_date=end_dt,
+        mode=args.mode,
         force_data_update=args.force_update
     )
 
     if success:
         print("\n" + "=" * 60)
-        print("DATA PIPELINE COMPLETED SUCCESSFULLY!")
+        print(f"DATA PIPELINE COMPLETED SUCCESSFULLY ({args.mode.upper()} MODE)!")
         print("=" * 60)
-        print("\nRun: python train.py")
+        
+        if args.mode == 'predict':
+            print("\nRun: python predict.py")
+        else:
+            print(f"\nRun: python train.py --mode {args.mode}")
     else:
         print("\n" + "=" * 60)
         print("PIPELINE FAILED")

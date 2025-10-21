@@ -4,6 +4,10 @@ NetWeaver Stock Prediction Model Training Script
 Handles complete training pipeline including data loading, model training,
 evaluation, and comprehensive performance analysis.
 
+Each mode (train/finetune) uses its own data directories:
+- train mode: data/raw/train/ and data/processed/train/
+- finetune mode: data/raw/finetune/ and data/processed/finetune/
+
 Usage:
     # Training mode (default)
     python train.py --model CAT --epochs 20 --lr 0.0005 --device cuda:0
@@ -216,7 +220,7 @@ def run_analysis_if_enabled(config, model, test_data, test_y, test_cls,
 
 def setup_paths(mode='train'):
     """
-    Initialize and validate project directory structure.
+    Initialize and validate project directory structure based on mode.
     
     Args:
         mode (str): Training mode - 'train' or 'finetune' (default: 'train')
@@ -229,13 +233,13 @@ def setup_paths(mode='train'):
     project_root = os.path.dirname(script_dir)
     
     data_dir = os.path.join(project_root, "data")
-    raw_data_dir = os.path.join(data_dir, "raw")
-    processed_data_dir = os.path.join(data_dir, "processed")
+    
+    # Mode-specific directories
+    raw_data_dir = os.path.join(data_dir, "raw", mode)
+    processed_data_dir = os.path.join(data_dir, "processed", mode)
+    
     model_save_dir = os.path.join(project_root, "results", "saved_models")
-    
-    # Results directory based on mode
     results_dir = os.path.join(project_root, "results", mode)
-    
     config_dir = os.path.join(project_root, "config")
     
     for directory in [raw_data_dir, processed_data_dir, model_save_dir, results_dir, config_dir]:
@@ -249,18 +253,29 @@ def setup_paths(mode='train'):
 # DATA LOADING
 # ============================================================================
 
-def load_training_data(processed_data_dir, config_dir):
+def load_training_data(processed_data_dir, raw_data_dir, config_dir, mode='train'):
     """
-    Load all required training data from disk.
+    Load all required training data from mode-specific directories.
     
     Args:
-        processed_data_dir (str): Path to processed data directory
+        processed_data_dir (str): Path to processed data directory (mode-specific)
+        raw_data_dir (str): Path to raw data directory (mode-specific)
         config_dir (str): Path to config directory (contains equal_groups_40.csv)
+        mode (str): Training mode ('train' or 'finetune')
         
     Returns:
         dict: Contains all loaded data (tensors, edges, labels, company names)
     """
     pickle_path = os.path.join(processed_data_dir, "model_data.pickle")
+    
+    if not os.path.exists(pickle_path):
+        raise FileNotFoundError(
+            f"Training data not found: {pickle_path}\n"
+            f"Please run: python src/data_pipeline.py --mode {mode} --start START --end END"
+        )
+    
+    print(f"📂 Loading data from {mode} mode directories...")
+    print(f"   Pickle file: {pickle_path}")
     
     with open(pickle_path, "rb") as f:
         data = pickle.load(f)
@@ -269,18 +284,19 @@ def load_training_data(processed_data_dir, config_dir):
     groups_df = pd.read_csv(os.path.join(config_dir, "equal_groups_40.csv"))
     company_names = groups_df["name"].tolist()
     
-    # Load edge data (unchanged)
-    raw_data_dir = os.path.dirname(processed_data_dir)
-    raw_data_dir = os.path.join(raw_data_dir, "raw")
+    # Load edge data from mode-specific raw directory
+    print(f"   Edge files: {raw_data_dir}")
     
     inner_edge = np.load(os.path.join(raw_data_dir, "full_inner_edge.npy"))
     inner10_edge = np.load(os.path.join(raw_data_dir, "edge_10.npy"))
     inner1Sec_edge = np.load(os.path.join(raw_data_dir, "inner1Sec_edge.npy"))
     outer_edge = np.load(os.path.join(raw_data_dir, "outer_edge.npy"))
     
+    print(f"✅ Data loaded successfully from {mode} mode")
+    
     return {
         "data": data,
-        "groups_df": groups_df,  # Changed from sp500_df
+        "groups_df": groups_df,
         "company_names": company_names,
         "inner_edge": inner_edge,
         "inner10_edge": inner10_edge,
@@ -400,7 +416,7 @@ def train(args, data_dict, device, model_save_dir, mode='train'):
     ks_list = [5, 10, 20]
     
     # Load baseline model for comparison
-    baseline_mrr, baseline_model_path = load_best_baseline_model(model_save_dir, mode)
+    baseline_mrr, baseline_model_path = load_last_baseline_model(model_save_dir, mode)
     
     if baseline_mrr is not None:
         print(f"\n📊 Baseline Model Found:")
@@ -711,14 +727,16 @@ if __name__ == "__main__":
         print(f"Device: {args.device}")
         print(f"Model: {args.model}")
         print(f"Epochs: {args.epochs}")
+        print(f"Raw Data Directory: {raw_data_dir}")
+        print(f"Processed Data Directory: {processed_data_dir}")
         print(f"Results Directory: {results_dir}")
         print("=" * 100)
         
         analysis_config.print_config()
         
         print("\n📂 Loading training data...")
-        data_dict = load_training_data(processed_data_dir, config_dir)
-        print(f"✅ Data loaded successfully")
+        data_dict = load_training_data(processed_data_dir, raw_data_dir, config_dir, mode=mode)
+        print(f"✅ Data loaded successfully from {mode} mode")
         print(f"   - Training samples: {data_dict['data']['train']['x1'].shape[0]}")
         print(f"   - Test samples: {data_dict['data']['test']['x1'].shape[0]}")
         print(f"   - Number of stocks: {len(data_dict['company_names'])}")
@@ -752,7 +770,7 @@ if __name__ == "__main__":
             test_y=test_y,
             test_cls=test_cls,
             company_names=data_dict["company_names"],
-            sp500_df=data_dict["groups_df"],  # Changed from sp500_df
+            sp500_df=data_dict["groups_df"],
             device=args.device,
             best_top_stocks=best_top_stocks
         )
