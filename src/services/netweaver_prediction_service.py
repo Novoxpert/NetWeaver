@@ -5,7 +5,8 @@ Microservice for prediction with recent hours data
 Usage:
     python src/services/netweaver_prediction_service.py
     python src/services/netweaver_prediction_service.py --latest_hours 6
-    python src/services/netweaver_prediction_service.py --latest_hours 12
+    python src/services/netweaver_prediction_service.py --latest_hours 12 --future_steps 10
+    python src/services/netweaver_prediction_service.py --latest_hours 6 --future_steps 5 --no_timestamp
 """
 
 import subprocess
@@ -23,7 +24,7 @@ def run_command(cmd, description):
     print(f"Command: {' '.join(cmd)}\n")
     
     try:
-        result = subprocess.run(
+        subprocess.run(
             cmd,
             check=True,
             text=True,
@@ -47,10 +48,21 @@ def main():
         default=6,
         help='Number of past hours to fetch data (default: 6)'
     )
-    
+    parser.add_argument(
+        '--future_steps',
+        type=int,
+        default=None,
+        help='Number of steps ahead to predict (e.g., 5=15min, 10=30min)'
+    )
+    parser.add_argument(
+        '--no_timestamp',
+        action='store_true',
+        help='Save output files with fixed names (no timestamp suffix)'
+    )
+
     args = parser.parse_args()
     
-    # Calculate start and end datetime
+    # Calculate time range
     end_date = datetime.now()
     start_date = end_date - timedelta(hours=args.latest_hours)
     
@@ -63,9 +75,11 @@ def main():
     print(f"⏰ Time range: Last {args.latest_hours} hours")
     print(f"📅 From: {start_str}")
     print(f"📅 To: {end_str}")
+    print(f"📈 Future Steps: {args.future_steps if args.future_steps else 'Latest available'}")
+    print(f"🗂️ Timestamp in filenames: {'Disabled' if args.no_timestamp else 'Enabled'}")
     print("="*80)
     
-    # Step 1: Fetch and process data for prediction
+    # Step 1: Fetch and process data
     pipeline_cmd = [
         sys.executable,
         "src/data_pipeline.py",
@@ -76,7 +90,6 @@ def main():
     ]
     
     success = run_command(pipeline_cmd, "Step 1: Fetch and process data")
-    
     if not success:
         print("\n❌ Error in data fetching. Service stopped.")
         sys.exit(1)
@@ -87,8 +100,14 @@ def main():
         "src/predict.py"
     ]
     
-    success = run_command(predict_cmd, "Step 2: Run prediction")
+    # اضافه کردن آرگومان‌ها به predict.py
+    if args.future_steps is not None:
+        predict_cmd.extend(["--future_steps", str(args.future_steps)])
     
+    if args.no_timestamp:
+        predict_cmd.append("--no_timestamp")
+    
+    success = run_command(predict_cmd, "Step 2: Run prediction")
     if not success:
         print("\n❌ Error in prediction.")
         sys.exit(1)
