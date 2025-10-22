@@ -23,7 +23,7 @@ import pandas as pd
 import os
 import torch
 import sys
-from datetime import datetime
+from datetime import datetime, timedelta
 import time
 import argparse
 import json
@@ -212,6 +212,7 @@ def load_model(model_path, device):
 # DATA LOADING
 # ============================================================================
 
+
 def load_prediction_data(processed_data_dir, config_dir):
     """
     Load prediction data from pickle file.
@@ -221,7 +222,7 @@ def load_prediction_data(processed_data_dir, config_dir):
         config_dir (str): Path to config directory
         
     Returns:
-        dict: Contains prediction data
+        dict: Contains prediction data with metadata
     """
     pickle_path = os.path.join(processed_data_dir, "predict_data.pickle")
     
@@ -252,6 +253,17 @@ def load_prediction_data(processed_data_dir, config_dir):
         else:
             company_names.append(symbol)
     
+    # استخراج metadata اگر موجود باشد
+    metadata = data.get('metadata', {})
+    last_data_timestamp = None
+    
+    if metadata and 'last_data_timestamp' in metadata:
+        try:
+            last_data_timestamp = pd.to_datetime(metadata['last_data_timestamp'])
+            print(f"   Last data timestamp: {last_data_timestamp}")
+        except Exception as e:
+            print(f"   Warning: Could not parse timestamp: {e}")
+    
     print(f"✅ Data loaded successfully")
     print(f"   - Number of stocks: {len(stock_symbols)}")
     print(f"   - Number of samples: {len(list(data['features'].values())[0])}")
@@ -262,12 +274,14 @@ def load_prediction_data(processed_data_dir, config_dir):
         'normalize_scalar': data.get('normalize_scalar', {}),
         'stock_symbols': stock_symbols,
         'company_names': company_names,
-        'groups_df': groups_df
+        'groups_df': groups_df,
+        'last_data_timestamp': last_data_timestamp,
+        'metadata': metadata
     }
 
 
 # ============================================================================
-# PREDICTION
+# PREDICTION (تغییر یافته)
 # ============================================================================
 
 def run_prediction(model, data_dict, device, checkpoint, save_details=False):
@@ -290,6 +304,7 @@ def run_prediction(model, data_dict, device, checkpoint, save_details=False):
     Y_buy_or_not = data_dict['Y_buy_or_not']
     stock_symbols = data_dict['stock_symbols']
     company_names = data_dict['company_names']
+    last_data_timestamp = data_dict.get('last_data_timestamp')
     
     # Get model configuration
     config = checkpoint['model_config']
@@ -316,6 +331,23 @@ def run_prediction(model, data_dict, device, checkpoint, save_details=False):
         )
     
     print(f"   Processing {usable_samples} prediction windows...")
+    
+    # محاسبه زمان آخرین پیش‌بینی
+    # آخرین sample به روز (sample_idx = usable_samples - 1) اشاره دارد
+    # که پیش‌بینی برای روز target_idx را می‌دهد
+    last_sample_idx = usable_samples - 1
+    last_target_idx = last_sample_idx + (max_weeks - 1) + 7
+    
+    # هر sample معادل 3 دقیقه است
+    minutes_interval = 3
+    future_prediction_minutes = last_target_idx * minutes_interval
+    
+    # محاسبه زمان پیش‌بینی آینده
+    future_prediction_timestamp = None
+    if last_data_timestamp:
+        future_prediction_timestamp = last_data_timestamp + timedelta(minutes=future_prediction_minutes)
+        print(f"   Last data timestamp: {last_data_timestamp.strftime('%Y-%m-%d %H:%M:%S')}")
+        print(f"   Future prediction for: {future_prediction_timestamp.strftime('%Y-%m-%d %H:%M:%S')} ({future_prediction_minutes} minutes ahead)")
     
     # Create sliding windows
     all_predictions = []
@@ -346,6 +378,12 @@ def run_prediction(model, data_dict, device, checkpoint, save_details=False):
         # Get actual values (target day is sample_idx + max_weeks - 1 + 7)
         target_idx = sample_idx + (max_weeks - 1) + 7
         
+        # محاسبه timestamp برای این پیش‌بینی
+        prediction_minutes = target_idx * minutes_interval
+        prediction_timestamp = None
+        if last_data_timestamp:
+            prediction_timestamp = last_data_timestamp + timedelta(minutes=prediction_minutes)
+        
         actual_reg = []
         actual_cls = []
         for symbol in stock_symbols:
@@ -363,7 +401,13 @@ def run_prediction(model, data_dict, device, checkpoint, save_details=False):
         actual_cls = np.array(actual_cls)
         
         # Calculate metrics for this day
-        day_results = {'sample_idx': sample_idx, 'target_idx': target_idx}
+        day_results = {
+            'sample_idx': sample_idx,
+            'target_idx': target_idx,
+            'prediction_minutes_ahead': prediction_minutes,
+            'prediction_timestamp': prediction_timestamp.isoformat() if prediction_timestamp else None,
+            'prediction_timestamp_readable': prediction_timestamp.strftime('%Y-%m-%d %H:%M:%S') if prediction_timestamp else None
+        }
         
         for k in ks_list:
             top_k_indices = np.argsort(reg_pred)[-k:][::-1]
@@ -393,6 +437,29 @@ def run_prediction(model, data_dict, device, checkpoint, save_details=False):
                     top_stocks.append(stock_info)
                 day_results['top_10_stocks'] = top_stocks
         
+        # ذخیره همه سهام برای آخرین پیش‌بینی
+        if sample_idx == last_sample_idx:
+            all_stocks_prediction = []
+            for i, symbol in enumerate(stock_symbols):
+                stock_info = {
+                    "rank": int(np.argsort(reg_pred)[::-1].tolist().index(i) + 1),
+                    "symbol": symbol,
+                    "company": company_names[i],
+                    "predicted_return": float(reg_pred[i]),
+                    "actual_return": float(actual_reg[i]),
+                    "predicted_direction": float(cls_pred[i]),
+                    "actual_direction": float(actual_cls[i]),
+                    "prediction_correct": bool((cls_pred[i] > 0.5) == (actual_cls[i] > 0.5))
+                }
+                all_stocks_prediction.append(stock_info)
+            # مرتب‌سازی بر اساس predicted_return
+            all_stocks_prediction.sort(key=lambda x: x['predicted_return'], reverse=True)
+            # اضافه کردن rank دوباره بعد از مرتب‌سازی
+            for rank, stock in enumerate(all_stocks_prediction, 1):
+                stock['rank'] = rank
+            
+            day_results['all_stocks_prediction'] = all_stocks_prediction
+        
         # Calculate overall metrics
         mae = np.mean(np.abs(actual_reg - reg_pred))
         accuracy = calculate_daily_accuracy(actual_cls, cls_pred)
@@ -405,6 +472,8 @@ def run_prediction(model, data_dict, device, checkpoint, save_details=False):
         # Store all predictions
         all_predictions.append({
             'sample_idx': sample_idx,
+            'target_idx': target_idx,
+            'prediction_timestamp': prediction_timestamp.isoformat() if prediction_timestamp else None,
             'predictions_return': reg_pred.tolist(),
             'predictions_direction': cls_pred.tolist(),
             'actual_return': actual_reg.tolist(),
@@ -424,17 +493,29 @@ def run_prediction(model, data_dict, device, checkpoint, save_details=False):
     print(f"✅ Predictions completed")
     print(f"   - Samples processed: {usable_samples}")
     
+    # اضافه کردن اطلاعات آخرین پیش‌بینی به metadata
+    last_prediction_info = {
+        'last_data_timestamp': last_data_timestamp.isoformat() if last_data_timestamp else None,
+        'last_data_timestamp_readable': last_data_timestamp.strftime('%Y-%m-%d %H:%M:%S') if last_data_timestamp else None,
+        'future_prediction_timestamp': future_prediction_timestamp.isoformat() if future_prediction_timestamp else None,
+        'future_prediction_timestamp_readable': future_prediction_timestamp.strftime('%Y-%m-%d %H:%M:%S') if future_prediction_timestamp else None,
+        'future_prediction_minutes': future_prediction_minutes,
+        'minutes_interval': minutes_interval
+    }
+    
     return {
         'summary': summary,
         'daily_results': all_day_info,
         'all_predictions': all_predictions if save_details else None,
+        'last_prediction': all_day_info[-1] if all_day_info else None,  # آخرین پیش‌بینی
         'metadata': {
             'num_stocks': len(stock_symbols),
             'num_samples': usable_samples,
             'stock_symbols': stock_symbols,
             'company_names': company_names,
             'model_name': config['model_name'],
-            'prediction_date': datetime.now().isoformat()
+            'prediction_date': datetime.now().isoformat(),
+            **last_prediction_info
         }
     }
 
@@ -471,6 +552,7 @@ def convert_to_native_types(obj):
         return obj
 
 
+
 def save_results(results, results_dir, save_details=False):
     """
     Save prediction results to files.
@@ -502,6 +584,35 @@ def save_results(results, results_dir, save_details=False):
         json.dump(results_native['daily_results'], f, indent=2)
     print(f"   ✓ Daily results: {os.path.basename(daily_results_file)}")
     
+    # ذخیره آخرین پیش‌بینی (برای همه سهام)
+    if results['last_prediction'] and 'all_stocks_prediction' in results['last_prediction']:
+        last_pred_file = os.path.join(results_dir, f"future_prediction_{timestamp}.json")
+        with open(last_pred_file, 'w') as f:
+            json.dump({
+                'prediction_info': {
+                    'last_data_timestamp': results_native['metadata']['last_data_timestamp_readable'],
+                    'prediction_for_timestamp': results_native['metadata']['future_prediction_timestamp_readable'],
+                    'minutes_ahead': results_native['metadata']['future_prediction_minutes'],
+                    'sample_idx': results_native['last_prediction']['sample_idx'],
+                    'target_idx': results_native['last_prediction']['target_idx']
+                },
+                'metrics': {
+                    'MRR@10': results_native['last_prediction']['MRR_k10'],
+                    'Precision@10': results_native['last_prediction']['Precision_k10'],
+                    'IRR@10': results_native['last_prediction']['IRR_k10'],
+                    'MAE': results_native['last_prediction']['MAE'],
+                    'Accuracy': results_native['last_prediction']['Accuracy']
+                },
+                'all_stocks': results_native['last_prediction']['all_stocks_prediction']
+            }, f, indent=2)
+        print(f"   ✓ Future prediction (all stocks): {os.path.basename(last_pred_file)}")
+        
+        # ذخیره CSV برای آخرین پیش‌بینی
+        df_future = pd.DataFrame(results['last_prediction']['all_stocks_prediction'])
+        csv_future_file = os.path.join(results_dir, f"future_prediction_{timestamp}.csv")
+        df_future.to_csv(csv_future_file, index=False)
+        print(f"   ✓ Future prediction CSV: {os.path.basename(csv_future_file)}")
+    
     # Save top stocks CSV
     top_stocks_data = []
     for day in results['daily_results']:
@@ -509,6 +620,7 @@ def save_results(results, results_dir, save_details=False):
             for stock in day['top_10_stocks']:
                 row = {
                     'sample_idx': int(day['sample_idx']),
+                    'prediction_timestamp': day.get('prediction_timestamp_readable', 'N/A'),
                     'rank': int(stock['rank']),
                     'symbol': stock['symbol'],
                     'company': stock['company'],
@@ -535,6 +647,11 @@ def save_results(results, results_dir, save_details=False):
     
     print(f"✅ All results saved successfully")
 
+
+# ============================================================================
+# PRINT SUMMARY (تغییر یافته)
+# ============================================================================
+
 def print_summary(results):
     """Print prediction summary to console."""
     summary = results['summary']
@@ -547,6 +664,14 @@ def print_summary(results):
     print(f"Stocks: {metadata['num_stocks']}")
     print(f"Samples: {metadata['num_samples']}")
     print(f"Date: {metadata['prediction_date']}")
+    
+    # نمایش اطلاعات timestamp
+    if metadata.get('last_data_timestamp_readable'):
+        print(f"\nData Timeline:")
+        print(f"  Last data timestamp: {metadata['last_data_timestamp_readable']}")
+        print(f"  Future prediction for: {metadata['future_prediction_timestamp_readable']}")
+        print(f"  Minutes ahead: {metadata['future_prediction_minutes']} ({metadata['future_prediction_minutes']/60:.1f} hours)")
+    
     print("\n" + "-"*100)
     print(f"{'Metric':<20} {'k=5':<15} {'k=10':<15} {'k=20':<15}")
     print("-"*100)
@@ -563,13 +688,39 @@ def print_summary(results):
     print(f"{'Accuracy':<20} {summary['avg_Accuracy']:.4f}")
     print("="*100)
     
-    # Print sample of top stocks
+    # نمایش آخرین پیش‌بینی (پیش‌بینی آینده)
+    if results.get('last_prediction') and 'all_stocks_prediction' in results['last_prediction']:
+        print("\n" + "="*100)
+        print(f"FUTURE PREDICTION - Top 10 Stocks")
+        print(f"Prediction for: {metadata['future_prediction_timestamp_readable']}")
+        print(f"({metadata['future_prediction_minutes']} minutes / {metadata['future_prediction_minutes']/60:.1f} hours ahead)")
+        print("="*100)
+        
+        last_pred = results['last_prediction']
+        print(f"Metrics: MRR@10={last_pred['MRR_k10']:.4f}, Precision@10={last_pred['Precision_k10']:.4f}, "
+              f"IRR@10={last_pred['IRR_k10']:.4f}, MAE={last_pred['MAE']:.4f}")
+        
+        print("\n" + "-"*100)
+        print(f"{'Rank':<6} {'Symbol':<12} {'Company':<30} {'Pred Return':<12} {'Pred Direction':<15}")
+        print("-"*100)
+        
+        for stock in last_pred['all_stocks_prediction'][:10]:
+            direction_text = "UP" if stock['predicted_direction'] > 0.5 else "DOWN"
+            print(f"{stock['rank']:<6} {stock['symbol']:<12} {stock['company'][:28]:<30} "
+                  f"{stock['predicted_return']:<12.4f} {direction_text:<15}")
+        
+        print("="*100)
+        print(f"\n💡 Full list of all {len(last_pred['all_stocks_prediction'])} stocks saved to future_prediction_*.csv and future_prediction_*.json")
+    
+    # نمایش Sample از اولین پیش‌بینی
     if results['daily_results'] and 'top_10_stocks' in results['daily_results'][0]:
         print("\n" + "="*100)
-        print("SAMPLE PREDICTIONS (First Day, Top 5 Stocks)")
+        print("SAMPLE PREDICTIONS (First Prediction Window, Top 5 Stocks)")
         print("="*100)
         
         first_day = results['daily_results'][0]
+        if first_day.get('prediction_timestamp_readable'):
+            print(f"Prediction for: {first_day['prediction_timestamp_readable']}")
         print(f"Sample Index: {first_day['sample_idx']}")
         print(f"MRR@10: {first_day['MRR_k10']:.4f}, Precision@10: {first_day['Precision_k10']:.4f}")
         print("\n" + "-"*100)
@@ -581,8 +732,6 @@ def print_summary(results):
                   f"{stock['predicted_return']:<12.4f} {stock['actual_return']:<12.4f}")
         
         print("="*100)
-
-
 # ============================================================================
 # MAIN
 # ============================================================================

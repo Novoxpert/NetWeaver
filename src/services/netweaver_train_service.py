@@ -5,6 +5,8 @@ Microservice for training the model with data from the past month.
 Usage:
     python services/netweaver_train_service.py --latest_month 2
     python services/netweaver_train_service.py --latest_month 1
+    python services/netweaver_train_service.py --latest_month 1 --no_analysis
+    python services/netweaver_train_service.py --latest_month 2 --analysis_level basic
 """
 
 import subprocess
@@ -46,6 +48,17 @@ def main():
         default=1,
         help='Number of past months to fetch data for (default: 1)'
     )
+    parser.add_argument(
+        '--no_analysis',
+        action='store_true',
+        help='Skip performance analysis after training'
+    )
+    parser.add_argument(
+        '--analysis_level',
+        type=str,
+        choices=['basic', 'full'],
+        help='Level of analysis to perform (basic or full)'
+    )
     
     args = parser.parse_args()
     
@@ -62,6 +75,12 @@ def main():
     print(f"📅 Time Range: Last {args.latest_month} month(s)")
     print(f"📅 From: {start_str}")
     print(f"📅 To: {end_str}")
+    if args.no_analysis:
+        print("📊 Analysis: Disabled")
+    elif args.analysis_level:
+        print(f"📊 Analysis: {args.analysis_level.capitalize()}")
+    else:
+        print("📊 Analysis: Default (Full)")
     print("="*80)
     
     # Step 1: Fetch and process data
@@ -84,6 +103,12 @@ def main():
         sys.executable,
         "src/train.py"
     ]
+    
+    # Add analysis arguments
+    if args.no_analysis:
+        train_cmd.append("--no_analysis")
+    elif args.analysis_level:
+        train_cmd.extend(["--analysis_level", args.analysis_level])
     
     success = run_command(train_cmd, "Step 2: Train the model")
     

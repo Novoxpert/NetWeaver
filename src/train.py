@@ -706,8 +706,18 @@ if __name__ == "__main__":
     # Setup paths with mode
     script_dir, project_root, data_dir, raw_data_dir, processed_data_dir, model_save_dir, results_dir, config_dir = setup_paths(mode)
     
-    # Setup logging
-    log_file, original_stdout = setup_training_logger(project_root, mode=mode)
+    # Check if logging should be disabled
+    disable_logging = getattr(args, 'no_analysis', False)
+    
+    # Setup logging only if not disabled
+    log_file = None
+    original_stdout = None
+    
+    if not disable_logging:
+        log_file, original_stdout = setup_training_logger(project_root, mode=mode)
+        print("📝 Logging enabled - outputs will be saved to file")
+    else:
+        print("📝 Logging disabled - no log file will be created")
     
     try:
         # Configure analysis (customize here)
@@ -727,6 +737,7 @@ if __name__ == "__main__":
         print(f"Device: {args.device}")
         print(f"Model: {args.model}")
         print(f"Epochs: {args.epochs}")
+        print(f"Logging: {'Disabled ⏭️' if disable_logging else 'Enabled ✅'}")
         print(f"Raw Data Directory: {raw_data_dir}")
         print(f"Processed Data Directory: {processed_data_dir}")
         print(f"Results Directory: {results_dir}")
@@ -798,7 +809,10 @@ if __name__ == "__main__":
         print("="*100)
         
     finally:
-        # Restore original stdout and close log file
-        restore_logger(log_file, original_stdout)
-        print(f"\n📝 Training log saved successfully!")
-        print(f"   Check the log file for complete training details.")
+        # Restore original stdout and close log file only if logging was enabled
+        if not disable_logging and log_file is not None and original_stdout is not None:
+            restore_logger(log_file, original_stdout)
+            print(f"\n📝 Training log saved successfully!")
+            print(f"   Check the log file for complete training details.")
+        elif disable_logging:
+            print(f"\n⏭️  No log file created (logging was disabled)")

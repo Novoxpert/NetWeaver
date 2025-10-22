@@ -19,6 +19,13 @@ def parse_args():
         "--alpha", type=float, default=0.01, help="loss weight for ranking loss."
     )
     parser.add_argument("--device", type=str, default="cuda:0", help="Device id")
+    parser.add_argument("--no_analysis", action="store_true", 
+                        help="Skip analysis and disable logging")
+    parser.add_argument("--analysis_level", type=str, choices=["none", "basic", "medium", "full"],
+                        help="Level of analysis to perform")
+    
+    
+    
     return parser.parse_args()
 
 
@@ -70,30 +77,11 @@ def parse_basic_args():
         choices=["train", "finetune"],
         help="Training mode: train or finetune (default: train)"
     )
-    return parser.parse_args()
-
-
-def parse_rank_lstm_args():
-    parser = argparse.ArgumentParser(description="Run GAT.")
-    parser.add_argument(
-        "--data",
-        type=str,
-        default="model_data.pickle",
-        help="Data path.",
-    )
-    parser.add_argument(
-        "--model",
-        type=str,
-        default="Taiwan",
-        help="Model for training, choose from [Taiwan, SP500].",
-    )
-    parser.add_argument("--epochs", type=int, default=20, help="Number of epochs.")
-    parser.add_argument("--dim", type=int, default=16, help="Embedding size.")
-    parser.add_argument(
-        "--l2", type=float, default=0, help="Regularization for embeddings."
-    )
-    parser.add_argument("--lr", type=float, default=0.0001, help="Learning rate.")
-    parser.add_argument("--device", type=str, default="cuda:0", help="Device id")
+    parser.add_argument("--no_analysis", action="store_true", 
+                        help="Skip analysis and disable logging")
+    parser.add_argument("--analysis_level", type=str, choices=["none", "basic", "medium", "full"],
+                        help="Level of analysis to perform")
+    
     return parser.parse_args()
 
 

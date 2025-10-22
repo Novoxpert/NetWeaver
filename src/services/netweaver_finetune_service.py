@@ -5,6 +5,8 @@ Microservice for fine-tuning the model with data from the past few hours.
 Usage:
     python services/netweaver_finetune_service.py --latest_hours 5
     python services/netweaver_finetune_service.py --latest_hours 2
+    python services/netweaver_finetune_service.py --latest_hours 5 --no_analysis
+    python services/netweaver_finetune_service.py --latest_hours 2 --analysis_level basic
 """
 
 import subprocess
@@ -46,6 +48,17 @@ def main():
         default=5,
         help='Number of past hours to fetch data for (default: 5)'
     )
+    parser.add_argument(
+        '--no_analysis',
+        action='store_true',
+        help='Skip performance analysis after training'
+    )
+    parser.add_argument(
+        '--analysis_level',
+        type=str,
+        choices=['basic', 'full'],
+        help='Level of analysis to perform (basic or full)'
+    )
     
     args = parser.parse_args()
     
@@ -62,6 +75,12 @@ def main():
     print(f"⏰ Time range: Last {args.latest_hours} hour(s)")
     print(f"📅 From: {start_str}")
     print(f"📅 To: {end_str}")
+    if args.no_analysis:
+        print("📊 Analysis: Disabled")
+    elif args.analysis_level:
+        print(f"📊 Analysis: {args.analysis_level.capitalize()}")
+    else:
+        print("📊 Analysis: Default (Full)")
     print("="*80)
     
     # Step 1: Fetch and process data
@@ -85,6 +104,12 @@ def main():
         "src/train.py",
         "--mode", "finetune"
     ]
+    
+    # Add analysis arguments
+    if args.no_analysis:
+        finetune_cmd.append("--no_analysis")
+    elif args.analysis_level:
+        finetune_cmd.extend(["--analysis_level", args.analysis_level])
     
     success = run_command(finetune_cmd, "Step 2: Fine-tune the model")
     
