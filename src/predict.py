@@ -32,61 +32,6 @@ import json
 sys.path.append(os.path.join(os.path.dirname(__file__), "../apps/Financial-GraphAttention"))
 from model.graph_pool import CategoricalGraph, CategoricalGraphAtt, CategoricalGraphPool
 
-# Import metrics
-try:
-    from utils.metrics_utils import (
-        calculate_daily_mrr,
-        calculate_daily_precision, 
-        calculate_daily_irr,
-        calculate_daily_accuracy
-    )
-    METRICS_AVAILABLE = True
-except ImportError:
-    METRICS_AVAILABLE = False
-    print("⚠️  Warning: metrics_utils not found. Using fallback metrics.")
-
-# Try to import analysis utilities
-try:
-    from utils.analysis_utils import run_complete_analysis
-    ANALYSIS_AVAILABLE = True
-except ImportError:
-    ANALYSIS_AVAILABLE = False
-    print("⚠️  Warning: analysis_utils not found. Analysis features will be disabled.")
-
-
-# ============================================================================
-# FALLBACK METRICS
-# ============================================================================
-
-if not METRICS_AVAILABLE:
-    def calculate_daily_mrr(actual, pred, k=5):
-        pred_ranking = np.argsort(pred)[::-1]
-        actual_ranking = np.argsort(actual)[::-1]
-        mrr = 0.0
-        for i in range(min(k, len(actual_ranking))):
-            actual_best_stock = actual_ranking[i]
-            pred_rank = np.where(pred_ranking == actual_best_stock)[0][0] + 1
-            mrr += 1.0 / pred_rank
-        return mrr / k
-
-    def calculate_daily_precision(actual, pred, k=5):
-        pred_top_k = set(np.argsort(pred)[-k:])
-        actual_top_k = set(np.argsort(actual)[-k:])
-        intersection = len(pred_top_k.intersection(actual_top_k))
-        return intersection / k
-
-    def calculate_daily_irr(actual, pred, k=5):
-        pred_top_k_indices = np.argsort(pred)[-k:]
-        actual_top_k_indices = np.argsort(actual)[-k:]
-        actual_top_k_return = np.sum(actual[actual_top_k_indices])
-        pred_top_k_return = np.sum(actual[pred_top_k_indices])
-        return actual_top_k_return - pred_top_k_return
-
-    def calculate_daily_accuracy(actual_cls, pred_cls):
-        pred_binary = (pred_cls > 0.5).astype(int)
-        actual_binary = actual_cls.astype(int)
-        return np.mean(pred_binary == actual_binary)
-
 
 # ============================================================================
 # PATH SETUP
@@ -212,7 +157,6 @@ def load_model(model_path, device):
 # DATA LOADING
 # ============================================================================
 
-
 def load_prediction_data(processed_data_dir, config_dir):
     """
     Load prediction data from pickle file.
@@ -253,7 +197,7 @@ def load_prediction_data(processed_data_dir, config_dir):
         else:
             company_names.append(symbol)
     
-    # استخراج metadata اگر موجود باشد
+    # استخراج metadata
     metadata = data.get('metadata', {})
     last_data_timestamp = None
     
@@ -270,7 +214,6 @@ def load_prediction_data(processed_data_dir, config_dir):
     
     return {
         'features': data['features'],
-        'Y_buy_or_not': data.get('Y_buy_or_not', {}),
         'normalize_scalar': data.get('normalize_scalar', {}),
         'stock_symbols': stock_symbols,
         'company_names': company_names,
@@ -281,7 +224,7 @@ def load_prediction_data(processed_data_dir, config_dir):
 
 
 # ============================================================================
-# PREDICTION (تغییر یافته)
+# PREDICTION (فقط پیش‌بینی بدون actual)
 # ============================================================================
 
 def run_prediction(model, data_dict, device, checkpoint, save_details=False):
@@ -301,7 +244,6 @@ def run_prediction(model, data_dict, device, checkpoint, save_details=False):
     print(f"\n🔮 Running predictions...")
     
     features = data_dict['features']
-    Y_buy_or_not = data_dict['Y_buy_or_not']
     stock_symbols = data_dict['stock_symbols']
     company_names = data_dict['company_names']
     last_data_timestamp = data_dict.get('last_data_timestamp')
@@ -320,7 +262,7 @@ def run_prediction(model, data_dict, device, checkpoint, save_details=False):
         print(f"⚠️  Warning: Only {num_samples} samples available. Model requires at least {min_samples_required} samples.")
         print(f"   Using available data but results may be limited.")
     
-    # Prepare data in sliding window format (similar to training)
+    # Prepare data in sliding window format
     max_weeks = 4
     usable_samples = max(0, num_samples - 7 - (max_weeks - 2))
     
@@ -332,9 +274,7 @@ def run_prediction(model, data_dict, device, checkpoint, save_details=False):
     
     print(f"   Processing {usable_samples} prediction windows...")
     
-    # محاسبه زمان آخرین پیش‌بینی
-    # آخرین sample به روز (sample_idx = usable_samples - 1) اشاره دارد
-    # که پیش‌بینی برای روز target_idx را می‌دهد
+    # محاسبه زمان برای آخرین پیش‌بینی
     last_sample_idx = usable_samples - 1
     last_target_idx = last_sample_idx + (max_weeks - 1) + 7
     
@@ -349,11 +289,8 @@ def run_prediction(model, data_dict, device, checkpoint, save_details=False):
         print(f"   Last data timestamp: {last_data_timestamp.strftime('%Y-%m-%d %H:%M:%S')}")
         print(f"   Future prediction for: {future_prediction_timestamp.strftime('%Y-%m-%d %H:%M:%S')} ({future_prediction_minutes} minutes ahead)")
     
-    # Create sliding windows
+    # Create sliding windows and make predictions
     all_predictions = []
-    all_day_info = []
-    
-    ks_list = [5, 10, 20]
     
     for sample_idx in range(usable_samples):
         # Prepare weekly data
@@ -375,125 +312,52 @@ def run_prediction(model, data_dict, device, checkpoint, save_details=False):
             reg_pred = reg_pred.cpu().numpy()
             cls_pred = cls_pred.cpu().numpy()
         
-        # Get actual values (target day is sample_idx + max_weeks - 1 + 7)
+        # Calculate target index and timestamp
         target_idx = sample_idx + (max_weeks - 1) + 7
-        
-        # محاسبه timestamp برای این پیش‌بینی
         prediction_minutes = target_idx * minutes_interval
         prediction_timestamp = None
         if last_data_timestamp:
             prediction_timestamp = last_data_timestamp + timedelta(minutes=prediction_minutes)
         
-        actual_reg = []
-        actual_cls = []
-        for symbol in stock_symbols:
-            if target_idx < len(features[symbol]):
-                actual_reg.append(features[symbol]["return ratio"].iloc[target_idx])
-                if symbol in Y_buy_or_not and target_idx < len(Y_buy_or_not[symbol]):
-                    actual_cls.append(Y_buy_or_not[symbol].iloc[target_idx])
-                else:
-                    actual_cls.append(0)
-            else:
-                actual_reg.append(0)
-                actual_cls.append(0)
+        # Store predictions with stock information
+        predictions_list = []
+        for i, symbol in enumerate(stock_symbols):
+            stock_info = {
+                "symbol": symbol,
+                "company": company_names[i],
+                "predicted_return": float(reg_pred[i]),
+                "predicted_direction": float(cls_pred[i]),
+                "direction_label": "UP" if cls_pred[i] > 0.5 else "DOWN"
+            }
+            predictions_list.append(stock_info)
         
-        actual_reg = np.array(actual_reg)
-        actual_cls = np.array(actual_cls)
+        # Sort by predicted return (descending)
+        predictions_list.sort(key=lambda x: x['predicted_return'], reverse=True)
         
-        # Calculate metrics for this day
-        day_results = {
+        # Add rank
+        for rank, stock in enumerate(predictions_list, 1):
+            stock['rank'] = rank
+        
+        # Store in all predictions
+        prediction_record = {
             'sample_idx': sample_idx,
             'target_idx': target_idx,
             'prediction_minutes_ahead': prediction_minutes,
             'prediction_timestamp': prediction_timestamp.isoformat() if prediction_timestamp else None,
-            'prediction_timestamp_readable': prediction_timestamp.strftime('%Y-%m-%d %H:%M:%S') if prediction_timestamp else None
+            'prediction_timestamp_readable': prediction_timestamp.strftime('%Y-%m-%d %H:%M:%S') if prediction_timestamp else None,
+            'top_10_stocks': predictions_list[:10],
+            'all_stocks': predictions_list if save_details else None
         }
         
-        for k in ks_list:
-            top_k_indices = np.argsort(reg_pred)[-k:][::-1]
-            
-            mrr = calculate_daily_mrr(actual_reg, reg_pred, k)
-            precision = calculate_daily_precision(actual_reg, reg_pred, k)
-            irr = calculate_daily_irr(actual_reg, reg_pred, k)
-            
-            day_results[f"MRR_k{k}"] = mrr
-            day_results[f"Precision_k{k}"] = precision
-            day_results[f"IRR_k{k}"] = irr
-            
-            # Store top stocks info
-            if k == 10:  # Store detailed info for k=10
-                top_stocks = []
-                for idx in top_k_indices:
-                    stock_info = {
-                        "rank": int(np.where(top_k_indices == idx)[0][0] + 1),
-                        "symbol": stock_symbols[idx],
-                        "company": company_names[idx],
-                        "predicted_return": float(reg_pred[idx]),
-                        "actual_return": float(actual_reg[idx]),
-                        "predicted_direction": float(cls_pred[idx]),
-                        "actual_direction": float(actual_cls[idx]),
-                        "prediction_correct": bool((cls_pred[idx] > 0.5) == (actual_cls[idx] > 0.5))
-                    }
-                    top_stocks.append(stock_info)
-                day_results['top_10_stocks'] = top_stocks
-        
-        # ذخیره همه سهام برای آخرین پیش‌بینی
-        if sample_idx == last_sample_idx:
-            all_stocks_prediction = []
-            for i, symbol in enumerate(stock_symbols):
-                stock_info = {
-                    "rank": int(np.argsort(reg_pred)[::-1].tolist().index(i) + 1),
-                    "symbol": symbol,
-                    "company": company_names[i],
-                    "predicted_return": float(reg_pred[i]),
-                    "actual_return": float(actual_reg[i]),
-                    "predicted_direction": float(cls_pred[i]),
-                    "actual_direction": float(actual_cls[i]),
-                    "prediction_correct": bool((cls_pred[i] > 0.5) == (actual_cls[i] > 0.5))
-                }
-                all_stocks_prediction.append(stock_info)
-            # مرتب‌سازی بر اساس predicted_return
-            all_stocks_prediction.sort(key=lambda x: x['predicted_return'], reverse=True)
-            # اضافه کردن rank دوباره بعد از مرتب‌سازی
-            for rank, stock in enumerate(all_stocks_prediction, 1):
-                stock['rank'] = rank
-            
-            day_results['all_stocks_prediction'] = all_stocks_prediction
-        
-        # Calculate overall metrics
-        mae = np.mean(np.abs(actual_reg - reg_pred))
-        accuracy = calculate_daily_accuracy(actual_cls, cls_pred)
-        
-        day_results['MAE'] = mae
-        day_results['Accuracy'] = accuracy
-        
-        all_day_info.append(day_results)
-        
-        # Store all predictions
-        all_predictions.append({
-            'sample_idx': sample_idx,
-            'target_idx': target_idx,
-            'prediction_timestamp': prediction_timestamp.isoformat() if prediction_timestamp else None,
-            'predictions_return': reg_pred.tolist(),
-            'predictions_direction': cls_pred.tolist(),
-            'actual_return': actual_reg.tolist(),
-            'actual_direction': actual_cls.tolist()
-        })
-    
-    # Calculate summary statistics
-    summary = {}
-    for k in ks_list:
-        summary[f'avg_MRR_k{k}'] = np.mean([d[f'MRR_k{k}'] for d in all_day_info])
-        summary[f'avg_Precision_k{k}'] = np.mean([d[f'Precision_k{k}'] for d in all_day_info])
-        summary[f'avg_IRR_k{k}'] = np.mean([d[f'IRR_k{k}'] for d in all_day_info])
-    
-    summary['avg_MAE'] = np.mean([d['MAE'] for d in all_day_info])
-    summary['avg_Accuracy'] = np.mean([d['Accuracy'] for d in all_day_info])
+        all_predictions.append(prediction_record)
     
     print(f"✅ Predictions completed")
-    print(f"   - Samples processed: {usable_samples}")
+    print(f"   - Prediction windows: {usable_samples}")
     
-    # اضافه کردن اطلاعات آخرین پیش‌بینی به metadata
+    # آخرین پیش‌بینی (برای آینده)
+    last_prediction = all_predictions[-1]
+    
+    # Metadata
     last_prediction_info = {
         'last_data_timestamp': last_data_timestamp.isoformat() if last_data_timestamp else None,
         'last_data_timestamp_readable': last_data_timestamp.strftime('%Y-%m-%d %H:%M:%S') if last_data_timestamp else None,
@@ -504,13 +368,11 @@ def run_prediction(model, data_dict, device, checkpoint, save_details=False):
     }
     
     return {
-        'summary': summary,
-        'daily_results': all_day_info,
-        'all_predictions': all_predictions if save_details else None,
-        'last_prediction': all_day_info[-1] if all_day_info else None,  # آخرین پیش‌بینی
+        'all_predictions': all_predictions,
+        'last_prediction': last_prediction,
         'metadata': {
             'num_stocks': len(stock_symbols),
-            'num_samples': usable_samples,
+            'num_prediction_windows': usable_samples,
             'stock_symbols': stock_symbols,
             'company_names': company_names,
             'model_name': config['model_name'],
@@ -527,12 +389,6 @@ def run_prediction(model, data_dict, device, checkpoint, save_details=False):
 def convert_to_native_types(obj):
     """
     Recursively convert NumPy types to native Python types for JSON serialization.
-    
-    Args:
-        obj: Object to convert
-    
-    Returns:
-        Object with native Python types
     """
     import numpy as np
     
@@ -552,7 +408,6 @@ def convert_to_native_types(obj):
         return obj
 
 
-
 def save_results(results, results_dir, save_details=False):
     """
     Save prediction results to files.
@@ -569,101 +424,68 @@ def save_results(results, results_dir, save_details=False):
     # Convert all results to native Python types
     results_native = convert_to_native_types(results)
     
-    # Save summary
-    summary_file = os.path.join(results_dir, f"prediction_summary_{timestamp}.json")
-    with open(summary_file, 'w') as f:
+    # Save metadata
+    metadata_file = os.path.join(results_dir, f"prediction_metadata_{timestamp}.json")
+    with open(metadata_file, 'w') as f:
+        json.dump(results_native['metadata'], f, indent=2)
+    print(f"   ✓ Metadata: {os.path.basename(metadata_file)}")
+    
+    # Save latest prediction (future prediction)
+    latest_pred = results_native['last_prediction']
+    future_pred_file = os.path.join(results_dir, f"future_prediction_{timestamp}.json")
+    with open(future_pred_file, 'w') as f:
         json.dump({
-            'summary': results_native['summary'],
-            'metadata': results_native['metadata']
+            'prediction_info': {
+                'last_data_timestamp': results_native['metadata']['last_data_timestamp_readable'],
+                'prediction_for_timestamp': results_native['metadata']['future_prediction_timestamp_readable'],
+                'minutes_ahead': results_native['metadata']['future_prediction_minutes'],
+                'sample_idx': latest_pred['sample_idx'],
+                'target_idx': latest_pred['target_idx']
+            },
+            'top_10_stocks': latest_pred['top_10_stocks'],
+            'all_stocks': latest_pred['all_stocks'] if save_details else None
         }, f, indent=2)
-    print(f"   ✓ Summary: {os.path.basename(summary_file)}")
+    print(f"   ✓ Future prediction: {os.path.basename(future_pred_file)}")
     
-    # Save daily results
-    daily_results_file = os.path.join(results_dir, f"daily_results_{timestamp}.json")
-    with open(daily_results_file, 'w') as f:
-        json.dump(results_native['daily_results'], f, indent=2)
-    print(f"   ✓ Daily results: {os.path.basename(daily_results_file)}")
+    # Save CSV for future prediction (top stocks)
+    df_future = pd.DataFrame(latest_pred['top_10_stocks'])
+    csv_future_file = os.path.join(results_dir, f"future_prediction_top10_{timestamp}.csv")
+    df_future.to_csv(csv_future_file, index=False)
+    print(f"   ✓ Future prediction CSV (Top 10): {os.path.basename(csv_future_file)}")
     
-    # ذخیره آخرین پیش‌بینی (برای همه سهام)
-    if results['last_prediction'] and 'all_stocks_prediction' in results['last_prediction']:
-        last_pred_file = os.path.join(results_dir, f"future_prediction_{timestamp}.json")
-        with open(last_pred_file, 'w') as f:
-            json.dump({
-                'prediction_info': {
-                    'last_data_timestamp': results_native['metadata']['last_data_timestamp_readable'],
-                    'prediction_for_timestamp': results_native['metadata']['future_prediction_timestamp_readable'],
-                    'minutes_ahead': results_native['metadata']['future_prediction_minutes'],
-                    'sample_idx': results_native['last_prediction']['sample_idx'],
-                    'target_idx': results_native['last_prediction']['target_idx']
-                },
-                'metrics': {
-                    'MRR@10': results_native['last_prediction']['MRR_k10'],
-                    'Precision@10': results_native['last_prediction']['Precision_k10'],
-                    'IRR@10': results_native['last_prediction']['IRR_k10'],
-                    'MAE': results_native['last_prediction']['MAE'],
-                    'Accuracy': results_native['last_prediction']['Accuracy']
-                },
-                'all_stocks': results_native['last_prediction']['all_stocks_prediction']
-            }, f, indent=2)
-        print(f"   ✓ Future prediction (all stocks): {os.path.basename(last_pred_file)}")
-        
-        # ذخیره CSV برای آخرین پیش‌بینی
-        df_future = pd.DataFrame(results['last_prediction']['all_stocks_prediction'])
-        csv_future_file = os.path.join(results_dir, f"future_prediction_{timestamp}.csv")
-        df_future.to_csv(csv_future_file, index=False)
-        print(f"   ✓ Future prediction CSV: {os.path.basename(csv_future_file)}")
+    # Save all stocks CSV if details requested
+    if save_details and latest_pred['all_stocks']:
+        df_all = pd.DataFrame(latest_pred['all_stocks'])
+        csv_all_file = os.path.join(results_dir, f"future_prediction_all_{timestamp}.csv")
+        df_all.to_csv(csv_all_file, index=False)
+        print(f"   ✓ Future prediction CSV (All stocks): {os.path.basename(csv_all_file)}")
     
-    # Save top stocks CSV
-    top_stocks_data = []
-    for day in results['daily_results']:
-        if 'top_10_stocks' in day:
-            for stock in day['top_10_stocks']:
-                row = {
-                    'sample_idx': int(day['sample_idx']),
-                    'prediction_timestamp': day.get('prediction_timestamp_readable', 'N/A'),
-                    'rank': int(stock['rank']),
-                    'symbol': stock['symbol'],
-                    'company': stock['company'],
-                    'predicted_return': float(stock['predicted_return']),
-                    'actual_return': float(stock['actual_return']),
-                    'predicted_direction': float(stock['predicted_direction']),
-                    'actual_direction': float(stock['actual_direction']),
-                    'correct': bool(stock['prediction_correct'])
-                }
-                top_stocks_data.append(row)
-    
-    if top_stocks_data:
-        df = pd.DataFrame(top_stocks_data)
-        csv_file = os.path.join(results_dir, f"top_10_stocks_{timestamp}.csv")
-        df.to_csv(csv_file, index=False)
-        print(f"   ✓ Top stocks CSV: {os.path.basename(csv_file)}")
-    
-    # Save detailed predictions if requested
-    if save_details and results_native['all_predictions']:
-        details_file = os.path.join(results_dir, f"detailed_predictions_{timestamp}.json")
-        with open(details_file, 'w') as f:
+    # Save all prediction windows if details requested
+    if save_details:
+        all_windows_file = os.path.join(results_dir, f"all_prediction_windows_{timestamp}.json")
+        with open(all_windows_file, 'w') as f:
             json.dump(results_native['all_predictions'], f, indent=2)
-        print(f"   ✓ Detailed predictions: {os.path.basename(details_file)}")
+        print(f"   ✓ All prediction windows: {os.path.basename(all_windows_file)}")
     
     print(f"✅ All results saved successfully")
 
 
 # ============================================================================
-# PRINT SUMMARY (تغییر یافته)
+# PRINT SUMMARY
 # ============================================================================
 
 def print_summary(results):
     """Print prediction summary to console."""
-    summary = results['summary']
     metadata = results['metadata']
+    last_pred = results['last_prediction']
     
     print("\n" + "="*100)
     print("PREDICTION SUMMARY")
     print("="*100)
     print(f"Model: {metadata['model_name']}")
     print(f"Stocks: {metadata['num_stocks']}")
-    print(f"Samples: {metadata['num_samples']}")
-    print(f"Date: {metadata['prediction_date']}")
+    print(f"Prediction Windows: {metadata['num_prediction_windows']}")
+    print(f"Prediction Date: {datetime.fromisoformat(metadata['prediction_date']).strftime('%Y-%m-%d %H:%M:%S')}")
     
     # نمایش اطلاعات timestamp
     if metadata.get('last_data_timestamp_readable'):
@@ -672,66 +494,24 @@ def print_summary(results):
         print(f"  Future prediction for: {metadata['future_prediction_timestamp_readable']}")
         print(f"  Minutes ahead: {metadata['future_prediction_minutes']} ({metadata['future_prediction_minutes']/60:.1f} hours)")
     
-    print("\n" + "-"*100)
-    print(f"{'Metric':<20} {'k=5':<15} {'k=10':<15} {'k=20':<15}")
-    print("-"*100)
-    
-    for metric in ['MRR', 'Precision', 'IRR']:
-        values = []
-        for k in [5, 10, 20]:
-            key = f'avg_{metric}_k{k}'
-            values.append(f"{summary[key]:.4f}")
-        print(f"{metric:<20} {values[0]:<15} {values[1]:<15} {values[2]:<15}")
-    
-    print("-"*100)
-    print(f"{'MAE':<20} {summary['avg_MAE']:.4f}")
-    print(f"{'Accuracy':<20} {summary['avg_Accuracy']:.4f}")
-    print("="*100)
-    
-    # نمایش آخرین پیش‌بینی (پیش‌بینی آینده)
-    if results.get('last_prediction') and 'all_stocks_prediction' in results['last_prediction']:
-        print("\n" + "="*100)
-        print(f"FUTURE PREDICTION - Top 10 Stocks")
+    print("\n" + "="*100)
+    print(f"FUTURE PREDICTION - Top 10 Stocks")
+    if metadata.get('future_prediction_timestamp_readable'):
         print(f"Prediction for: {metadata['future_prediction_timestamp_readable']}")
         print(f"({metadata['future_prediction_minutes']} minutes / {metadata['future_prediction_minutes']/60:.1f} hours ahead)")
-        print("="*100)
-        
-        last_pred = results['last_prediction']
-        print(f"Metrics: MRR@10={last_pred['MRR_k10']:.4f}, Precision@10={last_pred['Precision_k10']:.4f}, "
-              f"IRR@10={last_pred['IRR_k10']:.4f}, MAE={last_pred['MAE']:.4f}")
-        
-        print("\n" + "-"*100)
-        print(f"{'Rank':<6} {'Symbol':<12} {'Company':<30} {'Pred Return':<12} {'Pred Direction':<15}")
-        print("-"*100)
-        
-        for stock in last_pred['all_stocks_prediction'][:10]:
-            direction_text = "UP" if stock['predicted_direction'] > 0.5 else "DOWN"
-            print(f"{stock['rank']:<6} {stock['symbol']:<12} {stock['company'][:28]:<30} "
-                  f"{stock['predicted_return']:<12.4f} {direction_text:<15}")
-        
-        print("="*100)
-        print(f"\n💡 Full list of all {len(last_pred['all_stocks_prediction'])} stocks saved to future_prediction_*.csv and future_prediction_*.json")
+    print("="*100)
     
-    # نمایش Sample از اولین پیش‌بینی
-    if results['daily_results'] and 'top_10_stocks' in results['daily_results'][0]:
-        print("\n" + "="*100)
-        print("SAMPLE PREDICTIONS (First Prediction Window, Top 5 Stocks)")
-        print("="*100)
-        
-        first_day = results['daily_results'][0]
-        if first_day.get('prediction_timestamp_readable'):
-            print(f"Prediction for: {first_day['prediction_timestamp_readable']}")
-        print(f"Sample Index: {first_day['sample_idx']}")
-        print(f"MRR@10: {first_day['MRR_k10']:.4f}, Precision@10: {first_day['Precision_k10']:.4f}")
-        print("\n" + "-"*100)
-        print(f"{'Rank':<6} {'Symbol':<12} {'Company':<30} {'Pred Return':<12} {'Actual Return':<12}")
-        print("-"*100)
-        
-        for stock in first_day['top_10_stocks'][:5]:
-            print(f"{stock['rank']:<6} {stock['symbol']:<12} {stock['company'][:28]:<30} "
-                  f"{stock['predicted_return']:<12.4f} {stock['actual_return']:<12.4f}")
-        
-        print("="*100)
+    print("\n" + "-"*100)
+    print(f"{'Rank':<6} {'Symbol':<12} {'Company':<35} {'Predicted Return':<17} {'Direction':<12}")
+    print("-"*100)
+    
+    for stock in last_pred['top_10_stocks']:
+        print(f"{stock['rank']:<6} {stock['symbol']:<12} {stock['company'][:33]:<35} "
+              f"{stock['predicted_return']:<17.6f} {stock['direction_label']:<12}")
+    
+    print("="*100)
+
+
 # ============================================================================
 # MAIN
 # ============================================================================
@@ -739,7 +519,7 @@ def print_summary(results):
 def main():
     """Main execution function."""
     parser = argparse.ArgumentParser(
-        description='NetWeaver Stock Prediction',
+        description='NetWeaver Stock Prediction (Pure Prediction Mode)',
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
@@ -749,7 +529,7 @@ Examples:
   # With specific model
   python predict.py --model_path results/saved_models/best_model_CAT_train_20250101_1200.pth
   
-  # Save detailed predictions
+  # Save detailed predictions (all stocks + all windows)
   python predict.py --save_details
   
   # Custom device
@@ -774,7 +554,7 @@ Examples:
     parser.add_argument(
         '--save_details',
         action='store_true',
-        help='Save detailed predictions for all stocks and samples'
+        help='Save detailed predictions for all stocks and all prediction windows'
     )
     
     args = parser.parse_args()
@@ -785,7 +565,7 @@ Examples:
     script_dir, project_root, data_dir, raw_data_dir, processed_data_dir, model_save_dir, results_dir, config_dir = setup_paths()
     
     print("="*100)
-    print("NetWeaver STOCK PREDICTION")
+    print("NetWeaver STOCK PREDICTION (Pure Prediction Mode)")
     print("="*100)
     print(f"Start Time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     print(f"Device: {args.device}")
