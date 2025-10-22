@@ -4,17 +4,20 @@ NetWeaver Stock Prediction Script
 Loads the latest trained model and makes predictions on new data.
 
 Usage:
-    # Basic prediction
+    # Basic prediction (latest available)
     python predict.py
     
-    # With specific model
-    python predict.py --model_path results/saved_models/best_model_CAT_train_20250101_1200.pth
+    # Predict 5 steps ahead (15 minutes)
+    python predict.py --future_steps 5
     
-    # With custom device
-    python predict.py --device cuda:0
+    # Predict 10 steps ahead (30 minutes)
+    python predict.py --future_steps 10
+    
+    # With specific model
+    python predict.py --model_path results/saved_models/best_model_CAT_train_20250101_1200.pth --future_steps 5
     
     # Save detailed results
-    python predict.py --save_details
+    python predict.py --save_details --future_steps 10
 """
 
 import pickle
@@ -227,7 +230,7 @@ def load_prediction_data(processed_data_dir, config_dir):
 # PREDICTION (فقط پیش‌بینی بدون actual)
 # ============================================================================
 
-def run_prediction(model, data_dict, device, checkpoint, save_details=False):
+def run_prediction(model, data_dict, device, checkpoint, save_details=False, future_steps=None):
     """
     Run predictions on the loaded data.
     
@@ -237,6 +240,7 @@ def run_prediction(model, data_dict, device, checkpoint, save_details=False):
         device: PyTorch device
         checkpoint: Model checkpoint data
         save_details (bool): Whether to save detailed predictions
+        future_steps (int): Number of steps ahead to predict (None = latest available)
     
     Returns:
         dict: Prediction results
@@ -274,110 +278,110 @@ def run_prediction(model, data_dict, device, checkpoint, save_details=False):
     
     print(f"   Processing {usable_samples} prediction windows...")
     
-    # محاسبه زمان برای آخرین پیش‌بینی
-    last_sample_idx = usable_samples - 1
-    last_target_idx = last_sample_idx + (max_weeks - 1) + 7
+    # تعیین sample_idx برای پیش‌بینی
+    if future_steps is None:
+        # حالت پیش‌فرض: آخرین sample
+        target_sample_idx = usable_samples - 1
+        print(f"   Using latest available data (default mode)")
+    else:
+        # محاسبه sample_idx برای future_steps
+        # future_steps نشان‌دهنده تعداد گام‌های جلوتر از آخرین داده است
+        target_sample_idx = usable_samples - 1 - future_steps
+        
+        if target_sample_idx < 0:
+            raise ValueError(
+                f"Not enough data for {future_steps} steps ahead prediction. "
+                f"Maximum available: {usable_samples - 1} steps"
+            )
+        
+        print(f"   Predicting {future_steps} steps ahead ({future_steps * 3} minutes)")
+    
+    # محاسبه زمان برای target prediction
+    target_idx = target_sample_idx + (max_weeks - 1) + 7
     
     # هر sample معادل 3 دقیقه است
     minutes_interval = 3
-    future_prediction_minutes = last_target_idx * minutes_interval
+    prediction_minutes = target_idx * minutes_interval
     
-    # محاسبه زمان پیش‌بینی آینده
-    future_prediction_timestamp = None
+    # محاسبه زمان پیش‌بینی
+    prediction_timestamp = None
     if last_data_timestamp:
-        future_prediction_timestamp = last_data_timestamp + timedelta(minutes=future_prediction_minutes)
+        prediction_timestamp = last_data_timestamp + timedelta(minutes=prediction_minutes)
         print(f"   Last data timestamp: {last_data_timestamp.strftime('%Y-%m-%d %H:%M:%S')}")
-        print(f"   Future prediction for: {future_prediction_timestamp.strftime('%Y-%m-%d %H:%M:%S')} ({future_prediction_minutes} minutes ahead)")
+        print(f"   Target prediction for: {prediction_timestamp.strftime('%Y-%m-%d %H:%M:%S')} ({prediction_minutes} minutes / {prediction_minutes/60:.1f} hours ahead)")
     
-    # Create sliding windows and make predictions
-    all_predictions = []
+    # Create sliding windows and make predictions (only for target sample)
+    sample_idx = target_sample_idx
+    # Create sliding windows and make predictions (only for target sample)
+    sample_idx = target_sample_idx
     
-    for sample_idx in range(usable_samples):
-        # Prepare weekly data
-        weekly_data = []
-        for w in range(max_weeks):
-            week_data = []
-            for symbol in stock_symbols:
-                stock_features = features[symbol]
-                window_data = stock_features.iloc[sample_idx + w : sample_idx + w + 7, :].values
-                week_data.append(window_data)
-            weekly_data.append(np.array(week_data))
-        
-        # Convert to tensors and take last agg_week_num weeks
-        batch_weekly = [torch.tensor(w, dtype=torch.float32).to(device) for w in weekly_data[-agg_week_num:]]
-        
-        # Run prediction
-        with torch.no_grad():
-            reg_pred, cls_pred = model(batch_weekly)
-            reg_pred = reg_pred.cpu().numpy()
-            cls_pred = cls_pred.cpu().numpy()
-        
-        # Calculate target index and timestamp
-        target_idx = sample_idx + (max_weeks - 1) + 7
-        prediction_minutes = target_idx * minutes_interval
-        prediction_timestamp = None
-        if last_data_timestamp:
-            prediction_timestamp = last_data_timestamp + timedelta(minutes=prediction_minutes)
-        
-        # Store predictions with stock information
-        predictions_list = []
-        for i, symbol in enumerate(stock_symbols):
-            stock_info = {
-                "symbol": symbol,
-                "company": company_names[i],
-                "predicted_return": float(reg_pred[i]),
-                "predicted_direction": float(cls_pred[i]),
-                "direction_label": "UP" if cls_pred[i] > 0.5 else "DOWN"
-            }
-            predictions_list.append(stock_info)
-        
-        # Sort by predicted return (descending)
-        predictions_list.sort(key=lambda x: x['predicted_return'], reverse=True)
-        
-        # Add rank
-        for rank, stock in enumerate(predictions_list, 1):
-            stock['rank'] = rank
-        
-        # Store in all predictions
-        prediction_record = {
-            'sample_idx': sample_idx,
-            'target_idx': target_idx,
-            'prediction_minutes_ahead': prediction_minutes,
-            'prediction_timestamp': prediction_timestamp.isoformat() if prediction_timestamp else None,
-            'prediction_timestamp_readable': prediction_timestamp.strftime('%Y-%m-%d %H:%M:%S') if prediction_timestamp else None,
-            'top_10_stocks': predictions_list[:10],
-            'all_stocks': predictions_list if save_details else None
+    # Prepare weekly data
+    weekly_data = []
+    for w in range(max_weeks):
+        week_data = []
+        for symbol in stock_symbols:
+            stock_features = features[symbol]
+            window_data = stock_features.iloc[sample_idx + w : sample_idx + w + 7, :].values
+            week_data.append(window_data)
+        weekly_data.append(np.array(week_data))
+    
+    # Convert to tensors and take last agg_week_num weeks
+    batch_weekly = [torch.tensor(w, dtype=torch.float32).to(device) for w in weekly_data[-agg_week_num:]]
+    
+    # Run prediction
+    with torch.no_grad():
+        reg_pred, cls_pred = model(batch_weekly)
+        reg_pred = reg_pred.cpu().numpy()
+        cls_pred = cls_pred.cpu().numpy()
+    
+    # Store predictions with stock information
+    predictions_list = []
+    for i, symbol in enumerate(stock_symbols):
+        stock_info = {
+            "symbol": symbol,
+            "company": company_names[i],
+            "predicted_return": float(reg_pred[i]),
+            "predicted_direction": float(cls_pred[i]),
+            "direction_label": "UP" if cls_pred[i] > 0.5 else "DOWN"
         }
-        
-        all_predictions.append(prediction_record)
+        predictions_list.append(stock_info)
     
-    print(f"✅ Predictions completed")
-    print(f"   - Prediction windows: {usable_samples}")
+    # Sort by predicted return (descending)
+    predictions_list.sort(key=lambda x: x['predicted_return'], reverse=True)
     
-    # آخرین پیش‌بینی (برای آینده)
-    last_prediction = all_predictions[-1]
+    # Add rank
+    for rank, stock in enumerate(predictions_list, 1):
+        stock['rank'] = rank
+    
+    print(f"✅ Prediction completed")
+    print(f"   - Target sample index: {sample_idx}")
+    print(f"   - Top predicted stock: {predictions_list[0]['symbol']} ({predictions_list[0]['company']})")
     
     # Metadata
-    last_prediction_info = {
+    prediction_info = {
+        'sample_idx': int(sample_idx),
+        'target_idx': int(target_idx),
+        'prediction_minutes_ahead': int(prediction_minutes),
+        'prediction_hours_ahead': round(prediction_minutes / 60, 2),
         'last_data_timestamp': last_data_timestamp.isoformat() if last_data_timestamp else None,
         'last_data_timestamp_readable': last_data_timestamp.strftime('%Y-%m-%d %H:%M:%S') if last_data_timestamp else None,
-        'future_prediction_timestamp': future_prediction_timestamp.isoformat() if future_prediction_timestamp else None,
-        'future_prediction_timestamp_readable': future_prediction_timestamp.strftime('%Y-%m-%d %H:%M:%S') if future_prediction_timestamp else None,
-        'future_prediction_minutes': future_prediction_minutes,
+        'prediction_timestamp': prediction_timestamp.isoformat() if prediction_timestamp else None,
+        'prediction_timestamp_readable': prediction_timestamp.strftime('%Y-%m-%d %H:%M:%S') if prediction_timestamp else None,
+        'future_steps': future_steps if future_steps is not None else 0,
         'minutes_interval': minutes_interval
     }
     
     return {
-        'all_predictions': all_predictions,
-        'last_prediction': last_prediction,
+        'predictions': predictions_list,
+        'top_10': predictions_list[:10],
         'metadata': {
             'num_stocks': len(stock_symbols),
-            'num_prediction_windows': usable_samples,
+            'num_available_windows': usable_samples,
             'stock_symbols': stock_symbols,
             'company_names': company_names,
             'model_name': config['model_name'],
-            'prediction_date': datetime.now().isoformat(),
-            **last_prediction_info
+            'prediction_run_date': datetime.now().isoformat(),
+            **prediction_info
         }
     }
 
@@ -418,6 +422,14 @@ def save_results(results, results_dir, save_details=False):
         save_details (bool): Whether to save detailed predictions
     """
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    metadata = results['metadata']
+    
+    # اضافه کردن future_steps به نام فایل
+    future_steps = metadata.get('future_steps', 0)
+    if future_steps > 0:
+        step_suffix = f"_step{future_steps}"
+    else:
+        step_suffix = "_latest"
     
     print(f"\n💾 Saving results to: {results_dir}")
     
@@ -425,47 +437,41 @@ def save_results(results, results_dir, save_details=False):
     results_native = convert_to_native_types(results)
     
     # Save metadata
-    metadata_file = os.path.join(results_dir, f"prediction_metadata_{timestamp}.json")
+    metadata_file = os.path.join(results_dir, f"prediction_metadata{step_suffix}_{timestamp}.json")
     with open(metadata_file, 'w') as f:
         json.dump(results_native['metadata'], f, indent=2)
     print(f"   ✓ Metadata: {os.path.basename(metadata_file)}")
     
-    # Save latest prediction (future prediction)
-    latest_pred = results_native['last_prediction']
-    future_pred_file = os.path.join(results_dir, f"future_prediction_{timestamp}.json")
+    # Save future prediction
+    future_pred_file = os.path.join(results_dir, f"future_prediction{step_suffix}_{timestamp}.json")
     with open(future_pred_file, 'w') as f:
         json.dump({
             'prediction_info': {
-                'last_data_timestamp': results_native['metadata']['last_data_timestamp_readable'],
-                'prediction_for_timestamp': results_native['metadata']['future_prediction_timestamp_readable'],
-                'minutes_ahead': results_native['metadata']['future_prediction_minutes'],
-                'sample_idx': latest_pred['sample_idx'],
-                'target_idx': latest_pred['target_idx']
+                'last_data_timestamp': metadata['last_data_timestamp_readable'],
+                'prediction_for_timestamp': metadata['prediction_timestamp_readable'],
+                'minutes_ahead': metadata['prediction_minutes_ahead'],
+                'hours_ahead': metadata['prediction_hours_ahead'],
+                'future_steps': metadata['future_steps'],
+                'sample_idx': metadata['sample_idx'],
+                'target_idx': metadata['target_idx']
             },
-            'top_10_stocks': latest_pred['top_10_stocks'],
-            'all_stocks': latest_pred['all_stocks'] if save_details else None
+            'top_10_stocks': results_native['top_10'],
+            'all_stocks': results_native['predictions'] if save_details else None
         }, f, indent=2)
     print(f"   ✓ Future prediction: {os.path.basename(future_pred_file)}")
     
-    # Save CSV for future prediction (top stocks)
-    df_future = pd.DataFrame(latest_pred['top_10_stocks'])
-    csv_future_file = os.path.join(results_dir, f"future_prediction_top10_{timestamp}.csv")
-    df_future.to_csv(csv_future_file, index=False)
-    print(f"   ✓ Future prediction CSV (Top 10): {os.path.basename(csv_future_file)}")
+    # Save CSV for future prediction (top 10)
+    df_top10 = pd.DataFrame(results_native['top_10'])
+    csv_top10_file = os.path.join(results_dir, f"future_prediction{step_suffix}_{timestamp}.csv")
+    df_top10.to_csv(csv_top10_file, index=False)
+    print(f"   ✓ Future prediction CSV (Top 10): {os.path.basename(csv_top10_file)}")
     
     # Save all stocks CSV if details requested
-    if save_details and latest_pred['all_stocks']:
-        df_all = pd.DataFrame(latest_pred['all_stocks'])
-        csv_all_file = os.path.join(results_dir, f"future_prediction_all_{timestamp}.csv")
+    if save_details:
+        df_all = pd.DataFrame(results_native['predictions'])
+        csv_all_file = os.path.join(results_dir, f"future_prediction_all{step_suffix}_{timestamp}.csv")
         df_all.to_csv(csv_all_file, index=False)
         print(f"   ✓ Future prediction CSV (All stocks): {os.path.basename(csv_all_file)}")
-    
-    # Save all prediction windows if details requested
-    if save_details:
-        all_windows_file = os.path.join(results_dir, f"all_prediction_windows_{timestamp}.json")
-        with open(all_windows_file, 'w') as f:
-            json.dump(results_native['all_predictions'], f, indent=2)
-        print(f"   ✓ All prediction windows: {os.path.basename(all_windows_file)}")
     
     print(f"✅ All results saved successfully")
 
@@ -477,35 +483,40 @@ def save_results(results, results_dir, save_details=False):
 def print_summary(results):
     """Print prediction summary to console."""
     metadata = results['metadata']
-    last_pred = results['last_prediction']
+    top_10 = results['top_10']
     
     print("\n" + "="*100)
     print("PREDICTION SUMMARY")
     print("="*100)
     print(f"Model: {metadata['model_name']}")
     print(f"Stocks: {metadata['num_stocks']}")
-    print(f"Prediction Windows: {metadata['num_prediction_windows']}")
-    print(f"Prediction Date: {datetime.fromisoformat(metadata['prediction_date']).strftime('%Y-%m-%d %H:%M:%S')}")
+    print(f"Available Windows: {metadata['num_available_windows']}")
+    print(f"Prediction Run Date: {datetime.fromisoformat(metadata['prediction_run_date']).strftime('%Y-%m-%d %H:%M:%S')}")
     
     # نمایش اطلاعات timestamp
     if metadata.get('last_data_timestamp_readable'):
         print(f"\nData Timeline:")
         print(f"  Last data timestamp: {metadata['last_data_timestamp_readable']}")
-        print(f"  Future prediction for: {metadata['future_prediction_timestamp_readable']}")
-        print(f"  Minutes ahead: {metadata['future_prediction_minutes']} ({metadata['future_prediction_minutes']/60:.1f} hours)")
+        print(f"  Prediction for: {metadata['prediction_timestamp_readable']}")
+        
+        if metadata['future_steps'] > 0:
+            print(f"  Future steps: {metadata['future_steps']} steps ahead")
+        else:
+            print(f"  Mode: Latest available data")
+        
+        print(f"  Time ahead: {metadata['prediction_minutes_ahead']} minutes ({metadata['prediction_hours_ahead']} hours)")
     
     print("\n" + "="*100)
     print(f"FUTURE PREDICTION - Top 10 Stocks")
-    if metadata.get('future_prediction_timestamp_readable'):
-        print(f"Prediction for: {metadata['future_prediction_timestamp_readable']}")
-        print(f"({metadata['future_prediction_minutes']} minutes / {metadata['future_prediction_minutes']/60:.1f} hours ahead)")
+    if metadata.get('prediction_timestamp_readable'):
+        print(f"Prediction for: {metadata['prediction_timestamp_readable']}")
     print("="*100)
     
     print("\n" + "-"*100)
     print(f"{'Rank':<6} {'Symbol':<12} {'Company':<35} {'Predicted Return':<17} {'Direction':<12}")
     print("-"*100)
     
-    for stock in last_pred['top_10_stocks']:
+    for stock in top_10:
         print(f"{stock['rank']:<6} {stock['symbol']:<12} {stock['company'][:33]:<35} "
               f"{stock['predicted_return']:<17.6f} {stock['direction_label']:<12}")
     
@@ -523,17 +534,23 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
-  # Basic prediction (uses latest model)
+  # Basic prediction (uses latest model and latest available data)
   python predict.py
   
-  # With specific model
-  python predict.py --model_path results/saved_models/best_model_CAT_train_20250101_1200.pth
+  # Predict 5 steps ahead (15 minutes)
+  python predict.py --future_steps 5
   
-  # Save detailed predictions (all stocks + all windows)
-  python predict.py --save_details
+  # Predict 10 steps ahead (30 minutes)
+  python predict.py --future_steps 10
+  
+  # With specific model and future steps
+  python predict.py --model_path results/saved_models/best_model_CAT_train_20250101_1200.pth --future_steps 5
+  
+  # Save detailed predictions (all stocks)
+  python predict.py --save_details --future_steps 10
   
   # Custom device
-  python predict.py --device cuda:0
+  python predict.py --device cuda:0 --future_steps 5
         """
     )
     
@@ -554,7 +571,14 @@ Examples:
     parser.add_argument(
         '--save_details',
         action='store_true',
-        help='Save detailed predictions for all stocks and all prediction windows'
+        help='Save detailed predictions for all stocks'
+    )
+    
+    parser.add_argument(
+        '--future_steps',
+        type=int,
+        default=None,
+        help='Number of steps ahead to predict (default: latest available, e.g., 5=15min, 10=30min)'
     )
     
     args = parser.parse_args()
@@ -597,7 +621,8 @@ Examples:
             data_dict=data_dict,
             device=device,
             checkpoint=checkpoint,
-            save_details=args.save_details
+            save_details=args.save_details,
+            future_steps=args.future_steps
         )
         
         # Save results
