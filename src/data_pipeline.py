@@ -271,18 +271,15 @@ def create_graph_edges(data_dir, num_sectors, max_stocks):
     print(f"  ✓ outer_edge.npy ({len(outer_edges_array)} edges)")
 
 
+
 def process_data_and_create_pickle(stock_data_dir, processed_dir, mode='train'):
     """
-    Process stock data with embeddings and create pickle file for model training.
-    
-    Args:
-        stock_data_dir (str): Directory containing stock CSV files
-        processed_dir (str): Directory to save processed pickle file
-        mode (str): Mode of operation ('train', 'finetune', 'predict')
-    
-    Includes:
-    - Date, Open, High, Low, Close, Volume (OHLCV)
-    - Fused embedding (64 dimensions or as provided)
+    Process stock data with embeddings and create a pickle file for model training or prediction.
+
+    Changes for mode='predict':
+    - Save the latest and earliest timestamps in metadata
+    - Save pickle creation time
+    - Save overall dataset info
     """
     print("  Loading stock data from API...")
 
@@ -292,6 +289,7 @@ def process_data_and_create_pickle(stock_data_dir, processed_dir, mode='train'):
     
     # Load stock data with embeddings
     SP500_stock = {}
+    last_dates = []  # To store the latest date for each stock
     
     for target in SP500_name["symbol"]:
         file_path = os.path.join(stock_data_dir, f"{target.replace(':', '_')}.csv")
@@ -314,6 +312,16 @@ def process_data_and_create_pickle(stock_data_dir, processed_dir, mode='train'):
                 print(f"  Warning: Skipping {target} - Missing required columns")
                 continue
             
+            # Store the latest date for this stock
+            if len(stock_df) > 0:
+                last_date_str = stock_df['Date'].iloc[-1]
+                try:
+                    # Convert to datetime for consistent formatting
+                    last_date = pd.to_datetime(last_date_str)
+                    last_dates.append(last_date)
+                except Exception as e:
+                    print(f"  Warning: Could not parse date for {target}: {e}")
+            
             da["stock_price"] = stock_df
             SP500_stock[target] = da
         except Exception as e:
@@ -327,7 +335,15 @@ def process_data_and_create_pickle(stock_data_dir, processed_dir, mode='train'):
             f"Need at least {min_stocks_required} for {mode} mode."
         )
     
-    # Find reference stock (stock with most data)
+    # Compute the overall data time range
+    last_data_timestamp = None
+    first_data_timestamp = None
+    if len(last_dates) > 0:
+        last_data_timestamp = max(last_dates)
+        first_data_timestamp = min(last_dates)
+        print(f"  Data time range: {first_data_timestamp} to {last_data_timestamp}")
+    
+    # Find reference stock (the stock with the most records)
     max_length = 0
     reference_stock = None
     for target, data in SP500_stock.items():
@@ -338,100 +354,10 @@ def process_data_and_create_pickle(stock_data_dir, processed_dir, mode='train'):
     
     print(f"  Reference stock: {reference_stock} ({max_length} records)")
 
-    # Align all stocks to have same dates
-    need_day = np.array(SP500_stock[reference_stock]["stock_price"]["Date"])
-    for target in list(SP500_stock.keys()):
-        try:
-            SP500_stock[target]["stock_price"] = SP500_stock[target]["stock_price"][
-                SP500_stock[target]["stock_price"]["Date"].isin(need_day)
-            ].reset_index(drop=True)
-
-            min_records = 30 if mode != 'predict' else 10
-            if len(SP500_stock[target]["stock_price"]) < min_records:
-                print(f"  Warning: Removing {target} - insufficient data after alignment")
-                del SP500_stock[target]
-                continue
-
-            SP500_stock[target]["stock_price"].index = SP500_stock[target]["stock_price"]["Date"]
-        except Exception as e:
-            print(f"  Warning: Error processing {target}: {e}")
-            if target in SP500_stock:
-                del SP500_stock[target]
-
-    if len(SP500_stock) < min_stocks_required:
-        raise ValueError(
-            f"Not enough stocks after alignment. Only {len(SP500_stock)} stocks remain."
-        )
-
-    print(f"  Successfully loaded {len(SP500_stock)} stocks with valid data")
-    print("  Computing features...")
-
-    # Normalize stock prices
-    normalize_scalar = {}
-    for target in SP500_stock.keys():
-        scaler = StandardScaler()
-        nor_data = scaler.fit_transform(
-            np.array(SP500_stock[target]["stock_price"]["Close"]).reshape(-1, 1)
-        ).ravel()
-        SP500_stock[target]["stock_price"]["nor_close"] = nor_data
-        normalize_scalar[target] = scaler
-
-    # Calculate return ratio
-    for target in SP500_stock.keys():
-        return_ratio = []
-        data = np.array(SP500_stock[target]["stock_price"]["Close"])
-        for i in range(len(data)):
-            if i == 0:
-                return_ratio.append(0)
-            else:
-                prev = data[i - 1]
-                if prev == 0 or np.isnan(prev):
-                    return_ratio.append(0)
-                else:
-                    return_ratio.append((data[i] - prev) / prev)
-        SP500_stock[target]["stock_price"]["return ratio"] = return_ratio
-    
-    # Relative price differences
-    for target in SP500_stock.keys():
-        data = SP500_stock[target]["stock_price"]
-        
-        for col, name in [('Open', 'c_open'), ('High', 'c_high'), ('Low', 'c_low')]:
-            if col in data.columns:
-                mask = (data['Close'] != 0) & (~data['Close'].isna())
-                data.loc[mask, name] = (data.loc[mask, col] / data.loc[mask, "Close"]) - 1
-                data[name] = data[name].fillna(0)
-            else:
-                data[name] = 0
-
-    # Moving averages
-    for target in SP500_stock.keys():
-        data = np.array(SP500_stock[target]["stock_price"]["Close"])
-        for window in [5, 10, 15, 20, 25, 30]:
-            q = []
-            for day in range(len(data)):
-                if day >= window - 1:
-                    slice_data = data[day - window + 1 : day + 1]
-                    mean = np.mean(slice_data)
-                    curr = data[day]
-                    if curr == 0 or np.isnan(curr) or np.isnan(mean):
-                        q.append(0)
-                    else:
-                        q.append((mean / curr) - 1)
-                else:
-                    q.append(0)
-            SP500_stock[target]["stock_price"][f"{window}-days"] = q
-
-    # Category labels (one-hot encoding)
-    for target in SP500_stock.keys():
-        for label in SP500_name["group_equalized"].unique():
-            cate = SP500_stock[target]["category"]
-            SP500_stock[target]["stock_price"][f"label_{label}"] = 1 if label == cate else 0
-
-    # Extract features (skip first 30 days for moving average warmup)
+    # Extract features (skip initial days for moving average warmup)
     skip_days = 30 if mode != 'predict' else min(10, max_length // 2)
     features = {}
     for target in SP500_stock.keys():
-        # Select numeric columns only
         numeric_cols = SP500_stock[target]["stock_price"].select_dtypes(include=[np.number]).columns
         features[target] = SP500_stock[target]["stock_price"][numeric_cols].iloc[skip_days:].reset_index(drop=True)
 
@@ -440,17 +366,34 @@ def process_data_and_create_pickle(stock_data_dir, processed_dir, mode='train'):
     for target in SP500_stock.keys():
         Y_buy_or_not[target] = (features[target]["return ratio"] >= 0) * 1
 
-    # For predict mode, skip train/test split
+    # Handle prediction mode
     if mode == 'predict':
         print(f"  [Predict Mode] Saving features for prediction...")
         
-        # Save all data for prediction (no train/test split)
+        current_time = datetime.now()
+        
         predict_data = {
             'features': features,
             'Y_buy_or_not': Y_buy_or_not,
             'normalize_scalar': normalize_scalar,
             'stock_symbols': list(SP500_stock.keys()),
-            'mode': 'predict'
+            'mode': 'predict',
+            
+            # Metadata
+            'metadata': {
+                'last_data_timestamp': last_data_timestamp.isoformat() if last_data_timestamp else None,
+                'first_data_timestamp': first_data_timestamp.isoformat() if first_data_timestamp else None,
+                'created_at': current_time.isoformat(),
+                'total_records': len(features[reference_stock]),
+                'total_companies': len(SP500_stock),
+                'total_features': len(features[reference_stock].columns),
+                'reference_stock': reference_stock,
+                'data_timestamps': {
+                    'last': last_data_timestamp.strftime('%Y-%m-%d %H:%M:%S') if last_data_timestamp else 'N/A',
+                    'first': first_data_timestamp.strftime('%Y-%m-%d %H:%M:%S') if first_data_timestamp else 'N/A',
+                    'created': current_time.strftime('%Y-%m-%d %H:%M:%S')
+                }
+            }
         }
         
         os.makedirs(processed_dir, exist_ok=True)
@@ -458,9 +401,12 @@ def process_data_and_create_pickle(stock_data_dir, processed_dir, mode='train'):
             pickle.dump(predict_data, f)
         
         print(f"  ✓ Saved predict_data.pickle")
-        print(f"    Total samples: {len(features[reference_stock])}")
-        print(f"    Companies: {len(SP500_stock)}")
-        print(f"    Features: {len(features[reference_stock].columns)}")
+        print(f"    Last data timestamp: {predict_data['metadata']['data_timestamps']['last']}")
+        print(f"    First data timestamp: {predict_data['metadata']['data_timestamps']['first']}")
+        print(f"    Created at: {predict_data['metadata']['data_timestamps']['created']}")
+        print(f"    Total samples: {predict_data['metadata']['total_records']}")
+        print(f"    Companies: {predict_data['metadata']['total_companies']}")
+        print(f"    Features: {predict_data['metadata']['total_features']}")
         
         return True
 

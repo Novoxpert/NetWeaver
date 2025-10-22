@@ -443,6 +443,34 @@ def run_prediction(model, data_dict, device, checkpoint, save_details=False):
 # SAVE RESULTS
 # ============================================================================
 
+def convert_to_native_types(obj):
+    """
+    Recursively convert NumPy types to native Python types for JSON serialization.
+    
+    Args:
+        obj: Object to convert
+    
+    Returns:
+        Object with native Python types
+    """
+    import numpy as np
+    
+    if isinstance(obj, np.integer):
+        return int(obj)
+    elif isinstance(obj, np.floating):
+        return float(obj)
+    elif isinstance(obj, np.ndarray):
+        return obj.tolist()
+    elif isinstance(obj, dict):
+        return {key: convert_to_native_types(value) for key, value in obj.items()}
+    elif isinstance(obj, list):
+        return [convert_to_native_types(item) for item in obj]
+    elif isinstance(obj, tuple):
+        return tuple(convert_to_native_types(item) for item in obj)
+    else:
+        return obj
+
+
 def save_results(results, results_dir, save_details=False):
     """
     Save prediction results to files.
@@ -456,19 +484,22 @@ def save_results(results, results_dir, save_details=False):
     
     print(f"\n💾 Saving results to: {results_dir}")
     
+    # Convert all results to native Python types
+    results_native = convert_to_native_types(results)
+    
     # Save summary
     summary_file = os.path.join(results_dir, f"prediction_summary_{timestamp}.json")
     with open(summary_file, 'w') as f:
         json.dump({
-            'summary': results['summary'],
-            'metadata': results['metadata']
+            'summary': results_native['summary'],
+            'metadata': results_native['metadata']
         }, f, indent=2)
     print(f"   ✓ Summary: {os.path.basename(summary_file)}")
     
     # Save daily results
     daily_results_file = os.path.join(results_dir, f"daily_results_{timestamp}.json")
     with open(daily_results_file, 'w') as f:
-        json.dump(results['daily_results'], f, indent=2)
+        json.dump(results_native['daily_results'], f, indent=2)
     print(f"   ✓ Daily results: {os.path.basename(daily_results_file)}")
     
     # Save top stocks CSV
@@ -477,15 +508,15 @@ def save_results(results, results_dir, save_details=False):
         if 'top_10_stocks' in day:
             for stock in day['top_10_stocks']:
                 row = {
-                    'sample_idx': day['sample_idx'],
-                    'rank': stock['rank'],
+                    'sample_idx': int(day['sample_idx']),
+                    'rank': int(stock['rank']),
                     'symbol': stock['symbol'],
                     'company': stock['company'],
-                    'predicted_return': stock['predicted_return'],
-                    'actual_return': stock['actual_return'],
-                    'predicted_direction': stock['predicted_direction'],
-                    'actual_direction': stock['actual_direction'],
-                    'correct': stock['prediction_correct']
+                    'predicted_return': float(stock['predicted_return']),
+                    'actual_return': float(stock['actual_return']),
+                    'predicted_direction': float(stock['predicted_direction']),
+                    'actual_direction': float(stock['actual_direction']),
+                    'correct': bool(stock['prediction_correct'])
                 }
                 top_stocks_data.append(row)
     
@@ -496,14 +527,13 @@ def save_results(results, results_dir, save_details=False):
         print(f"   ✓ Top stocks CSV: {os.path.basename(csv_file)}")
     
     # Save detailed predictions if requested
-    if save_details and results['all_predictions']:
+    if save_details and results_native['all_predictions']:
         details_file = os.path.join(results_dir, f"detailed_predictions_{timestamp}.json")
         with open(details_file, 'w') as f:
-            json.dump(results['all_predictions'], f, indent=2)
+            json.dump(results_native['all_predictions'], f, indent=2)
         print(f"   ✓ Detailed predictions: {os.path.basename(details_file)}")
     
     print(f"✅ All results saved successfully")
-
 
 def print_summary(results):
     """Print prediction summary to console."""
