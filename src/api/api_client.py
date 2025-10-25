@@ -1,6 +1,6 @@
 """
 Simple API client for fetching fused embeddings from custom API.
-Location: src/api/api_client.py
+Location: NetWeaver/src/api/api_client.py
 """
 
 import requests
@@ -11,8 +11,29 @@ from typing import Dict, List, Tuple, Optional
 import os
 import json
 
+# ============================================================================
+# PATH SETUP - اصلاح شده برای اجرا از فولدر Code
+# ============================================================================
+
+def get_config_path():
+    """Get config path relative to this file."""
+    # فایل api_client.py در NetWeaver/src/api قرار دارد
+    script_dir = os.path.dirname(os.path.abspath(__file__))  # NetWeaver/src/api
+    src_dir = os.path.dirname(script_dir)                     # NetWeaver/src
+    project_root = os.path.dirname(src_dir)                   # NetWeaver
+    config_path = os.path.join(project_root, "config", "config.json")
+    return config_path
+
+
 # Load configuration
-config_path = os.path.join(os.path.dirname(__file__), "..", "..", "config", "config.json")
+config_path = get_config_path()
+
+if not os.path.exists(config_path):
+    raise FileNotFoundError(
+        f"Config file not found: {config_path}\n"
+        f"Please ensure config.json exists in NetWeaver/config/ directory"
+    )
+
 with open(config_path, 'r') as f:
     config = json.load(f)
 
@@ -123,18 +144,18 @@ def get_unique_symbols(df: pd.DataFrame) -> List[str]:
     return df['symbol'].unique().tolist()
 
 
-def load_stock_categories(config_path: str) -> Tuple[Dict[str, str], Dict[str, str]]:
+def load_stock_categories(config_csv_path: str) -> Tuple[Dict[str, str], Dict[str, str]]:
     """
     Load stock categories from equal_groups_40.csv.
     
     Args:
-        config_path: Path to equal_groups_40.csv
+        config_csv_path: Path to equal_groups_40.csv
     
     Returns:
         Tuple of (symbol_to_name, symbol_to_sector) dictionaries
     """
     try:
-        df = pd.read_csv(config_path)
+        df = pd.read_csv(config_csv_path)
         
         symbol_to_name = {}
         symbol_to_sector = {}
@@ -155,18 +176,18 @@ def load_stock_categories(config_path: str) -> Tuple[Dict[str, str], Dict[str, s
         return {}, {}
 
 
-def create_symbol_info_mapping(symbols: List[str], config_path: str) -> Tuple[Dict[str, str], Dict[str, str]]:
+def create_symbol_info_mapping(symbols: List[str], config_csv_path: str) -> Tuple[Dict[str, str], Dict[str, str]]:
     """
     Create mapping of symbols to names and sectors.
     
     Args:
         symbols: List of symbols from API
-        config_path: Path to equal_groups_40.csv
+        config_csv_path: Path to equal_groups_40.csv
     
     Returns:
         Tuple of (symbol_to_name, symbol_to_sector) dictionaries
     """
-    symbol_to_name, symbol_to_sector = load_stock_categories(config_path)
+    symbol_to_name, symbol_to_sector = load_stock_categories(config_csv_path)
     
     filtered_names = {}
     filtered_sectors = {}
@@ -261,13 +282,19 @@ def get_data_for_date_range(start_date: str, end_date: str,
         print("No data returned from API")
         return None, None, None
     
-    # Get config path
-    script_dir = os.path.dirname(os.path.abspath(__file__))
-    config_path = os.path.join(script_dir, "..", "..", "config", "equal_groups_40.csv")
+    # Get config CSV path - اصلاح شده برای اجرا از Code
+    script_dir = os.path.dirname(os.path.abspath(__file__))  # NetWeaver/src/api
+    src_dir = os.path.dirname(script_dir)                     # NetWeaver/src
+    project_root = os.path.dirname(src_dir)                   # NetWeaver
+    config_csv_path = os.path.join(project_root, "config", "equal_groups_40.csv")
+    
+    if not os.path.exists(config_csv_path):
+        print(f"Warning: Config CSV not found at {config_csv_path}")
+        return df, {}, {}
     
     # Create name and sector mappings
     symbols = get_unique_symbols(df)
-    names, sectors = create_symbol_info_mapping(symbols, config_path)
+    names, sectors = create_symbol_info_mapping(symbols, config_csv_path)
     
     print(f"Processed {len(symbols)} unique symbols")
     print(f"Date range: {df['date'].min()} to {df['date'].max()}")
@@ -277,3 +304,21 @@ def get_data_for_date_range(start_date: str, end_date: str,
         save_api_data_to_csv(df, output_dir)
     
     return df, names, sectors
+
+
+# ============================================================================
+# HELPER FUNCTION FOR OTHER MODULES
+# ============================================================================
+
+def get_equal_groups_path():
+    """
+    Get path to equal_groups_40.csv for use by other modules.
+    This is useful when other scripts need to access the config file.
+    
+    Returns:
+        str: Full path to equal_groups_40.csv
+    """
+    script_dir = os.path.dirname(os.path.abspath(__file__))  # NetWeaver/src/api
+    src_dir = os.path.dirname(script_dir)                     # NetWeaver/src
+    project_root = os.path.dirname(src_dir)                   # NetWeaver
+    return os.path.join(project_root, "config", "equal_groups_40.csv")

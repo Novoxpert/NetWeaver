@@ -13,20 +13,21 @@ All functions handle cross-platform file paths (Windows/Linux).
 
 import pandas as pd
 import os
+from pathlib import Path
 
-# Use relative path that works on both Windows and Linux
-script_dir = os.path.dirname(os.path.abspath(__file__))
-project_root = os.path.dirname(os.path.dirname(script_dir))  # Go up two levels
-config_dir = os.path.join(project_root, "config")
-data_dir = os.path.join(project_root, "data", "raw")
-src_dir = os.path.join(project_root, "src")
+# Get project paths using pathlib
+SCRIPT_DIR = Path(__file__).resolve().parent  # NetWeaver/src/utils
+SRC_DIR = SCRIPT_DIR.parent  # NetWeaver/src
+PROJECT_ROOT = SRC_DIR.parent  # NetWeaver
+CONFIG_DIR = PROJECT_ROOT / "config"
+DATA_DIR = PROJECT_ROOT / "data" / "raw"
 
 # Create directories if they don't exist
-os.makedirs(data_dir, exist_ok=True)
-os.makedirs(config_dir, exist_ok=True)
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+CONFIG_DIR.mkdir(parents=True, exist_ok=True)
 
 # Path to equal_groups_40.csv
-STOCK_INFO_PATH = os.path.join(config_dir, "equal_groups_40.csv")
+STOCK_INFO_PATH = CONFIG_DIR / "equal_groups_40.csv"
 
 
 def load_stock_info():
@@ -39,7 +40,7 @@ def load_stock_info():
     Raises:
         FileNotFoundError: If equal_groups_40.csv is not found
     """
-    if not os.path.exists(STOCK_INFO_PATH):
+    if not STOCK_INFO_PATH.exists():
         raise FileNotFoundError(
             f"Stock info file not found: {STOCK_INFO_PATH}\n"
             "Please ensure config/equal_groups_40.csv exists."
@@ -114,6 +115,7 @@ def create_symbol_mappings():
     
     return symbol_to_name, symbol_to_sector
 
+
 def get_sector_info():
     """
     Read sector information from equal_groups_40.csv.
@@ -139,7 +141,7 @@ def fix_device_config(use_cpu=False):
         use_cpu (bool): If True, set device to 'cpu', otherwise to 'cuda:0'
     """
     try:
-        parse_arg_path = os.path.join(src_dir, "parse_arg.py")
+        parse_arg_path = SRC_DIR / "parse_arg.py"
         with open(parse_arg_path, "r", encoding="utf-8") as f:
             content = f.read()
 
@@ -157,3 +159,68 @@ def fix_device_config(use_cpu=False):
 
     except Exception as e:
         print(f"  Could not update parse_arg.py: {e}")
+
+
+# def get_data_directories(mode='train'):
+#     """
+#     Get data directories for a specific mode.
+    
+#     Args:
+#         mode (str): One of 'train', 'finetune', 'predict'
+        
+#     Returns:
+#         tuple: (raw_data_dir, processed_data_dir, stock_data_dir)
+#     """
+#     raw_data_dir = PROJECT_ROOT / "data" / "raw" / mode
+#     processed_data_dir = PROJECT_ROOT / "data" / "processed" / mode
+#     stock_data_dir = raw_data_dir / "stock_data"
+    
+#     return str(raw_data_dir), str(processed_data_dir), str(stock_data_dir)
+
+
+# def get_results_directory(mode='train'):
+#     """
+#     Get results directory for a specific mode.
+    
+#     Args:
+#         mode (str): One of 'train', 'finetune', 'predict'
+        
+#     Returns:
+#         str: Path to results directory
+#     """
+#     results_dir = PROJECT_ROOT / "results" / mode
+#     results_dir.mkdir(parents=True, exist_ok=True)
+#     return str(results_dir)
+
+
+# def get_model_save_directory():
+#     """
+#     Get directory for saving trained models.
+    
+#     Returns:
+#         str: Path to model save directory
+#     """
+#     model_dir = PROJECT_ROOT / "results" / "saved_models"
+#     model_dir.mkdir(parents=True, exist_ok=True)
+#     return str(model_dir)
+
+
+# Export commonly used paths
+__all__ = [
+    'load_stock_info',
+    'get_stock_symbols',
+    'get_stock_name',
+    'get_stock_sector',
+    'create_symbol_mappings',
+    'get_sector_info',
+    'fix_device_config',
+    # 'get_data_directories',
+    # 'get_results_directory',
+    # 'get_model_save_directory',
+    'SCRIPT_DIR',
+    'SRC_DIR',
+    'PROJECT_ROOT',
+    'CONFIG_DIR',
+    'DATA_DIR',
+    'STOCK_INFO_PATH',
+]

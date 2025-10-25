@@ -1,28 +1,23 @@
 """
 NetWeaver Stock Prediction Script
 
-Loads the latest trained model and makes predictions on ALL available data.
-The model predicts on all samples once, then future_steps parameter is used
-only to SELECT which prediction to display/save.
-
-Usage:
-    # Predict on all data and show latest
-    python predict.py
+Usage (from Code directory):
+    cd C:\Project\FinGAT\Code
     
-    # Predict on all data and show 5 steps ahead (15 minutes)
-    python predict.py --future_steps 5
+    # Latest prediction (most recent data)
+    python -m NetWeaver.src.predict
     
-    # Predict on all data and show 10 steps ahead (30 minutes)
-    python predict.py --future_steps 10
+    # Predict 5 steps ahead (15 minutes)
+    python -m NetWeaver.src.predict --future_steps 5
     
-    # Fixed output names
-    python predict.py --no_timestamp
-
-    # With specific model and show specific step
-    python predict.py --model_path results/saved_models/best_model_CAT_train_20250101_1200.pth --future_steps 5
+    # Predict with detailed output
+    python -m NetWeaver.src.predict --future_steps 10 --save_details
     
-    # Save detailed results for all predictions
-    python predict.py --save_details --future_steps 10
+    # Use specific model
+    python -m NetWeaver.src.predict --model_path path/to/model.pth
+    
+    # Save without timestamp
+    python -m NetWeaver.src.predict --no_timestamp
 """
 
 import pickle
@@ -35,33 +30,83 @@ from datetime import datetime, timedelta
 import time
 import argparse
 import json
-
-# Add model path
-sys.path.append(os.path.join(os.path.dirname(__file__), "../apps/Financial-GraphAttention"))
-from model.graph_pool import CategoricalGraph, CategoricalGraphAtt, CategoricalGraphPool
-
+from pathlib import Path
 
 # ============================================================================
-# PATH SETUP
+# PATH SETUP - اصلاح شده برای اجرا از فولدر Code
 # ============================================================================
+
+# Get project paths
+SCRIPT_DIR = Path(__file__).resolve().parent  # NetWeaver/src
+PROJECT_ROOT = SCRIPT_DIR.parent  # NetWeaver
+CODE_ROOT = PROJECT_ROOT.parent  # Code
+
+# Add Financial-GraphAttention to path - اصلاح شده
+# ابتدا در NetWeaver/apps بررسی کنید
+GRAPH_ATTENTION_PATH = PROJECT_ROOT / "apps" / "Financial-GraphAttention"
+if not GRAPH_ATTENTION_PATH.exists():
+    # اگر نبود، در Code/apps بررسی کنید
+    GRAPH_ATTENTION_PATH = CODE_ROOT / "apps" / "Financial-GraphAttention"
+
+if not GRAPH_ATTENTION_PATH.exists():
+    print(f"❌ Error: Financial-GraphAttention not found!")
+    print(f"   Searched in:")
+    print(f"   1. {PROJECT_ROOT / 'apps' / 'Financial-GraphAttention'}")
+    print(f"   2. {CODE_ROOT / 'apps' / 'Financial-GraphAttention'}")
+    print(f"\nPlease check the location of Financial-GraphAttention directory.")
+    sys.exit(1)
+
+print(f"📂 Financial-GraphAttention path: {GRAPH_ATTENTION_PATH}")
+
+if str(GRAPH_ATTENTION_PATH) not in sys.path:
+    sys.path.insert(0, str(GRAPH_ATTENTION_PATH))
+
+# Add Code directory to path for NetWeaver imports
+if str(CODE_ROOT) not in sys.path:
+    sys.path.insert(0, str(CODE_ROOT))
+
+# Import from Financial-GraphAttention
+try:
+    from model.graph_pool import CategoricalGraph, CategoricalGraphAtt, CategoricalGraphPool
+except ImportError as e:
+    print(f"❌ Error importing graph_pool: {e}")
+    print(f"   GRAPH_ATTENTION_PATH: {GRAPH_ATTENTION_PATH}")
+    print(f"   Make sure Financial-GraphAttention exists at: {GRAPH_ATTENTION_PATH}")
+    sys.exit(1)
+
 
 def setup_paths():
-    """Initialize project directory structure."""
-    script_dir = os.path.dirname(os.path.abspath(__file__))
-    project_root = os.path.dirname(script_dir)
-    
-    data_dir = os.path.join(project_root, "data")
-    raw_data_dir = os.path.join(data_dir, "raw", "predict")
-    processed_data_dir = os.path.join(data_dir, "processed", "predict")
-    model_save_dir = os.path.join(project_root, "results", "saved_models")
-    results_dir = os.path.join(project_root, "results", "predict")
-    config_dir = os.path.join(project_root, "config")
+    """Initialize and validate project directory structure."""
+    data_dir = PROJECT_ROOT / "data"
+    raw_data_dir = data_dir / "raw" / "predict"
+    processed_data_dir = data_dir / "processed" / "predict"
+    model_save_dir = PROJECT_ROOT / "results" / "saved_models"
+    results_dir = PROJECT_ROOT / "results" / "predict"
+    config_dir = PROJECT_ROOT / "config"
     
     # Create results directory
-    os.makedirs(results_dir, exist_ok=True)
+    results_dir.mkdir(parents=True, exist_ok=True)
     
-    return (script_dir, project_root, data_dir, raw_data_dir, 
-            processed_data_dir, model_save_dir, results_dir, config_dir)
+    print(f"\n📁 Path Configuration:")
+    print(f"   Script directory: {SCRIPT_DIR}")
+    print(f"   Project root (NetWeaver): {PROJECT_ROOT}")
+    print(f"   Code directory: {CODE_ROOT}")
+    print(f"   Data directory: {data_dir}")
+    print(f"   Processed data: {processed_data_dir}")
+    print(f"   Config directory: {config_dir}")
+    print(f"   Model directory: {model_save_dir}")
+    print(f"   Results directory: {results_dir}")
+    
+    return (
+        str(SCRIPT_DIR), 
+        str(PROJECT_ROOT), 
+        str(data_dir), 
+        str(raw_data_dir),
+        str(processed_data_dir), 
+        str(model_save_dir), 
+        str(results_dir), 
+        str(config_dir)
+    )
 
 
 # ============================================================================
@@ -69,15 +114,7 @@ def setup_paths():
 # ============================================================================
 
 def find_latest_model(model_save_dir):
-    """
-    Find the most recent saved model.
-    
-    Args:
-        model_save_dir (str): Directory containing saved models
-    
-    Returns:
-        str or None: Path to latest model file
-    """
+    """Find the most recent saved model."""
     if not os.path.exists(model_save_dir):
         return None
     
@@ -86,31 +123,19 @@ def find_latest_model(model_save_dir):
     if not model_files:
         return None
     
-    # Get full paths with modification times
     model_paths = [os.path.join(model_save_dir, f) for f in model_files]
-    
-    # Sort by modification time (newest first)
     model_paths.sort(key=os.path.getmtime, reverse=True)
     
     return model_paths[0]
 
 
 def load_model(model_path, device):
-    """
-    Load a saved model from checkpoint.
-    
-    Args:
-        model_path (str): Path to model checkpoint
-        device: PyTorch device
-    
-    Returns:
-        tuple: (model, checkpoint_data)
-    """
-    print(f"\n📂 Loading model from: {model_path}")
+    """Load a saved model from checkpoint."""
+    print(f"\n📂 Loading model from: {os.path.basename(model_path)}")
+    print(f"   Full path: {model_path}")
     
     checkpoint = torch.load(model_path, map_location=device)
     
-    # Extract model configuration
     config = checkpoint['model_config']
     edges = checkpoint['edges']
     
@@ -129,7 +154,7 @@ def load_model(model_path, device):
     inner1Sec_edge = torch.tensor(edges['inner1Sec_edge'], dtype=torch.int64).to(device)
     outer_edge = torch.tensor(edges['outer_edge'], dtype=torch.int64).to(device)
     
-    # Initialize model
+    # Initialize model based on type
     if model_name == "CG":
         model = CategoricalGraph(
             input_dim, time_step, hidden_dim, inner10_edge, 
@@ -148,7 +173,6 @@ def load_model(model_path, device):
     else:
         raise ValueError(f"Unknown model type: {model_name}")
     
-    # Load model weights
     model.load_state_dict(checkpoint['model_state_dict'])
     model.eval()
     
@@ -157,6 +181,8 @@ def load_model(model_path, device):
     print(f"   - Training Mode: {checkpoint.get('mode', 'unknown')}")
     print(f"   - Epoch: {checkpoint.get('epoch', 'unknown')}")
     print(f"   - Best MRR@10: {checkpoint.get('best_MRR', 0):.4f}")
+    if checkpoint.get('baseline_mrr'):
+        print(f"   - Baseline MRR@10: {checkpoint['baseline_mrr']:.4f}")
     
     return model, checkpoint
 
@@ -166,22 +192,13 @@ def load_model(model_path, device):
 # ============================================================================
 
 def load_prediction_data(processed_data_dir, config_dir):
-    """
-    Load prediction data from pickle file.
-    
-    Args:
-        processed_data_dir (str): Path to processed data directory
-        config_dir (str): Path to config directory
-        
-    Returns:
-        dict: Contains prediction data with metadata
-    """
+    """Load prediction data from pickle file."""
     pickle_path = os.path.join(processed_data_dir, "predict_data.pickle")
     
     if not os.path.exists(pickle_path):
         raise FileNotFoundError(
             f"Prediction data not found: {pickle_path}\n"
-            f"Please run: python src/data_pipeline.py --mode predict --start START --end END"
+            f"Please run: python -m NetWeaver.src.data_pipeline --mode predict --start START --end END"
         )
     
     print(f"\n📂 Loading prediction data...")
@@ -232,22 +249,11 @@ def load_prediction_data(processed_data_dir, config_dir):
 
 
 # ============================================================================
-# PREDICTION - روی تمام داده‌ها یکبار
+# PREDICTION
 # ============================================================================
 
 def run_all_predictions(model, data_dict, device, checkpoint):
-    """
-    Run predictions on ALL available samples at once.
-    
-    Args:
-        model: Loaded model
-        data_dict: Dictionary containing prediction data
-        device: PyTorch device
-        checkpoint: Model checkpoint data
-    
-    Returns:
-        dict: All predictions for all samples
-    """
+    """Run predictions on ALL available samples at once."""
     print(f"\n🔮 Running predictions on ALL available data...")
     
     features = data_dict['features']
@@ -255,15 +261,14 @@ def run_all_predictions(model, data_dict, device, checkpoint):
     company_names = data_dict['company_names']
     last_data_timestamp = data_dict.get('last_data_timestamp')
     
-    # Get model configuration
     config = checkpoint['model_config']
     agg_week_num = config['agg_week_num']
     
-    # Get number of samples (days)
+    # Get number of available samples
     first_stock = stock_symbols[0]
     num_samples = len(features[first_stock])
     
-    # Check if we have enough data for the model
+    # Calculate usable prediction windows
     max_weeks = 4
     min_samples_required = 7 + (max_weeks - 1)
     
@@ -273,19 +278,16 @@ def run_all_predictions(model, data_dict, device, checkpoint):
             f"need at least {min_samples_required} samples."
         )
     
-    # Calculate usable samples
     usable_samples = num_samples - 7 - (max_weeks - 2)
     
     print(f"   Total samples: {num_samples}")
     print(f"   Usable prediction windows: {usable_samples}")
     print(f"   Processing all {usable_samples} predictions...")
     
-    # Store all predictions
     all_predictions = []
     
-    # Predict for ALL samples
     for sample_idx in range(usable_samples):
-        # Prepare weekly data for this sample
+        # Prepare 4 weeks of data
         weekly_data = []
         for w in range(max_weeks):
             week_data = []
@@ -295,16 +297,16 @@ def run_all_predictions(model, data_dict, device, checkpoint):
                 week_data.append(window_data)
             weekly_data.append(np.array(week_data))
         
-        # Convert to tensors and take last agg_week_num weeks
+        # Convert to tensors
         batch_weekly = [torch.tensor(w, dtype=torch.float32).to(device) for w in weekly_data[-agg_week_num:]]
         
-        # Run prediction
+        # Make prediction
         with torch.no_grad():
             reg_pred, cls_pred = model(batch_weekly)
             reg_pred = reg_pred.cpu().numpy()
             cls_pred = cls_pred.cpu().numpy()
         
-        # Calculate target index and timestamp
+        # Calculate target index and prediction timestamp
         target_idx = sample_idx + (max_weeks - 1) + 7
         minutes_interval = 3
         prediction_minutes = target_idx * minutes_interval
@@ -313,7 +315,7 @@ def run_all_predictions(model, data_dict, device, checkpoint):
         if last_data_timestamp:
             prediction_timestamp = last_data_timestamp + timedelta(minutes=prediction_minutes)
         
-        # Store predictions for this sample with stock information
+        # Organize predictions by stock
         sample_predictions = []
         for i, symbol in enumerate(stock_symbols):
             stock_info = {
@@ -325,14 +327,14 @@ def run_all_predictions(model, data_dict, device, checkpoint):
             }
             sample_predictions.append(stock_info)
         
-        # Sort by predicted return (descending)
+        # Sort by predicted return
         sample_predictions.sort(key=lambda x: x['predicted_return'], reverse=True)
         
         # Add rank
         for rank, stock in enumerate(sample_predictions, 1):
             stock['rank'] = rank
         
-        # Store in all_predictions with metadata
+        # Store all prediction info
         all_predictions.append({
             'sample_idx': sample_idx,
             'target_idx': target_idx,
@@ -344,7 +346,7 @@ def run_all_predictions(model, data_dict, device, checkpoint):
             'top_20': sample_predictions[:20]
         })
         
-        # Progress indicator
+        # Progress update
         if (sample_idx + 1) % 10 == 0 or sample_idx == usable_samples - 1:
             print(f"   Processed {sample_idx + 1}/{usable_samples} predictions...")
     
@@ -368,16 +370,7 @@ def run_all_predictions(model, data_dict, device, checkpoint):
 
 
 def select_prediction_to_display(all_results, future_steps=None):
-    """
-    Select which prediction to display based on future_steps parameter.
-
-    Args:
-        all_results: Results from run_all_predictions
-        future_steps: Number of steps ahead to display (None = latest)
-
-    Returns:
-        dict: Selected prediction with metadata
-    """
+    """Select which prediction to display based on future_steps parameter."""
     all_predictions = all_results['all_predictions']
     metadata = all_results['metadata']
 
@@ -387,13 +380,13 @@ def select_prediction_to_display(all_results, future_steps=None):
     if total_predictions == 0:
         raise ValueError("No predictions available to select.")
 
-    # Determine which prediction to display
     if future_steps is None:
-        # Default: show latest prediction
+        # Default: latest prediction (closest to present)
         selected_idx = total_predictions - 1
-        steps_ahead = selected_idx  # تعداد قدم‌ها از ابتدای پیش‌بینی
+        steps_ahead = selected_idx
         display_mode = "latest available"
     else:
+        # Select prediction N steps into the future
         selected_idx = total_predictions - 1 - future_steps
         if selected_idx < 0:
             raise ValueError(
@@ -403,10 +396,9 @@ def select_prediction_to_display(all_results, future_steps=None):
         steps_ahead = future_steps
         display_mode = f"{future_steps} steps ahead ({future_steps * minutes_interval} minutes)"
 
-    # Get selected prediction
     selected_prediction = all_predictions[selected_idx]
 
-    # محاسبه دقیق زمان پیش‌بینی بر اساس steps_ahead و last_data_timestamp
+    # Update timestamps
     last_data_timestamp = metadata.get('last_data_timestamp')
     if last_data_timestamp:
         prediction_minutes = steps_ahead * minutes_interval
@@ -437,14 +429,13 @@ def select_prediction_to_display(all_results, future_steps=None):
         'metadata': metadata
     }
 
+
 # ============================================================================
-# SAVE RESULTS
+# SAVE & PRINT FUNCTIONS
 # ============================================================================
 
 def convert_to_native_types(obj):
-    """
-    Recursively convert NumPy types to native Python types for JSON serialization.
-    """
+    """Convert NumPy types to native Python types for JSON serialization."""
     import numpy as np
     
     if isinstance(obj, np.integer):
@@ -464,53 +455,40 @@ def convert_to_native_types(obj):
 
 
 def save_results(all_results, selected_results, results_dir, save_details=False, no_timestamp=False):
-    """
-    Save prediction results to files.
-    
-    Args:
-        all_results: All predictions from run_all_predictions
-        selected_results: Selected prediction to display
-        results_dir (str): Directory to save results
-        save_details (bool): Whether to save detailed predictions
-        no_timestamp (bool): Whether to use fixed filenames
-    """
+    """Save prediction results to files."""
     timestamp = "" if no_timestamp else datetime.now().strftime("%Y%m%d_%H%M%S")
     
     selected_prediction = selected_results['selected_prediction']
     selection_info = selected_results['selection_info']
     metadata = selected_results['metadata']
     
-    # Add future_steps to filename
     future_steps = selection_info['future_steps']
     if future_steps > 0:
         step_suffix = f"_step{future_steps}"
     else:
         step_suffix = "_latest"
     
-    suffix = f"{step_suffix}_{timestamp}" if timestamp else ""
+    suffix = f"{step_suffix}_{timestamp}" if timestamp else ''
     
     print(f"\n💾 Saving results to: {results_dir}")
     
-    # Convert all results to native Python types
+    # Convert to native Python types
     all_results_native = convert_to_native_types(all_results)
     selected_results_native = convert_to_native_types(selected_results)
     
     # 1. Save metadata
     metadata_file = os.path.join(results_dir, f"prediction_metadata{suffix}.json")
     with open(metadata_file, 'w') as f:
-        json.dump({
-            **metadata,
-            'selection_info': selection_info
-        }, f, indent=2)
+        json.dump({**metadata, 'selection_info': selection_info}, f, indent=2)
     print(f"   ✓ Metadata: {os.path.basename(metadata_file)}")
     
-    # 2. Save selected prediction (for display)
+    # 2. Save selected prediction (JSON)
     selected_pred_file = os.path.join(results_dir, f"selected_prediction{suffix}.json")
     with open(selected_pred_file, 'w') as f:
         json.dump({
             'prediction_info': {
                 'last_data_timestamp': metadata['last_data_timestamp_readable'],
-                'prediction_for_timestamp': selected_prediction['prediction_timestamp_readable'],  # زمان پیش‌بینی
+                'prediction_for_timestamp': selected_prediction['prediction_timestamp_readable'],
                 'minutes_ahead': selected_prediction['prediction_minutes_ahead'],
                 'hours_ahead': selected_prediction['prediction_hours_ahead'],
                 'future_steps': future_steps,
@@ -523,21 +501,21 @@ def save_results(all_results, selected_results, results_dir, save_details=False,
         }, f, indent=2)
     print(f"   ✓ Selected prediction: {os.path.basename(selected_pred_file)}")
     
-    # 3. Save CSV for selected prediction (top 20)
+    # 3. Save selected prediction (CSV - Top 20)
     df_top20 = pd.DataFrame(selected_prediction['top_20'])
     df_top20['prediction_for_timestamp'] = selected_prediction['prediction_timestamp_readable']
     csv_top20_file = os.path.join(results_dir, f"selected_prediction{suffix}.csv")
     df_top20.to_csv(csv_top20_file, index=False)
     print(f"   ✓ Selected prediction CSV (Top 20): {os.path.basename(csv_top20_file)}")
     
-    # 4. Save all predictions if details requested
+    # 4. Save all predictions if requested
     if save_details:
         all_predictions_file = os.path.join(results_dir, f"all_predictions{suffix}.json")
         with open(all_predictions_file, 'w') as f:
             json.dump(all_results_native, f, indent=2)
         print(f"   ✓ All predictions: {os.path.basename(all_predictions_file)}")
         
-        # Also save summary of all predictions as CSV
+        # Also save summary CSV
         summary_data = []
         for pred in all_results_native['all_predictions']:
             top_stock = pred['predictions'][0]
@@ -559,10 +537,6 @@ def save_results(all_results, selected_results, results_dir, save_details=False,
     print(f"✅ All results saved successfully")
 
 
-# ============================================================================
-# PRINT SUMMARY
-# ============================================================================
-
 def print_summary(selected_results):
     """Print selected prediction summary to console."""
     selected_prediction = selected_results['selected_prediction']
@@ -578,14 +552,12 @@ def print_summary(selected_results):
     print(f"Total Available Predictions: {metadata['total_predictions']}")
     print(f"Prediction Run Date: {datetime.fromisoformat(metadata['prediction_run_date']).strftime('%Y-%m-%d %H:%M:%S')}")
     
-    # Display selection info
     print(f"\n📊 Selected Prediction:")
     print(f"  Mode: {selection_info['display_mode']}")
     print(f"  Sample Index: {selected_prediction['sample_idx']} (out of {selection_info['total_available']})")
     
-    # Display timestamp info
     if metadata.get('last_data_timestamp_readable'):
-        print(f"\nData Timeline:")
+        print(f"\n📅 Data Timeline:")
         print(f"  Last data timestamp: {metadata['last_data_timestamp_readable']}")
         print(f"  Prediction for: {selected_prediction['prediction_timestamp_readable']}")
         print(f"  Time ahead: {selected_prediction['prediction_minutes_ahead']} minutes ({selected_prediction['prediction_hours_ahead']} hours)")
@@ -614,65 +586,53 @@ def print_summary(selected_results):
 def main():
     """Main execution function."""
     parser = argparse.ArgumentParser(
-        description='NetWeaver Stock Prediction (Predicts on ALL data, displays selected step)',
+        description='NetWeaver Stock Prediction - Predict future stock returns',
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
-Examples:
-  # Predict on all data and show latest
-  python predict.py
+Examples (run from Code directory):
+  # Latest prediction (most recent data)
+  python -m NetWeaver.src.predict
   
-  # Predict on all data and show 5 steps ahead (15 minutes)
-  python predict.py --future_steps 5
+  # Predict 5 steps ahead (15 minutes)
+  python -m NetWeaver.src.predict --future_steps 5
   
-  # Predict on all data and show 10 steps ahead (30 minutes)
-  python predict.py --future_steps 10
+  # Predict with detailed output (saves all predictions)
+  python -m NetWeaver.src.predict --future_steps 10 --save_details
   
-  # With specific model
-  python predict.py --model_path results/saved_models/best_model_CAT_train_20250101_1200.pth --future_steps 5
+  # Use specific model
+  python -m NetWeaver.src.predict --model_path path/to/model.pth
   
-  # Save detailed predictions (all samples)
-  python predict.py --save_details --future_steps 10
-  
-  # Custom device
-  python predict.py --device cuda:0 --future_steps 5
+  # Save without timestamp in filename
+  python -m NetWeaver.src.predict --no_timestamp
 
-  # Fixed output names
-  python predict.py --no_timestamp
+Arguments:
+  --future_steps INT    Number of steps ahead to predict (each step = 3 minutes)
+                        If not specified, uses latest available prediction
+  
+  --model_path PATH     Path to specific model file (optional)
+                        If not specified, uses most recent model
+  
+  --device DEVICE       Device to run on (default: cuda:0 if available, else cpu)
+  
+  --save_details        Save all predictions to JSON (not just selected one)
+                        Creates detailed CSV summary of all predictions
+  
+  --no_timestamp        Save files without timestamp suffix
+                        Useful for automation/overwriting previous results
         """
     )
     
-    parser.add_argument(
-        '--no_timestamp',
-        action='store_true',
-        help='Save output files with fixed names (no timestamp suffix)'
-    )
-    
-    parser.add_argument(
-        '--model_path', '-m',
-        type=str,
-        default=None,
-        help='Path to specific model file (default: use latest)'
-    )
-    
-    parser.add_argument(
-        '--device', '-d',
-        type=str,
-        default='cuda:0' if torch.cuda.is_available() else 'cpu',
-        help='Device to use (default: cuda:0 if available, else cpu)'
-    )
-    
-    parser.add_argument(
-        '--save_details',
-        action='store_true',
-        help='Save detailed predictions for all samples and stocks'
-    )
-    
-    parser.add_argument(
-        '--future_steps',
-        type=int,
-        default=None,
-        help='Which prediction to display: steps ahead from latest (default: show latest, e.g., 5=15min, 10=30min)'
-    )
+    parser.add_argument('--future_steps', type=int, default=None,
+                       help='Number of steps ahead to predict (each step = 3 minutes)')
+    parser.add_argument('--model_path', '-m', type=str, default=None,
+                       help='Path to specific model file')
+    parser.add_argument('--device', '-d', type=str, 
+                       default='cuda:0' if torch.cuda.is_available() else 'cpu',
+                       help='Device to run on (default: cuda:0 or cpu)')
+    parser.add_argument('--save_details', action='store_true',
+                       help='Save all predictions to JSON and CSV')
+    parser.add_argument('--no_timestamp', action='store_true',
+                       help='Save files without timestamp suffix')
     
     args = parser.parse_args()
     
@@ -681,61 +641,58 @@ Examples:
     # Setup paths
     script_dir, project_root, data_dir, raw_data_dir, processed_data_dir, model_save_dir, results_dir, config_dir = setup_paths()
     
-    print("="*100)
-    print("NetWeaver STOCK PREDICTION (Predict All, Display Selected)")
+    print("\n" + "="*100)
+    print("NetWeaver STOCK PREDICTION")
     print("="*100)
     print(f"Start Time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     print(f"Device: {args.device}")
-    print(f"Results Directory: {results_dir}")
+    if args.future_steps is not None:
+        print(f"Prediction Mode: {args.future_steps} steps ahead ({args.future_steps * 3} minutes)")
+    else:
+        print(f"Prediction Mode: Latest available")
+    print(f"Save Details: {'Yes' if args.save_details else 'No'}")
+    print(f"Timestamp in Filename: {'No' if args.no_timestamp else 'Yes'}")
     print("="*100)
     
     try:
-        # Load model
+        # Find or use specified model
         if args.model_path:
             model_path = args.model_path
+            if not os.path.exists(model_path):
+                raise FileNotFoundError(f"Model not found: {model_path}")
+            print(f"📂 Using specified model: {os.path.basename(model_path)}")
         else:
             model_path = find_latest_model(model_save_dir)
             if model_path is None:
                 raise FileNotFoundError(
                     f"No trained models found in {model_save_dir}\n"
-                    "Please train a model first using: python train.py"
+                    "Please train a model first using:\n"
+                    "  python -m NetWeaver.src.train --model CAT --epochs 20"
                 )
             print(f"📂 Using latest model: {os.path.basename(model_path)}")
         
+        # Load model
         device = torch.device(args.device)
         model, checkpoint = load_model(model_path, device)
         
         # Load prediction data
         data_dict = load_prediction_data(processed_data_dir, config_dir)
         
-        # Run predictions on ALL data
-        all_results = run_all_predictions(
-            model=model,
-            data_dict=data_dict,
-            device=device,
-            checkpoint=checkpoint
-        )
+        # Run predictions on all data
+        all_results = run_all_predictions(model, data_dict, device, checkpoint)
         
         # Select which prediction to display
-        selected_results = select_prediction_to_display(
-            all_results=all_results,
-            future_steps=args.future_steps
-        )
+        selected_results = select_prediction_to_display(all_results, args.future_steps)
         
         # Save results
-        save_results(
-            all_results=all_results,
-            selected_results=selected_results,
-            results_dir=results_dir,
-            save_details=args.save_details,
-            no_timestamp=args.no_timestamp
-        )
+        save_results(all_results, selected_results, results_dir, 
+                    args.save_details, args.no_timestamp)
         
         # Print summary
         print_summary(selected_results)
         
         elapsed_time = time.time() - start_time
-        print(f"\n⏱️  Total time: {elapsed_time:.2f} seconds ({elapsed_time/60:.2f} minutes)")
+        print(f"\n⏱️  Total time: {elapsed_time:.2f} seconds")
         print(f"End Time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
         print("="*100)
         print("✅ PREDICTION COMPLETED SUCCESSFULLY!")
@@ -743,6 +700,7 @@ Examples:
         
     except KeyboardInterrupt:
         print("\n\n⚠️  Prediction interrupted by user (Ctrl+C)")
+        print("Cleaning up...")
         
     except Exception as e:
         print(f"\n{'='*100}")

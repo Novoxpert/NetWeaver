@@ -1,30 +1,17 @@
 """
 Complete data processing pipeline for NetWeaver stock prediction model with API.
 
-This pipeline orchestrates the entire data preparation process:
-- CUDA/CPU configuration detection and setup
-- Load stock information from equal_groups_40.csv
-- Fetch stock data with embeddings from custom API
-- Graph edge file creation for GAT architecture
-- Feature engineering and data preprocessing
-- Train/test split generation with sliding windows
-- Pickle file creation for model training
-
-Modes:
-    - train: Training mode (data/raw/train, data/processed/train)
-    - finetune: Fine-tuning mode (data/raw/finetune, data/processed/finetune)
-    - predict: Prediction mode (data/raw/predict, data/processed/predict)
-
-Usage:
+Usage (from Code directory):
+    cd C:\Project\FinGAT\Code
+    
     # Training mode (default)
-    python src/data_pipeline.py --start "2025-10-20 05:33:00" --end "2025-10-20 09:30:00"
-    python src/data_pipeline.py --mode train --start "2025-10-20 05:33:00" --end "2025-10-20 09:30:00"
+    python -m NetWeaver.src.data_pipeline --start "2025-10-20 05:33:00" --end "2025-10-20 09:30:00"
     
     # Fine-tuning mode
-    python src/data_pipeline.py --mode finetune --start "2025-10-20 05:33:00" --end "2025-10-20 09:30:00"
+    python -m NetWeaver.src.data_pipeline --mode finetune --start "2025-10-20 05:33:00" --end "2025-10-20 09:30:00"
     
-    # Prediction mode (for last 1 hour)
-    python src/data_pipeline.py --mode predict --start "2025-10-20 05:33:00" --end "2025-10-20 06:33:00"
+    # Prediction mode
+    python -m NetWeaver.src.data_pipeline --mode predict --start "2025-10-20 05:33:00" --end "2025-10-20 06:33:00"
 """
 
 import pandas as pd
@@ -37,14 +24,34 @@ import shutil
 from datetime import datetime, timedelta
 from sklearn.preprocessing import StandardScaler
 import torch
+from pathlib import Path
 
-# Import API client
-from api.api_client import get_data_for_date_range
+# ============================================================================
+# PATH SETUP - اصلاح شده برای اجرا از فولدر Code
+# ============================================================================
 
-# Use relative path that works on both Windows and Linux
-script_dir = os.path.dirname(os.path.abspath(__file__))
-project_root = os.path.dirname(script_dir)
-config_dir = os.path.join(project_root, "config")
+# Get project paths
+SCRIPT_DIR = Path(__file__).resolve().parent  # NetWeaver/src
+PROJECT_ROOT = SCRIPT_DIR.parent  # NetWeaver
+CONFIG_DIR = PROJECT_ROOT / "config"
+
+# Import API client - اصلاح شده برای حل مشکل IDE
+# اضافه کردن مسیر پروژه به sys.path برای import
+CODE_DIR = PROJECT_ROOT.parent  # Code directory
+if str(CODE_DIR) not in sys.path:
+    sys.path.insert(0, str(CODE_DIR))
+
+# حالا import به راحتی کار می‌کند
+try:
+    from NetWeaver.src.api.api_client import get_data_for_date_range
+except ImportError:
+    # اگر با python -m اجرا نشد، از relative import استفاده کن
+    try:
+        from api.api_client import get_data_for_date_range
+    except ImportError as e:
+        print(f"Error: Could not import api_client: {e}")
+        print(f"Make sure you're running from Code directory with: python -m NetWeaver.src.data_pipeline")
+        sys.exit(1)
 
 # Valid modes
 VALID_MODES = ['train', 'finetune', 'predict']
@@ -63,20 +70,15 @@ def get_mode_directories(mode='train'):
     if mode not in VALID_MODES:
         raise ValueError(f"Invalid mode: {mode}. Must be one of {VALID_MODES}")
     
-    data_dir = os.path.join(project_root, "data", "raw", mode)
-    processed_dir = os.path.join(project_root, "data", "processed", mode)
-    stock_data_dir = os.path.join(data_dir, "stock_data")
+    data_dir = PROJECT_ROOT / "data" / "raw" / mode
+    processed_dir = PROJECT_ROOT / "data" / "processed" / mode
+    stock_data_dir = data_dir / "stock_data"
     
-    return data_dir, processed_dir, stock_data_dir
+    return str(data_dir), str(processed_dir), str(stock_data_dir)
 
 
 def clean_predict_directory(stock_data_dir):
-    """
-    Clean predict directory before fetching new data.
-    
-    Args:
-        stock_data_dir (str): Path to stock_data directory
-    """
+    """Clean predict directory before fetching new data."""
     if os.path.exists(stock_data_dir):
         print(f"  Cleaning directory: {stock_data_dir}")
         try:
@@ -85,14 +87,13 @@ def clean_predict_directory(stock_data_dir):
         except Exception as e:
             print(f"  Warning: Could not clean directory: {e}")
     
-    # Recreate the directory
     os.makedirs(stock_data_dir, exist_ok=True)
 
 
 def fix_device_config(use_cpu=False):
     """Fix device configuration in parse_arg.py."""
     try:
-        parse_arg_path = os.path.join(script_dir, "parse_arg.py")
+        parse_arg_path = SCRIPT_DIR / "parse_arg.py"
         with open(parse_arg_path, "r", encoding="utf-8") as f:
             content = f.read()
 
@@ -113,14 +114,7 @@ def fix_device_config(use_cpu=False):
 
 
 def parse_datetime_arg(date_str):
-    """
-    Parse datetime argument with flexible format support.
-    
-    Supports:
-    - "2025-10-20 05:33:00" (with time)
-    - "2025-10-20 05:33:00+00:00" (with timezone)
-    - "2025-10-20" (date only, defaults to 00:00:00)
-    """
+    """Parse datetime argument with flexible format support."""
     formats = [
         "%Y-%m-%d %H:%M:%S%z",
         "%Y-%m-%d %H:%M:%S",
@@ -140,14 +134,9 @@ def parse_datetime_arg(date_str):
 
 
 def get_sector_info():
-    """
-    Read sector information from equal_groups_40.csv.
-    
-    Returns:
-        tuple: (num_sectors, stocks_per_sector, max_stocks, min_stocks)
-    """
+    """Read sector information from equal_groups_40.csv."""
     try:
-        equal_groups_path = os.path.join(config_dir, "equal_groups_40.csv")
+        equal_groups_path = CONFIG_DIR / "equal_groups_40.csv"
         df = pd.read_csv(equal_groups_path)
         
         num_sectors = df["group_equalized"].nunique()
@@ -162,30 +151,16 @@ def get_sector_info():
 
 
 def fetch_data_from_api(start_date, end_date, stock_data_dir, mode='train', force_update=True):
-    """
-    Fetch stock data with embeddings from custom API.
-    
-    Args:
-        start_date (datetime): Start datetime
-        end_date (datetime): End datetime
-        stock_data_dir (str): Directory to save stock data
-        mode (str): Mode of operation ('train', 'finetune', 'predict')
-        force_update (bool): If True, fetch even if data exists
-        
-    Returns:
-        bool: True if successful
-    """
+    """Fetch stock data with embeddings from custom API."""
     print(f"\n=== Fetching Data from API (Mode: {mode}) ===")
     print(f"Date range: {start_date} to {end_date}")
     print(f"Output directory: {stock_data_dir}")
     
-    # For predict mode, always clean the directory first
     if mode == 'predict':
         print("\n  [Predict Mode] Cleaning old prediction data...")
         clean_predict_directory(stock_data_dir)
-        force_update = True  # Always force update in predict mode
+        force_update = True
     
-    # Check if data already exists (skip for predict mode)
     if mode != 'predict' and os.path.exists(stock_data_dir) and not force_update:
         csv_files = [f for f in os.listdir(stock_data_dir) if f.endswith('.csv')]
         if len(csv_files) > 0:
@@ -193,14 +168,11 @@ def fetch_data_from_api(start_date, end_date, stock_data_dir, mode='train', forc
             print("Use --force-update to force update")
             return True
     
-    # Ensure directory exists
     os.makedirs(stock_data_dir, exist_ok=True)
     
-    # Format dates as ISO 8601 strings for API
     start_str = start_date.isoformat()
     end_str = end_date.isoformat()
     
-    # Fetch from API
     try:
         df, names, sectors = get_data_for_date_range(
             start_date=start_str,
@@ -228,7 +200,7 @@ def create_graph_edges(data_dir, num_sectors, max_stocks):
     
     print(f"  Creating graph edges in: {data_dir}")
     
-    # full_inner_edge.npy - within sector connections
+    # full_inner_edge.npy
     inner_edges = []
     for sector in range(num_sectors):
         sector_start = sector * stocks_per_sector
@@ -243,12 +215,12 @@ def create_graph_edges(data_dir, num_sectors, max_stocks):
     np.save(os.path.join(data_dir, "full_inner_edge.npy"), inner_edges_array)
     print(f"  ✓ full_inner_edge.npy ({len(inner_edges_array)} edges)")
 
-    # edge_10.npy - subset of inner edges (50%)
+    # edge_10.npy
     edge_10_array = inner_edges_array[: len(inner_edges_array) // 2]
     np.save(os.path.join(data_dir, "edge_10.npy"), edge_10_array)
     print(f"  ✓ edge_10.npy ({len(edge_10_array)} edges)")
 
-    # inner1Sec_edge.npy - small graph for pooling
+    # inner1Sec_edge.npy
     inner_edge21Sec = []
     for i in range(stocks_per_sector):
         for j in range(i + 1, stocks_per_sector):
@@ -259,7 +231,7 @@ def create_graph_edges(data_dir, num_sectors, max_stocks):
     np.save(os.path.join(data_dir, "inner1Sec_edge.npy"), inner1Sec_edge)
     print(f"  ✓ inner1Sec_edge.npy ({len(inner1Sec_edge)} edges)")
 
-    # outer_edge.npy - between sector connections
+    # outer_edge.npy
     outer_edges = []
     for i in range(num_sectors):
         for j in range(i + 1, num_sectors):
@@ -271,25 +243,15 @@ def create_graph_edges(data_dir, num_sectors, max_stocks):
     print(f"  ✓ outer_edge.npy ({len(outer_edges_array)} edges)")
 
 
-
 def process_data_and_create_pickle(stock_data_dir, processed_dir, mode='train'):
-    """
-    Process stock data with embeddings and create a pickle file for model training or prediction.
-
-    Changes for mode='predict':
-    - Save the latest and earliest timestamps in metadata
-    - Save pickle creation time
-    - Save overall dataset info
-    """
+    """Process stock data with embeddings and create pickle file."""
     print("  Loading stock data from API...")
 
-    # Load equal_groups_40.csv for category mapping
-    equal_groups_path = os.path.join(config_dir, "equal_groups_40.csv")
+    equal_groups_path = CONFIG_DIR / "equal_groups_40.csv"
     SP500_name = pd.read_csv(equal_groups_path)
     
-    # Load stock data with embeddings
     SP500_stock = {}
-    last_dates = []  # To store the latest date for each stock
+    last_dates = []
     
     for target in SP500_name["symbol"]:
         file_path = os.path.join(stock_data_dir, f"{target.replace(':', '_')}.csv")
@@ -307,16 +269,13 @@ def process_data_and_create_pickle(stock_data_dir, processed_dir, mode='train'):
             da["category"] = category_row["group_equalized"].iloc[0]
             stock_df = pd.read_csv(file_path)
             
-            # Check if required columns exist
             if 'Date' not in stock_df.columns or 'Close' not in stock_df.columns:
                 print(f"  Warning: Skipping {target} - Missing required columns")
                 continue
             
-            # Store the latest date for this stock
             if len(stock_df) > 0:
                 last_date_str = stock_df['Date'].iloc[-1]
                 try:
-                    # Convert to datetime for consistent formatting
                     last_date = pd.to_datetime(last_date_str)
                     last_dates.append(last_date)
                 except Exception as e:
@@ -335,7 +294,6 @@ def process_data_and_create_pickle(stock_data_dir, processed_dir, mode='train'):
             f"Need at least {min_stocks_required} for {mode} mode."
         )
     
-    # Compute the overall data time range
     last_data_timestamp = None
     first_data_timestamp = None
     if len(last_dates) > 0:
@@ -343,7 +301,6 @@ def process_data_and_create_pickle(stock_data_dir, processed_dir, mode='train'):
         first_data_timestamp = min(last_dates)
         print(f"  Data time range: {first_data_timestamp} to {last_data_timestamp}")
     
-    # Find reference stock (the stock with the most records)
     max_length = 0
     reference_stock = None
     for target, data in SP500_stock.items():
@@ -354,7 +311,6 @@ def process_data_and_create_pickle(stock_data_dir, processed_dir, mode='train'):
     
     print(f"  Reference stock: {reference_stock} ({max_length} records)")
 
-    # Align all stocks to have same dates
     need_day = np.array(SP500_stock[reference_stock]["stock_price"]["Date"])
     for target in list(SP500_stock.keys()):
         try:
@@ -382,7 +338,6 @@ def process_data_and_create_pickle(stock_data_dir, processed_dir, mode='train'):
     print(f"  Successfully loaded {len(SP500_stock)} stocks with valid data")
     print("  Computing features...")
 
-    # Normalize stock prices
     normalize_scalar = {}
     for target in SP500_stock.keys():
         scaler = StandardScaler()
@@ -392,7 +347,6 @@ def process_data_and_create_pickle(stock_data_dir, processed_dir, mode='train'):
         SP500_stock[target]["stock_price"]["nor_close"] = nor_data
         normalize_scalar[target] = scaler
 
-    # Calculate return ratio
     for target in SP500_stock.keys():
         return_ratio = []
         data = np.array(SP500_stock[target]["stock_price"]["Close"])
@@ -407,7 +361,6 @@ def process_data_and_create_pickle(stock_data_dir, processed_dir, mode='train'):
                     return_ratio.append((data[i] - prev) / prev)
         SP500_stock[target]["stock_price"]["return ratio"] = return_ratio
     
-    # Relative price differences
     for target in SP500_stock.keys():
         data = SP500_stock[target]["stock_price"]
         
@@ -419,7 +372,6 @@ def process_data_and_create_pickle(stock_data_dir, processed_dir, mode='train'):
             else:
                 data[name] = 0
 
-    # Moving averages
     for target in SP500_stock.keys():
         data = np.array(SP500_stock[target]["stock_price"]["Close"])
         for window in [5, 10, 15, 20, 25, 30]:
@@ -437,26 +389,21 @@ def process_data_and_create_pickle(stock_data_dir, processed_dir, mode='train'):
                     q.append(0)
             SP500_stock[target]["stock_price"][f"{window}-days"] = q
 
-    # Category labels (one-hot encoding)
     for target in SP500_stock.keys():
         for label in SP500_name["group_equalized"].unique():
             cate = SP500_stock[target]["category"]
             SP500_stock[target]["stock_price"][f"label_{label}"] = 1 if label == cate else 0
 
-    # Extract features (skip initial days for moving average warmup)
-    
     skip_days = 30 if mode != 'predict' else min(10, max_length // 2)
     features = {}
     for target in SP500_stock.keys():
         numeric_cols = SP500_stock[target]["stock_price"].select_dtypes(include=[np.number]).columns
         features[target] = SP500_stock[target]["stock_price"][numeric_cols].iloc[skip_days:].reset_index(drop=True)
 
-    # Create binary labels
     Y_buy_or_not = {}
     for target in SP500_stock.keys():
         Y_buy_or_not[target] = (features[target]["return ratio"] >= 0) * 1
 
-    # Handle prediction mode
     if mode == 'predict':
         print(f"  [Predict Mode] Saving features for prediction...")
         
@@ -468,8 +415,6 @@ def process_data_and_create_pickle(stock_data_dir, processed_dir, mode='train'):
             'normalize_scalar': normalize_scalar,
             'stock_symbols': list(SP500_stock.keys()),
             'mode': 'predict',
-            
-            # Metadata
             'metadata': {
                 'last_data_timestamp': last_data_timestamp.isoformat() if last_data_timestamp else None,
                 'first_data_timestamp': first_data_timestamp.isoformat() if first_data_timestamp else None,
@@ -500,7 +445,6 @@ def process_data_and_create_pickle(stock_data_dir, processed_dir, mode='train'):
         
         return True
 
-    # Training & Testing split (20% train, 80% test)
     print("  Creating train/test splits...")
     train_size = 0.2
     days = len(features[reference_stock])
@@ -519,7 +463,6 @@ def process_data_and_create_pickle(stock_data_dir, processed_dir, mode='train'):
     
     print(f"  Train samples: {len(train_data[reference_stock])}")
 
-    # Create sliding windows
     def create_sliding_windows(week):
         max_weeks = 4
         train = {}
@@ -599,20 +542,18 @@ def run_pipeline(start_date, end_date, mode='train', force_data_update=True):
     """Execute the complete data processing pipeline."""
     print(f"=== NetWeaver Data Processing Pipeline (Mode: {mode.upper()}) ===\n")
 
-    # Get mode-specific directories
     data_dir, processed_dir, stock_data_dir = get_mode_directories(mode)
     
     print(f"Mode: {mode}")
+    print(f"Project Root: {PROJECT_ROOT}")
     print(f"Raw data directory: {data_dir}")
     print(f"Processed data directory: {processed_dir}")
     print(f"Stock data directory: {stock_data_dir}\n")
     
-    # Create directories
     os.makedirs(data_dir, exist_ok=True)
     os.makedirs(processed_dir, exist_ok=True)
     os.makedirs(stock_data_dir, exist_ok=True)
 
-    # Step 1: Check CUDA availability
     if torch.cuda.is_available():
         device_count = torch.cuda.device_count()
         print(f"✓ CUDA available with {device_count} device(s)")
@@ -625,7 +566,6 @@ def run_pipeline(start_date, end_date, mode='train', force_data_update=True):
         print("Note: CUDA not available, will set device to CPU")
         fix_device_config(use_cpu=True)
 
-    # Step 2: Fetch data from API
     success = fetch_data_from_api(
         start_date=start_date,
         end_date=end_date,
@@ -638,7 +578,6 @@ def run_pipeline(start_date, end_date, mode='train', force_data_update=True):
         print("Error: Data fetch failed. Exiting...")
         return False
 
-    # Step 3: Create edge files (skip for predict mode as it uses existing edges)
     if mode != 'predict':
         print("\nCreating graph edge files...")
         num_sectors, stocks_per_sector, max_stocks, min_stocks = get_sector_info()
@@ -648,7 +587,6 @@ def run_pipeline(start_date, end_date, mode='train', force_data_update=True):
     else:
         print("\n[Predict Mode] Skipping edge file creation (using existing edges)")
 
-    # Step 4: Process data and create pickle
     print(f"\nRunning data preprocessing for {mode} mode...")
     try:
         process_data_and_create_pickle(stock_data_dir, processed_dir, mode)
@@ -673,10 +611,10 @@ def run_pipeline(start_date, end_date, mode='train', force_data_update=True):
         print(f"  ✓ {data_dir}/inner1Sec_edge.npy")
         print(f"  ✓ {data_dir}/outer_edge.npy")
         print(f"  ✓ {processed_dir}/model_data.pickle")
-        print(f"\nNext step: python train.py --mode {mode}")
+        print(f"\nNext step: python -m NetWeaver.src.train --mode {mode}")
     else:
         print(f"  ✓ {processed_dir}/predict_data.pickle")
-        print(f"\nNext step: python predict.py")
+        print(f"\nNext step: python -m NetWeaver.src.predict")
 
     return True
 
@@ -687,63 +625,32 @@ def main():
         description='NetWeaver Data Processing Pipeline',
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
-Examples:
-  # Training mode (default)
-  python src/data_pipeline.py --start "2025-10-20 05:33:00" --end "2025-10-20 09:30:00"
-  python src/data_pipeline.py --mode train --start "2025-10-20" --end "2025-10-21"
+Examples (run from Code directory):
+  cd C:\\Project\\FinGAT\\Code
+  
+  # Training mode
+  python -m NetWeaver.src.data_pipeline --start "2025-10-20 05:33:00" --end "2025-10-20 09:30:00"
   
   # Fine-tuning mode
-  python src/data_pipeline.py --mode finetune --start "2025-10-20" --end "2025-10-21"
+  python -m NetWeaver.src.data_pipeline --mode finetune --start "2025-10-20" --end "2025-10-21"
   
-  # Prediction mode (for last 1 hour)
-  python src/data_pipeline.py --mode predict --start "2025-10-20 05:33:00" --end "2025-10-20 06:33:00"
+  # Prediction mode
+  python -m NetWeaver.src.data_pipeline --mode predict --start "2025-10-20 05:33:00" --end "2025-10-20 06:33:00"
         """
     )
     
-    parser.add_argument(
-        '--mode', '-m',
-        type=str,
-        default='train',
-        choices=VALID_MODES,
-        help=f'Processing mode: {", ".join(VALID_MODES)} (default: train)'
-    )
-    
-    parser.add_argument(
-        '--start', '-s',
-        type=str,
-        required=True,
-        help='Start datetime (YYYY-MM-DD HH:MM:SS or YYYY-MM-DD)'
-    )
-    
-    parser.add_argument(
-        '--end', '-e',
-        type=str,
-        required=True,
-        help='End datetime (YYYY-MM-DD HH:MM:SS or YYYY-MM-DD)'
-    )
-    
-    parser.add_argument(
-        '--force-update', '-f',
-        action='store_true',
-        default=True,
-        help='Force update all data even if exists (default: True)'
-    )
-    
-    parser.add_argument(
-        '--no-force-update',
-        action='store_false',
-        dest='force_update',
-        help='Do not force update data if exists'
-    )
+    parser.add_argument('--mode', '-m', type=str, default='train', choices=VALID_MODES)
+    parser.add_argument('--start', '-s', type=str, required=True)
+    parser.add_argument('--end', '-e', type=str, required=True)
+    parser.add_argument('--force-update', '-f', action='store_true', default=True)
+    parser.add_argument('--no-force-update', action='store_false', dest='force_update')
     
     args = parser.parse_args()
     
-    # Validate mode
     if args.mode not in VALID_MODES:
         print(f"Error: Invalid mode '{args.mode}'. Must be one of {VALID_MODES}")
         sys.exit(1)
     
-    # Parse dates with flexible format
     try:
         start_dt = parse_datetime_arg(args.start)
         end_dt = parse_datetime_arg(args.end)
@@ -773,9 +680,9 @@ Examples:
         print("=" * 60)
         
         if args.mode == 'predict':
-            print("\nRun: python predict.py")
+            print("\nNext: python -m NetWeaver.src.predict")
         else:
-            print(f"\nRun: python train.py --mode {args.mode}")
+            print(f"\nNext: python -m NetWeaver.src.train --mode {args.mode}")
     else:
         print("\n" + "=" * 60)
         print("PIPELINE FAILED")

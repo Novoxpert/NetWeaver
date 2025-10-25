@@ -1,25 +1,14 @@
 """
 NetWeaver Stock Prediction Model Training Script
 
-Handles complete training pipeline including data loading, model training,
-evaluation, and comprehensive performance analysis.
-
-Each mode (train/finetune) uses its own data directories:
-- train mode: data/raw/train/ and data/processed/train/
-- finetune mode: data/raw/finetune/ and data/processed/finetune/
-
-Usage:
+Usage (from Code directory):
+    cd C:\Project\FinGAT\Code
+    
     # Training mode (default)
-    python train.py --model CAT --epochs 20 --lr 0.0005 --device cuda:0
-    python train.py --model CAT --epochs 20 --mode train
+    python -m NetWeaver.src.train --model CAT --epochs 20 --mode train
     
     # Fine-tuning mode
-    python train.py --model CAT --epochs 20 --mode finetune
-    
-    # With analysis control
-    python train.py --model CAT --epochs 20 --no_analysis
-    python train.py --model CAT --epochs 20 --analysis_level basic
-    python train.py --model CAT --epochs 20 --mode finetune --analysis_level full
+    python -m NetWeaver.src.train --model CAT --epochs 20 --mode finetune
 """
 
 import pickle
@@ -33,17 +22,68 @@ import sys
 from datetime import datetime
 import time
 import copy
+from pathlib import Path
 
-# مسیر relative به فایل فعلی
-sys.path.append(os.path.join(os.path.dirname(__file__), "../apps/Financial-GraphAttention"))
-from model.graph_pool import CategoricalGraph, CategoricalGraphAtt, CategoricalGraphPool
-from parse_arg import parse_basic_args
-from utils.data_utils import get_sector_info
-from utils.training_logger import setup_training_logger, restore_logger
+# ============================================================================
+# PATH SETUP - اصلاح شده برای اجرا از فولدر Code
+# ============================================================================
+
+# Get project paths
+SCRIPT_DIR = Path(__file__).resolve().parent  # NetWeaver/src
+PROJECT_ROOT = SCRIPT_DIR.parent  # NetWeaver
+CODE_ROOT = PROJECT_ROOT.parent  # Code
+
+# Add Financial-GraphAttention to path - اصلاح شده
+# ابتدا در NetWeaver/apps بررسی کنید
+GRAPH_ATTENTION_PATH = PROJECT_ROOT / "apps" / "Financial-GraphAttention"
+if not GRAPH_ATTENTION_PATH.exists():
+    # اگر نبود، در Code/apps بررسی کنید
+    GRAPH_ATTENTION_PATH = CODE_ROOT / "apps" / "Financial-GraphAttention"
+
+if not GRAPH_ATTENTION_PATH.exists():
+    print(f"❌ Error: Financial-GraphAttention not found!")
+    print(f"   Searched in:")
+    print(f"   1. {PROJECT_ROOT / 'apps' / 'Financial-GraphAttention'}")
+    print(f"   2. {CODE_ROOT / 'apps' / 'Financial-GraphAttention'}")
+    print(f"\nPlease check the location of Financial-GraphAttention directory.")
+    sys.exit(1)
+
+print(f"📂 Financial-GraphAttention path: {GRAPH_ATTENTION_PATH}")
+
+if str(GRAPH_ATTENTION_PATH) not in sys.path:
+    sys.path.insert(0, str(GRAPH_ATTENTION_PATH))
+
+# Add Code directory to path for NetWeaver imports
+if str(CODE_ROOT) not in sys.path:
+    sys.path.insert(0, str(CODE_ROOT))
+
+# Import from Financial-GraphAttention
+try:
+    from model.graph_pool import CategoricalGraph, CategoricalGraphAtt, CategoricalGraphPool
+except ImportError as e:
+    print(f"Error importing graph_pool: {e}")
+    print(f"GRAPH_ATTENTION_PATH: {GRAPH_ATTENTION_PATH}")
+    print(f"Make sure Financial-GraphAttention exists at: {GRAPH_ATTENTION_PATH}")
+    sys.exit(1)
+
+# Import from NetWeaver
+try:
+    from NetWeaver.src.parse_arg import parse_basic_args
+    from NetWeaver.src.utils.data_utils import get_sector_info
+    from NetWeaver.src.utils.training_logger import setup_training_logger, restore_logger
+except ImportError:
+    try:
+        # Fallback to relative import
+        from parse_arg import parse_basic_args
+        from utils.data_utils import get_sector_info
+        from utils.training_logger import setup_training_logger, restore_logger
+    except ImportError as e:
+        print(f"Error importing NetWeaver modules: {e}")
+        sys.exit(1)
 
 # Import metrics module
 try:
-    from utils.metrics_utils import (
+    from NetWeaver.src.utils.metrics_utils import (
         calculate_daily_mrr,
         calculate_daily_precision, 
         calculate_daily_irr,
@@ -51,16 +91,29 @@ try:
     )
     METRICS_AVAILABLE = True
 except ImportError:
-    METRICS_AVAILABLE = False
-    print("⚠️  Warning: metrics_utils not found. Using fallback metrics.")
+    try:
+        from utils.metrics_utils import (
+            calculate_daily_mrr,
+            calculate_daily_precision, 
+            calculate_daily_irr,
+            calculate_daily_accuracy
+        )
+        METRICS_AVAILABLE = True
+    except ImportError:
+        METRICS_AVAILABLE = False
+        print("⚠️  Warning: metrics_utils not found. Using fallback metrics.")
 
 # Try to import analysis utilities (optional)
 try:
-    from utils.analysis_utils import run_complete_analysis
+    from NetWeaver.src.utils.analysis_utils import run_complete_analysis
     ANALYSIS_AVAILABLE = True
 except ImportError:
-    ANALYSIS_AVAILABLE = False
-    print("⚠️  Warning: analysis_utils not found. Analysis features will be disabled.")
+    try:
+        from utils.analysis_utils import run_complete_analysis
+        ANALYSIS_AVAILABLE = True
+    except ImportError:
+        ANALYSIS_AVAILABLE = False
+        print("⚠️  Warning: analysis_utils not found. Analysis features will be disabled.")
 
 
 # ============================================================================
@@ -102,21 +155,25 @@ if not METRICS_AVAILABLE:
 # ============================================================================
 
 class AnalysisConfig:
-    """
-    Configuration for controlling analysis behavior.
-    
-    Args:
-        enabled (bool): Whether to run analysis
-        level (str): Analysis detail level - 'none', 'basic', 'medium', 'full'
-        **kwargs: Additional options (run_daily_topk, run_all_stocks, save_csv, 
-                  num_days_show, ks_list)
-    """
+    """Configuration for controlling analysis behavior."""
     
     def __init__(self, enabled=True, level='full', **kwargs):
         self.enabled = enabled and ANALYSIS_AVAILABLE
+        
+        # اصلاح: بررسی None و مقادیر نامعتبر برای level
+        if level is None:
+            level = 'full'
+        elif not isinstance(level, str):
+            level = 'full'
+        
         self.level = level.lower() if enabled else 'none'
         
-        # Set defaults based on level
+        # Validate level
+        valid_levels = ['none', 'basic', 'medium', 'full']
+        if self.level not in valid_levels:
+            print(f"⚠️  Warning: Invalid analysis level '{self.level}'. Using 'full' instead.")
+            self.level = 'full'
+        
         if self.level == 'none':
             self.run_daily_topk = False
             self.run_all_stocks = False
@@ -130,7 +187,6 @@ class AnalysisConfig:
             self.run_daily_topk = True
             self.run_all_stocks = True
         
-        # Allow override via kwargs
         self.run_daily_topk = kwargs.get('run_daily_topk', self.run_daily_topk)
         self.run_all_stocks = kwargs.get('run_all_stocks', self.run_all_stocks)
         self.save_csv = kwargs.get('save_csv', True)
@@ -161,23 +217,7 @@ class AnalysisConfig:
 
 def run_analysis_if_enabled(config, model, test_data, test_y, test_cls, 
                             company_names, sp500_df, device, best_top_stocks=None):
-    """
-    Run analysis based on configuration settings.
-    
-    Args:
-        config (AnalysisConfig): Analysis configuration
-        model: Trained model
-        test_data: Test dataset
-        test_y: Actual returns
-        test_cls: Actual directions
-        company_names: List of company names
-        sp500_df: Sector information DataFrame
-        device: PyTorch device
-        best_top_stocks: Daily top-k stocks info (optional)
-    
-    Returns:
-        dict or None: Analysis results if successful
-    """
+    """Run analysis based on configuration settings."""
     if not config.enabled or not ANALYSIS_AVAILABLE or model is None:
         return None
     
@@ -219,34 +259,27 @@ def run_analysis_if_enabled(config, model, test_data, test_y, test_cls,
 
 
 def setup_paths(mode='train'):
-    """
-    Initialize and validate project directory structure based on mode.
-    
-    Args:
-        mode (str): Training mode - 'train' or 'finetune' (default: 'train')
-    
-    Returns:
-        tuple: (script_dir, project_root, data_dir, raw_data_dir, 
-                processed_data_dir, model_save_dir, results_dir, config_dir)
-    """
-    script_dir = os.path.dirname(os.path.abspath(__file__))
-    project_root = os.path.dirname(script_dir)
-    
-    data_dir = os.path.join(project_root, "data")
-    
-    # Mode-specific directories
-    raw_data_dir = os.path.join(data_dir, "raw", mode)
-    processed_data_dir = os.path.join(data_dir, "processed", mode)
-    
-    model_save_dir = os.path.join(project_root, "results", "saved_models")
-    results_dir = os.path.join(project_root, "results", mode)
-    config_dir = os.path.join(project_root, "config")
+    """Initialize and validate project directory structure based on mode."""
+    data_dir = PROJECT_ROOT / "data"
+    raw_data_dir = data_dir / "raw" / mode
+    processed_data_dir = data_dir / "processed" / mode
+    model_save_dir = PROJECT_ROOT / "results" / "saved_models"
+    results_dir = PROJECT_ROOT / "results" / mode
+    config_dir = PROJECT_ROOT / "config"
     
     for directory in [raw_data_dir, processed_data_dir, model_save_dir, results_dir, config_dir]:
-        os.makedirs(directory, exist_ok=True)
+        directory.mkdir(parents=True, exist_ok=True)
     
-    return (script_dir, project_root, data_dir, raw_data_dir, 
-            processed_data_dir, model_save_dir, results_dir, config_dir)
+    return (
+        str(SCRIPT_DIR), 
+        str(PROJECT_ROOT), 
+        str(data_dir), 
+        str(raw_data_dir),
+        str(processed_data_dir), 
+        str(model_save_dir), 
+        str(results_dir), 
+        str(config_dir)
+    )
 
 
 # ============================================================================
@@ -254,24 +287,13 @@ def setup_paths(mode='train'):
 # ============================================================================
 
 def load_training_data(processed_data_dir, raw_data_dir, config_dir, mode='train'):
-    """
-    Load all required training data from mode-specific directories.
-    
-    Args:
-        processed_data_dir (str): Path to processed data directory (mode-specific)
-        raw_data_dir (str): Path to raw data directory (mode-specific)
-        config_dir (str): Path to config directory (contains equal_groups_40.csv)
-        mode (str): Training mode ('train' or 'finetune')
-        
-    Returns:
-        dict: Contains all loaded data (tensors, edges, labels, company names)
-    """
+    """Load all required training data from mode-specific directories."""
     pickle_path = os.path.join(processed_data_dir, "model_data.pickle")
     
     if not os.path.exists(pickle_path):
         raise FileNotFoundError(
             f"Training data not found: {pickle_path}\n"
-            f"Please run: python src/data_pipeline.py --mode {mode} --start START --end END"
+            f"Please run: python -m NetWeaver.src.data_pipeline --mode {mode} --start START --end END"
         )
     
     print(f"📂 Loading data from {mode} mode directories...")
@@ -280,11 +302,9 @@ def load_training_data(processed_data_dir, raw_data_dir, config_dir, mode='train
     with open(pickle_path, "rb") as f:
         data = pickle.load(f)
     
-    # Load from equal_groups_40.csv in config directory
     groups_df = pd.read_csv(os.path.join(config_dir, "equal_groups_40.csv"))
     company_names = groups_df["name"].tolist()
     
-    # Load edge data from mode-specific raw directory
     print(f"   Edge files: {raw_data_dir}")
     
     inner_edge = np.load(os.path.join(raw_data_dir, "full_inner_edge.npy"))
@@ -310,32 +330,17 @@ def load_training_data(processed_data_dir, raw_data_dir, config_dir, mode='train
 # ============================================================================
 
 def load_last_baseline_model(model_save_dir, mode='train'):
-    """
-    Load the most recently saved model for comparison.
-    
-    Args:
-        model_save_dir (str): Directory containing saved models
-        mode (str): Current training mode ('train' or 'finetune')
-    
-    Returns:
-        tuple: (baseline_mrr, baseline_model_path) or (None, None) if not found
-    """
+    """Load the most recently saved model for comparison."""
     if not os.path.exists(model_save_dir):
         return None, None
     
-    # Get all model files
     model_files = [f for f in os.listdir(model_save_dir) if f.endswith('.pth')]
     
     if not model_files:
         return None, None
     
-    # Get full paths with modification times
     model_paths = [os.path.join(model_save_dir, f) for f in model_files]
-    
-    # Sort by modification time (newest first)
     model_paths.sort(key=os.path.getmtime, reverse=True)
-    
-    # Get the most recent model
     last_model_path = model_paths[0]
     
     try:
@@ -348,19 +353,7 @@ def load_last_baseline_model(model_save_dir, mode='train'):
 
 
 def train(args, data_dict, device, model_save_dir, mode='train'):
-    """
-    Execute complete training pipeline.
-    
-    Args:
-        args: Parsed command-line arguments
-        data_dict: Dictionary containing all loaded data
-        device: PyTorch device
-        model_save_dir: Directory for saving best model
-        mode (str): Training mode - 'train' or 'finetune'
-    
-    Returns:
-        tuple: (best_model, best_results_MRR, best_top_stocks, test_data, test_y, test_cls)
-    """
+    """Execute complete training pipeline."""
     model_name = args.model
     l2 = args.l2
     lr = args.lr
@@ -415,7 +408,6 @@ def train(args, data_dict, device, model_save_dir, mode='train'):
     
     ks_list = [5, 10, 20]
     
-    # Load baseline model for comparison
     baseline_mrr, baseline_model_path = load_last_baseline_model(model_save_dir, mode)
     
     if baseline_mrr is not None:
@@ -551,7 +543,6 @@ def train(args, data_dict, device, model_save_dir, mode='train'):
                 day_results[f"Precision_k{k}"] = precision
                 day_results[f"IRR_k{k}"] = irr
                 
-                # Store top stocks info
                 top_stocks_info = []
                 for idx in top_k_indices:
                     stock_info = {
@@ -595,14 +586,12 @@ def train(args, data_dict, device, model_save_dir, mode='train'):
         # Save best model
         current_mrr = final_results[1][2]  # k=10 as main metric
         
-        # Check if current model beats baseline
         if current_mrr > global_best_MRR:
             global_best_MRR = current_mrr
             best_results_MRR = final_results
             best_top_stocks = all_top_stocks_info
             best_model_object = copy.deepcopy(model)
             
-            # Only save if beats baseline (for finetune) or is better than previous epochs
             should_save = False
             if mode == 'finetune':
                 if baseline_mrr is not None and current_mrr > baseline_mrr:
@@ -611,7 +600,7 @@ def train(args, data_dict, device, model_save_dir, mode='train'):
                 elif baseline_mrr is None:
                     should_save = True
                     print(f"🏆 New baseline model with MRR@10: {current_mrr:.4f}")
-            else:  # train mode
+            else:
                 should_save = True
                 if baseline_mrr is not None and current_mrr > baseline_mrr:
                     print(f"🎯 Training improvement! MRR@10: {baseline_mrr:.4f} → {current_mrr:.4f} (+{current_mrr - baseline_mrr:.4f})")
@@ -653,7 +642,6 @@ def train(args, data_dict, device, model_save_dir, mode='train'):
                     "baseline_mrr": baseline_mrr,
                 }
                 
-                # Update baseline for next comparison
                 baseline_mrr = global_best_MRR
     
     # Save the final best model
@@ -679,37 +667,16 @@ def train(args, data_dict, device, model_save_dir, mode='train'):
 
 
 if __name__ == "__main__":
-    """
-    Main execution block for training script.
-    
-    Usage:
-        # Training mode (default)
-        python train.py --model CAT --epochs 50
-        python train.py --model CAT --epochs 50 --mode train
-        
-        # Fine-tuning mode
-        python train.py --model CAT --epochs 50 --mode finetune
-        
-        # With analysis control
-        python train.py --model CAT --epochs 50 --no_analysis
-        python train.py --model CAT --epochs 50 --analysis_level basic
-        python train.py --model CAT --epochs 50 --mode finetune --analysis_level full
-    """
+    """Main execution block for training script."""
     start_time = time.time()
     
-    # Parse arguments first to get mode
     args = parse_basic_args()
-    
-    # Get mode from args (default: 'train')
     mode = getattr(args, 'mode', 'train')
     
-    # Setup paths with mode
     script_dir, project_root, data_dir, raw_data_dir, processed_data_dir, model_save_dir, results_dir, config_dir = setup_paths(mode)
     
-    # Check if logging should be disabled
     disable_logging = getattr(args, 'no_analysis', False)
     
-    # Setup logging only if not disabled
     log_file = None
     original_stdout = None
     
@@ -720,10 +687,9 @@ if __name__ == "__main__":
         print("📝 Logging disabled - no log file will be created")
     
     try:
-        # Configure analysis (customize here)
+        # Configure analysis
         analysis_config = AnalysisConfig(level='full')
         
-        # Check for command-line override
         if hasattr(args, 'no_analysis') and args.no_analysis:
             analysis_config = AnalysisConfig(enabled=False)
         elif hasattr(args, 'analysis_level'):
@@ -738,6 +704,7 @@ if __name__ == "__main__":
         print(f"Model: {args.model}")
         print(f"Epochs: {args.epochs}")
         print(f"Logging: {'Disabled ⏭️' if disable_logging else 'Enabled ✅'}")
+        print(f"Project Root: {project_root}")
         print(f"Raw Data Directory: {raw_data_dir}")
         print(f"Processed Data Directory: {processed_data_dir}")
         print(f"Results Directory: {results_dir}")

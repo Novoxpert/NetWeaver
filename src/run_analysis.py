@@ -7,7 +7,6 @@ Can be used independently after training to generate detailed performance report
 Usage:
     python run_analysis.py --model_path results/saved_models/best_model_CAT_20250113_1830.pth
 """
-
 import os
 import sys
 import pickle
@@ -17,14 +16,15 @@ import pandas as pd
 import argparse
 from pathlib import Path
 
-# Add project root to path
-project_root = Path(__file__).parent.parent
-sys.path.insert(0, str(project_root))
 
-from models.graph_pool import CategoricalGraph, CategoricalGraphAtt, CategoricalGraphPool
+sys.path.append(os.path.join(os.path.dirname(__file__), "../apps/Financial-GraphAttention"))
+from model.graph_pool import CategoricalGraph, CategoricalGraphAtt, CategoricalGraphPool
+
+
 from utils.analysis_utils import run_complete_analysis
 
-
+project_root = Path(__file__).parent.parent
+sys.path.insert(0, str(project_root))
 def load_model_and_data(model_path, data_dir):
     """
     Load trained model and test data.

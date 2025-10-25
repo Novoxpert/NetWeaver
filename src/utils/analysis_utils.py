@@ -10,11 +10,27 @@ Main Components:
 - Stock-wise and sector-wise performance metrics
 - Direction accuracy and return prediction analysis
 - Comprehensive visualization and reporting
+
+Usage:
+    from utils.analysis_utils import run_complete_analysis
+    
+    results = run_complete_analysis(
+        model=model,
+        test_data=test_data,
+        test_y=test_y,
+        test_cls=test_cls,
+        company_names=company_names,
+        sp500_df=sp500_df,
+        device=device,
+        best_top_stocks=best_top_stocks,
+        ks_list=[5, 10, 20]
+    )
 """
 
 import numpy as np
 import torch
 from collections import Counter
+from pathlib import Path
 
 
 # ============================================================================
@@ -529,3 +545,15 @@ def run_complete_analysis(
         print(f"  Worst Daily Return Accuracy:       {min(daily_return_accs) * 100:>6.1f}%")
 
     return stock_perf, sector_perf, daily_perf
+
+
+# Export public functions
+__all__ = [
+    'compute_stock_stats',
+    'print_stock',
+    'compute_accuracy',
+    'compute_metrics',
+    'print_daily_top_stocks_analysis',
+    'analyze_all_stocks_all_days',
+    'run_complete_analysis',
+]
