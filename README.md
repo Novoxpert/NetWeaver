@@ -85,6 +85,8 @@ This implementation extends the original FinGAT paper with enhanced data pipelin
 
   ![Model Architecture](https://i.imgur.com/lkCA1Rt.png)
 
+  reference: [FinGAT Repository](https://github.com/Roytsai27/Financial-GraphAttention)
+
 ---
 
 ## 📊 Dataset
