@@ -2,7 +2,7 @@ symbol,asset_class,group_equalized,name,rank_in_group,group_size
 NASDAQ:AAPL,Equity,US Mega Tech,Apple Inc.,1,5
 NASDAQ:MSFT,Equity,US Mega Tech,Microsoft Corp.,2,5
 NASDAQ:NVDA,Equity,US Mega Tech,NVIDIA Corp.,3,5
-NASDAQ:GOOGL,Equity,US Mega Tech,Alphabet Inc. (Class A),4,5
+NASDAQ:GooGL,Equity,US Mega Tech,Alphabet Inc. (Class A),4,5
 NASDAQ:META,Equity,US Mega Tech,Meta Platforms Inc.,5,5
 NASDAQ:AMZN,Equity,US Platforms/Software & Retail,Amazon.com Inc.,1,5
 NYSE:CRM,Equity,US Platforms/Software & Retail,Salesforce Inc.,2,5
