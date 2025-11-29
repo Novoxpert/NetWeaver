@@ -16,15 +16,14 @@ import pandas as pd
 import argparse
 from pathlib import Path
 
-
 sys.path.append(os.path.join(os.path.dirname(__file__), "../apps/Financial-GraphAttention"))
 from model.graph_pool import CategoricalGraph, CategoricalGraphAtt, CategoricalGraphPool
-
-
 from utils.analysis_utils import run_complete_analysis
 
 project_root = Path(__file__).parent.parent
 sys.path.insert(0, str(project_root))
+
+
 def load_model_and_data(model_path, data_dir):
     """
     Load trained model and test data.
@@ -40,7 +39,6 @@ def load_model_and_data(model_path, data_dir):
     
     # Load saved model checkpoint
     checkpoint = torch.load(model_path, map_location='cpu')
-    
     model_config = checkpoint['model_config']
     model_name = model_config['model_name']
     
@@ -105,7 +103,6 @@ def load_model_and_data(model_path, data_dir):
     
     # Load test data
     print(f"\n📂 Loading test data from: {data_dir}")
-    
     processed_data_dir = os.path.join(data_dir, "processed")
     config_dir = os.path.join(Path(data_dir).parent, "config")
     
@@ -241,14 +238,13 @@ def main():
         
         # Run comprehensive analysis
         print("\n🔄 Starting comprehensive analysis...")
-        
         stock_perf, sector_perf, daily_perf = run_complete_analysis(
             model=model,
             test_data=test_data,
             test_y=test_y,
             test_cls=test_cls,
             company_names=company_names,
-            sp500_df=groups_df,  # Changed from sp500_df to groups_df
+            sp500_df=groups_df,  # groups data
             device=device,
             best_top_stocks=None,  # Can be loaded if saved separately
             ks_list=args.ks

@@ -29,7 +29,6 @@ except ImportError:
 
 def get_config_path():
     """Get config path relative to this file."""
-    # فایل api_client.py در NetWeaver/src/api قرار دارد
     script_dir = os.path.dirname(os.path.abspath(__file__))  # NetWeaver/src/api
     src_dir = os.path.dirname(script_dir)                     # NetWeaver/src
     project_root = os.path.dirname(src_dir)                   # NetWeaver

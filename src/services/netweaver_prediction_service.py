@@ -30,11 +30,10 @@ import argparse
 from datetime import datetime, timedelta
 from pathlib import Path
 
-# ============================================================================
+# ============================================================================  
 # PATH SETUP
-# ============================================================================
+# ============================================================================  
 
-# Get project paths
 SCRIPT_DIR = Path(__file__).resolve().parent  # NetWeaver/src/services
 SRC_DIR = SCRIPT_DIR.parent  # NetWeaver/src
 PROJECT_ROOT = SRC_DIR.parent  # NetWeaver
@@ -46,10 +45,9 @@ print(f"   Src directory: {SRC_DIR}")
 print(f"   Project root (NetWeaver): {PROJECT_ROOT}")
 print(f"   Code directory: {CODE_ROOT}")
 
-
-# ============================================================================
+# ============================================================================  
 # COMMAND RUNNER
-# ============================================================================
+# ============================================================================  
 
 def run_command(cmd, description, cwd=None):
     """Execute command and display output."""
@@ -62,13 +60,7 @@ def run_command(cmd, description, cwd=None):
     print()
     
     try:
-        subprocess.run(
-            cmd,
-            check=True,
-            text=True,
-            capture_output=False,
-            cwd=cwd
-        )
+        subprocess.run(cmd, check=True, text=True, capture_output=False, cwd=cwd)
         print(f"\n✅ {description} - Success")
         return True
     except subprocess.CalledProcessError as e:
@@ -80,10 +72,9 @@ def run_command(cmd, description, cwd=None):
         print(f"Error: {str(e)}")
         return False
 
-
-# ============================================================================
+# ============================================================================  
 # MAIN SERVICE
-# ============================================================================
+# ============================================================================  
 
 def main():
     parser = argparse.ArgumentParser(
@@ -91,22 +82,11 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples (run from Code directory):
-  # Default: Last 6 hours, latest prediction
   python -m NetWeaver.src.services.netweaver_prediction_service
-  
-  # Last 12 hours of data
   python -m NetWeaver.src.services.netweaver_prediction_service --latest_hours 12
-  
-  # Predict 10 steps ahead (30 minutes)
   python -m NetWeaver.src.services.netweaver_prediction_service --latest_hours 6 --future_steps 10
-  
-  # Save without timestamp
   python -m NetWeaver.src.services.netweaver_prediction_service --latest_hours 6 --no_timestamp
-  
-  # Save detailed predictions
   python -m NetWeaver.src.services.netweaver_prediction_service --latest_hours 12 --save_details
-  
-  # Use specific model
   python -m NetWeaver.src.services.netweaver_prediction_service --model_path path/to/model.pth
 
 Arguments:
@@ -120,47 +100,23 @@ Arguments:
         """
     )
     
-    parser.add_argument(
-        '--latest_hours',
-        type=int,
-        default=6,
-        help='Number of past hours to fetch data (default: 6)'
-    )
-    parser.add_argument(
-        '--future_steps',
-        type=int,
-        default=None,
-        help='Number of steps ahead to predict (each step = 3 minutes)'
-    )
-    parser.add_argument(
-        '--model_path',
-        type=str,
-        default=None,
-        help='Path to specific model file (optional)'
-    )
-    parser.add_argument(
-        '--device',
-        type=str,
-        default=None,
-        help='Device to use (default: auto-detect cuda:0 or cpu)'
-    )
-    parser.add_argument(
-        '--save_details',
-        action='store_true',
-        help='Save all predictions to JSON and CSV'
-    )
-    parser.add_argument(
-        '--no_timestamp',
-        action='store_true',
-        help='Save output files with fixed names (no timestamp suffix)'
-    )
+    parser.add_argument('--latest_hours', type=int, default=6,
+                        help='Number of past hours to fetch data (default: 6)')
+    parser.add_argument('--future_steps', type=int, default=None,
+                        help='Number of steps ahead to predict (each step = 3 minutes)')
+    parser.add_argument('--model_path', type=str, default=None,
+                        help='Path to specific model file (optional)')
+    parser.add_argument('--device', type=str, default=None,
+                        help='Device to use (default: auto-detect cuda:0 or cpu)')
+    parser.add_argument('--save_details', action='store_true',
+                        help='Save all predictions to JSON and CSV')
+    parser.add_argument('--no_timestamp', action='store_true',
+                        help='Save output files with fixed names (no timestamp suffix)')
 
     args = parser.parse_args()
     
-    # Calculate time range
     end_date = datetime.now()
     start_date = end_date - timedelta(hours=args.latest_hours)
-    
     start_str = start_date.strftime("%Y-%m-%d %H:%M:%S")
     end_str = end_date.strftime("%Y-%m-%d %H:%M:%S")
     
@@ -191,7 +147,7 @@ Arguments:
     print(f"🗂️  Timestamp in filenames: {'Disabled ⏭️' if args.no_timestamp else 'Enabled ✅'}")
     print("="*80)
     
-    # Step 1: Fetch and process data for prediction
+    # Step 1: Fetch and process prediction data
     print(f"\n{'='*80}")
     print("STEP 1: Data Pipeline - Fetching Recent Data")
     print(f"{'='*80}")
@@ -206,18 +162,10 @@ Arguments:
         "--force-update"
     ]
     
-    success = run_command(
-        pipeline_cmd,
-        "Step 1: Fetch and process prediction data",
-        cwd=str(CODE_ROOT)
-    )
-    
+    success = run_command(pipeline_cmd, "Step 1: Fetch and process prediction data", cwd=str(CODE_ROOT))
     if not success:
         print("\n❌ Data fetching failed. Service stopped.")
-        print("   Please check:")
-        print("   1. API credentials are configured")
-        print("   2. Network connection is available")
-        print("   3. Date range is valid")
+        print("   Check API credentials, network connection, and date range.")
         sys.exit(1)
     
     # Step 2: Run prediction
@@ -225,43 +173,24 @@ Arguments:
     print("STEP 2: Model Prediction")
     print(f"{'='*80}")
     
-    predict_cmd = [
-        sys.executable,
-        "-m",
-        "NetWeaver.src.predict"
-    ]
+    predict_cmd = [sys.executable, "-m", "NetWeaver.src.predict"]
     
-    # Add arguments to predict.py
     if args.future_steps is not None:
         predict_cmd.extend(["--future_steps", str(args.future_steps)])
-    
     if args.model_path:
         predict_cmd.extend(["--model_path", args.model_path])
-    
     if args.device:
         predict_cmd.extend(["--device", args.device])
-    
     if args.save_details:
         predict_cmd.append("--save_details")
-    
     if args.no_timestamp:
         predict_cmd.append("--no_timestamp")
     
-    success = run_command(
-        predict_cmd,
-        "Step 2: Run prediction",
-        cwd=str(CODE_ROOT)
-    )
-    
+    success = run_command(predict_cmd, "Step 2: Run prediction", cwd=str(CODE_ROOT))
     if not success:
-        print("\n❌ Prediction failed.")
-        print("   Please check:")
-        print("   1. Model file exists")
-        print("   2. Prediction data was processed correctly")
-        print("   3. GPU memory is sufficient (if using CUDA)")
+        print("\n❌ Prediction failed. Check model file, processed data, and GPU memory if using CUDA.")
         sys.exit(1)
     
-    # Success
     print("\n" + "="*80)
     print("✅ PREDICTION SERVICE COMPLETED SUCCESSFULLY!")
     print("="*80)
@@ -274,7 +203,6 @@ Arguments:
         print(f"📈 Prediction: Latest available")
     print("="*80)
     
-    # Optional: Show next steps
     print(f"\n💡 Next Steps:")
     print(f"   1. Review predictions in: {PROJECT_ROOT / 'results' / 'predict'}")
     print(f"   2. Check Top 20 stocks in CSV file")

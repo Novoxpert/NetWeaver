@@ -222,8 +222,6 @@ def create_graph_edges(data_dir, num_sectors, max_stocks):
     outer_edges_array = np.array(outer_edges)
     np.save(os.path.join(data_dir, "outer_edge.npy"), outer_edges_array)
     print(f"  ✓ outer_edge.npy ({len(outer_edges_array)} edges)")
-
-
 def process_data_and_create_pickle(stock_data_dir, processed_dir, mode='train'):
     """Process stock data with embeddings and create pickle file."""
     print("  Loading stock data from API...")
@@ -275,11 +273,9 @@ def process_data_and_create_pickle(stock_data_dir, processed_dir, mode='train'):
             f"Need at least {min_stocks_required} for {mode} mode."
         )
     
-    last_data_timestamp = None
-    first_data_timestamp = None
-    if len(last_dates) > 0:
-        last_data_timestamp = max(last_dates)
-        first_data_timestamp = min(last_dates)
+    last_data_timestamp = max(last_dates) if last_dates else None
+    first_data_timestamp = min(last_dates) if last_dates else None
+    if last_dates:
         print(f"  Data time range: {first_data_timestamp} to {last_data_timestamp}")
  
     min_length = float('inf')
@@ -319,7 +315,6 @@ def process_data_and_create_pickle(stock_data_dir, processed_dir, mode='train'):
 
     print(f"  Successfully loaded {len(SP500_stock)} stocks with valid data")
     
-    # ✅ بررسی نهایی: تمام سهام باید دقیقاً همان تعداد رکورد را داشته باشند
     lengths = [len(data["stock_price"]) for data in SP500_stock.values()]
     if len(set(lengths)) != 1:
         print(f"  Warning: Stocks have different lengths after alignment: {set(lengths)}")
@@ -435,6 +430,7 @@ def process_data_and_create_pickle(stock_data_dir, processed_dir, mode='train'):
         
         return True
 
+    # Create train/test splits
     print("  Creating train/test splits...")
     train_size = 0.2
     days = len(features[reference_stock])
@@ -445,15 +441,16 @@ def process_data_and_create_pickle(stock_data_dir, processed_dir, mode='train'):
     train_Y_buy_or_not = {}
     test_Y_buy_or_not = {}
 
-    for i in SP500_stock.keys():
-        train_data[i] = features[i].iloc[:train_day, :]
-        train_Y_buy_or_not[i] = Y_buy_or_not[i][:train_day]
-        test_data[i] = features[i].iloc[train_day:, :]
-        test_Y_buy_or_not[i] = Y_buy_or_not[i][train_day:]
+    for target in SP500_stock.keys():
+        train_data[target] = features[target].iloc[:train_day, :]
+        train_Y_buy_or_not[target] = Y_buy_or_not[target][:train_day]
+        test_data[target] = features[target].iloc[train_day:, :]
+        test_Y_buy_or_not[target] = Y_buy_or_not[target][train_day:]
     
     print(f"  Train samples: {len(train_data[reference_stock])}")
 
-    def create_sliding_windows(week):
+    def create_sliding_windows(week_count):
+        """Generate sliding windows for training and testing."""
         max_weeks = 4
         train = {}
         train_samples = len(train_data[reference_stock]) - 7 - (max_weeks - 2) - 1
@@ -516,6 +513,7 @@ def process_data_and_create_pickle(stock_data_dir, processed_dir, mode='train'):
     print("  Generating sliding windows...")
     final_data = create_sliding_windows(4)
 
+    # Save final pickle
     print("  Saving pickle file...")
     os.makedirs(processed_dir, exist_ok=True)
     with open(os.path.join(processed_dir, "model_data.pickle"), "wb") as f:
@@ -526,6 +524,7 @@ def process_data_and_create_pickle(stock_data_dir, processed_dir, mode='train'):
     print(f"    Test samples: {final_data['test']['x1'].shape[0]}")
     print(f"    Companies: {final_data['train']['x1'].shape[1]}")
     print(f"    Features: {final_data['train']['x1'].shape[3]}")
+
 
 def run_pipeline(start_date, end_date, mode='train', force_data_update=True):
     """Execute the complete data processing pipeline."""
@@ -591,20 +590,6 @@ def run_pipeline(start_date, end_date, mode='train', force_data_update=True):
         return False
 
     print(f"\n=== Pipeline Complete ({mode.upper()} mode)! ===")
-    print("\nFiles created:")
-    print(f"  ✓ {stock_data_dir}/ (CSV files with embeddings)")
-    
-    if mode != 'predict':
-        print(f"  ✓ {data_dir}/full_inner_edge.npy")
-        print(f"  ✓ {data_dir}/edge_10.npy")
-        print(f"  ✓ {data_dir}/inner1Sec_edge.npy")
-        print(f"  ✓ {data_dir}/outer_edge.npy")
-        print(f"  ✓ {processed_dir}/model_data.pickle")
-        print(f"\nNext step: python -m NetWeaver.src.train --mode {mode}")
-    else:
-        print(f"  ✓ {processed_dir}/predict_data.pickle")
-        print(f"\nNext step: python -m NetWeaver.src.predict")
-
     return True
 
 
@@ -612,20 +597,7 @@ def main():
     """Main entry point for the data pipeline script."""
     parser = argparse.ArgumentParser(
         description='NetWeaver Data Processing Pipeline',
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog="""
-Examples (run from Code directory):
-  cd C:\\Project\\FinGAT\\Code
-  
-  # Training mode
-  python -m NetWeaver.src.data_pipeline --start "2025-10-20 05:33:00" --end "2025-10-20 09:30:00"
-  
-  # Fine-tuning mode
-  python -m NetWeaver.src.data_pipeline --mode finetune --start "2025-10-20" --end "2025-10-21"
-  
-  # Prediction mode
-  python -m NetWeaver.src.data_pipeline --mode predict --start "2025-10-20 05:33:00" --end "2025-10-20 06:33:00"
-        """
+        formatter_class=argparse.RawDescriptionHelpFormatter
     )
     
     parser.add_argument('--mode', '-m', type=str, default='train', choices=VALID_MODES)
@@ -664,18 +636,13 @@ Examples (run from Code directory):
     )
 
     if success:
-        print("\n" + "=" * 60)
-        print(f"DATA PIPELINE COMPLETED SUCCESSFULLY ({args.mode.upper()} MODE)!")
-        print("=" * 60)
-        
+        print(f"\nDATA PIPELINE COMPLETED SUCCESSFULLY ({args.mode.upper()} MODE)!")
         if args.mode == 'predict':
-            print("\nNext: python -m NetWeaver.src.predict")
+            print("Next: python -m NetWeaver.src.predict")
         else:
-            print(f"\nNext: python -m NetWeaver.src.train --mode {args.mode}")
+            print(f"Next: python -m NetWeaver.src.train --mode {args.mode}")
     else:
-        print("\n" + "=" * 60)
         print("PIPELINE FAILED")
-        print("=" * 60)
         sys.exit(1)
 
 
