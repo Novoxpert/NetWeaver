@@ -24,20 +24,14 @@ import time
 import copy
 from pathlib import Path
 
-# ============================================================================
-# PATH SETUP - اصلاح شده برای اجرا از فولدر Code
-# ============================================================================
 
 # Get project paths
 SCRIPT_DIR = Path(__file__).resolve().parent  # NetWeaver/src
 PROJECT_ROOT = SCRIPT_DIR.parent  # NetWeaver
 CODE_ROOT = PROJECT_ROOT.parent  # Code
 
-# Add Financial-GraphAttention to path - اصلاح شده
-# ابتدا در NetWeaver/apps بررسی کنید
 GRAPH_ATTENTION_PATH = PROJECT_ROOT / "apps" / "Financial-GraphAttention"
 if not GRAPH_ATTENTION_PATH.exists():
-    # اگر نبود، در Code/apps بررسی کنید
     GRAPH_ATTENTION_PATH = CODE_ROOT / "apps" / "Financial-GraphAttention"
 
 if not GRAPH_ATTENTION_PATH.exists():
@@ -159,8 +153,7 @@ class AnalysisConfig:
     
     def __init__(self, enabled=True, level='full', **kwargs):
         self.enabled = enabled and ANALYSIS_AVAILABLE
-        
-        # اصلاح: بررسی None و مقادیر نامعتبر برای level
+
         if level is None:
             level = 'full'
         elif not isinstance(level, str):

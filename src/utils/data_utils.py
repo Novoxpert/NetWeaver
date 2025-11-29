@@ -14,7 +14,7 @@ All functions handle cross-platform file paths (Windows/Linux).
 import pandas as pd
 import os
 from pathlib import Path
-
+import shutil
 # Get project paths using pathlib
 SCRIPT_DIR = Path(__file__).resolve().parent  # NetWeaver/src/utils
 SRC_DIR = SCRIPT_DIR.parent  # NetWeaver/src
@@ -161,49 +161,17 @@ def fix_device_config(use_cpu=False):
         print(f"  Could not update parse_arg.py: {e}")
 
 
-# def get_data_directories(mode='train'):
-#     """
-#     Get data directories for a specific mode.
+def clean_predict_directory(stock_data_dir):
+    """Clean predict directory before fetching new data."""
+    if os.path.exists(stock_data_dir):
+        print(f"  Cleaning directory: {stock_data_dir}")
+        try:
+            shutil.rmtree(stock_data_dir)
+            print("  ✓ Directory cleaned successfully")
+        except Exception as e:
+            print(f"  Warning: Could not clean directory: {e}")
     
-#     Args:
-#         mode (str): One of 'train', 'finetune', 'predict'
-        
-#     Returns:
-#         tuple: (raw_data_dir, processed_data_dir, stock_data_dir)
-#     """
-#     raw_data_dir = PROJECT_ROOT / "data" / "raw" / mode
-#     processed_data_dir = PROJECT_ROOT / "data" / "processed" / mode
-#     stock_data_dir = raw_data_dir / "stock_data"
-    
-#     return str(raw_data_dir), str(processed_data_dir), str(stock_data_dir)
-
-
-# def get_results_directory(mode='train'):
-#     """
-#     Get results directory for a specific mode.
-    
-#     Args:
-#         mode (str): One of 'train', 'finetune', 'predict'
-        
-#     Returns:
-#         str: Path to results directory
-#     """
-#     results_dir = PROJECT_ROOT / "results" / mode
-#     results_dir.mkdir(parents=True, exist_ok=True)
-#     return str(results_dir)
-
-
-# def get_model_save_directory():
-#     """
-#     Get directory for saving trained models.
-    
-#     Returns:
-#         str: Path to model save directory
-#     """
-#     model_dir = PROJECT_ROOT / "results" / "saved_models"
-#     model_dir.mkdir(parents=True, exist_ok=True)
-#     return str(model_dir)
-
+    os.makedirs(stock_data_dir, exist_ok=True)
 
 # Export commonly used paths
 __all__ = [
@@ -214,13 +182,11 @@ __all__ = [
     'create_symbol_mappings',
     'get_sector_info',
     'fix_device_config',
-    # 'get_data_directories',
-    # 'get_results_directory',
-    # 'get_model_save_directory',
     'SCRIPT_DIR',
     'SRC_DIR',
     'PROJECT_ROOT',
     'CONFIG_DIR',
     'DATA_DIR',
     'STOCK_INFO_PATH',
+    'clean_predict_directory',
 ]

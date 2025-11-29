@@ -20,36 +20,29 @@ import os
 import sys
 import pickle
 import argparse
-import shutil
-from datetime import datetime, timedelta
+from datetime import datetime
 from sklearn.preprocessing import StandardScaler
 import torch
 from pathlib import Path
-
-# ============================================================================
-# PATH SETUP - اصلاح شده برای اجرا از فولدر Code
-# ============================================================================
 
 # Get project paths
 SCRIPT_DIR = Path(__file__).resolve().parent  # NetWeaver/src
 PROJECT_ROOT = SCRIPT_DIR.parent  # NetWeaver
 CONFIG_DIR = PROJECT_ROOT / "config"
 
-# Import API client - اصلاح شده برای حل مشکل IDE
-# اضافه کردن مسیر پروژه به sys.path برای import
-CODE_DIR = PROJECT_ROOT.parent  # Code directory
+CODE_DIR = PROJECT_ROOT.parent  
 if str(CODE_DIR) not in sys.path:
     sys.path.insert(0, str(CODE_DIR))
 
-# حالا import به راحتی کار می‌کند
 try:
     from NetWeaver.src.api.api_client import get_data_for_date_range
+    from NetWeaver.src.utils.data_utils import clean_predict_directory
 except ImportError:
-    # اگر با python -m اجرا نشد، از relative import استفاده کن
     try:
         from api.api_client import get_data_for_date_range
+        from utils.data_utils import clean_predict_directory
     except ImportError as e:
-        print(f"Error: Could not import api_client: {e}")
+        print(f"Error: Could not import api_client or data_utils: {e}")
         print(f"Make sure you're running from Code directory with: python -m NetWeaver.src.data_pipeline")
         sys.exit(1)
 
@@ -75,19 +68,6 @@ def get_mode_directories(mode='train'):
     stock_data_dir = data_dir / "stock_data"
     
     return str(data_dir), str(processed_dir), str(stock_data_dir)
-
-
-def clean_predict_directory(stock_data_dir):
-    """Clean predict directory before fetching new data."""
-    if os.path.exists(stock_data_dir):
-        print(f"  Cleaning directory: {stock_data_dir}")
-        try:
-            shutil.rmtree(stock_data_dir)
-            print("  ✓ Directory cleaned successfully")
-        except Exception as e:
-            print(f"  Warning: Could not clean directory: {e}")
-    
-    os.makedirs(stock_data_dir, exist_ok=True)
 
 
 def fix_device_config(use_cpu=False):
@@ -177,7 +157,8 @@ def fetch_data_from_api(start_date, end_date, stock_data_dir, mode='train', forc
         df, names, sectors = get_data_for_date_range(
             start_date=start_str,
             end_date=end_str,
-            output_dir=stock_data_dir
+            output_dir=stock_data_dir,
+            mode=mode       
         )
         
         if df is None or len(df) == 0:
@@ -300,18 +281,19 @@ def process_data_and_create_pickle(stock_data_dir, processed_dir, mode='train'):
         last_data_timestamp = max(last_dates)
         first_data_timestamp = min(last_dates)
         print(f"  Data time range: {first_data_timestamp} to {last_data_timestamp}")
-    
-    max_length = 0
+ 
+    min_length = float('inf')
     reference_stock = None
     for target, data in SP500_stock.items():
         length = len(data["stock_price"])
-        if length > max_length:
-            max_length = length
+        if length < min_length:
+            min_length = length
             reference_stock = target
     
-    print(f"  Reference stock: {reference_stock} ({max_length} records)")
+    print(f"  Reference stock (min records): {reference_stock} ({min_length} records)")
 
     need_day = np.array(SP500_stock[reference_stock]["stock_price"]["Date"])
+
     for target in list(SP500_stock.keys()):
         try:
             SP500_stock[target]["stock_price"] = SP500_stock[target]["stock_price"][
@@ -336,6 +318,14 @@ def process_data_and_create_pickle(stock_data_dir, processed_dir, mode='train'):
         )
 
     print(f"  Successfully loaded {len(SP500_stock)} stocks with valid data")
+    
+    # ✅ بررسی نهایی: تمام سهام باید دقیقاً همان تعداد رکورد را داشته باشند
+    lengths = [len(data["stock_price"]) for data in SP500_stock.values()]
+    if len(set(lengths)) != 1:
+        print(f"  Warning: Stocks have different lengths after alignment: {set(lengths)}")
+    else:
+        print(f"  ✓ All stocks aligned: {lengths[0]} records each")
+    
     print("  Computing features...")
 
     normalize_scalar = {}
@@ -394,7 +384,7 @@ def process_data_and_create_pickle(stock_data_dir, processed_dir, mode='train'):
             cate = SP500_stock[target]["category"]
             SP500_stock[target]["stock_price"][f"label_{label}"] = 1 if label == cate else 0
 
-    skip_days = 30 if mode != 'predict' else min(10, max_length // 2)
+    skip_days = 30 if mode != 'predict' else min(10, min_length // 2)
     features = {}
     for target in SP500_stock.keys():
         numeric_cols = SP500_stock[target]["stock_price"].select_dtypes(include=[np.number]).columns
@@ -536,7 +526,6 @@ def process_data_and_create_pickle(stock_data_dir, processed_dir, mode='train'):
     print(f"    Test samples: {final_data['test']['x1'].shape[0]}")
     print(f"    Companies: {final_data['train']['x1'].shape[1]}")
     print(f"    Features: {final_data['train']['x1'].shape[3]}")
-
 
 def run_pipeline(start_date, end_date, mode='train', force_data_update=True):
     """Execute the complete data processing pipeline."""

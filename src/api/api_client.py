@@ -10,10 +10,22 @@ from datetime import datetime
 from typing import Dict, List, Tuple, Optional
 import os
 import json
+import sys
+script_dir = os.path.dirname(os.path.abspath(__file__))
+project_root = os.path.dirname(script_dir)
+src_path = os.path.join(project_root, "src")
 
-# ============================================================================
-# PATH SETUP - اصلاح شده برای اجرا از فولدر Code
-# ============================================================================
+if src_path not in sys.path:
+    sys.path.append(src_path)
+try:
+    from NetWeaver.src.utils.data_utils import clean_predict_directory
+except ImportError:
+    try:
+        from utils.data_utils import clean_predict_directory
+    except ImportError as e:
+        print(f"Error: Could not import data_utils: {e}")
+        print(f"Make sure you're running from Code directory with: python -m NetWeaver.src.data_pipeline")
+        sys.exit(1)
 
 def get_config_path():
     """Get config path relative to this file."""
@@ -255,10 +267,9 @@ def save_api_data_to_csv(df: pd.DataFrame, output_dir: str):
         
         output_df.to_csv(filepath, index=False)
         print(f"Saved: {filename} ({len(output_df)} records, {embedding_dim if 'embedding_dim' in locals() else 0} embedding dims)")
-
-
 def get_data_for_date_range(start_date: str, end_date: str, 
-                            output_dir: Optional[str] = None) -> Tuple[Optional[pd.DataFrame], Optional[Dict], Optional[Dict]]:
+                            output_dir: Optional[str] = None,
+                            mode: str = 'train') -> Tuple[Optional[pd.DataFrame], Optional[Dict], Optional[Dict]]:
     """
     Main function: Fetch and process data for given date range.
     
@@ -271,40 +282,46 @@ def get_data_for_date_range(start_date: str, end_date: str,
         Tuple of (processed_dataframe, symbol_to_name_mapping, symbol_to_sector_mapping)
         or (None, None, None) on failure
     """
-    # Fetch from API
     api_data = fetch_embeddings(start_date, end_date)
     if not api_data:
         return None, None, None
     
-    # Process data
     df = process_api_data(api_data)
     if df is None or len(df) == 0:
-        print("No data returned from API")
         return None, None, None
     
-    # Get config CSV path - اصلاح شده برای اجرا از Code
-    script_dir = os.path.dirname(os.path.abspath(__file__))  # NetWeaver/src/api
-    src_dir = os.path.dirname(script_dir)                     # NetWeaver/src
-    project_root = os.path.dirname(src_dir)                   # NetWeaver
+    # Build config CSV path
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    src_dir = os.path.dirname(script_dir)
+    project_root = os.path.dirname(src_dir)
     config_csv_path = os.path.join(project_root, "config", "equal_groups_40.csv")
     
-    if not os.path.exists(config_csv_path):
+    if os.path.exists(config_csv_path):
+        config_df = pd.read_csv(config_csv_path)
+        valid_symbols = config_df['symbol'].tolist()
+        
+        print(f"Total symbols from API: {df['symbol'].nunique()}")
+        df = df[df['symbol'].isin(valid_symbols)]
+        print(f"Filtered to {df['symbol'].nunique()} valid symbols from config")
+    else:
         print(f"Warning: Config CSV not found at {config_csv_path}")
         return df, {}, {}
-    
-    # Create name and sector mappings
+
+    # Clean directory if train mode
+    if output_dir and mode == 'train':
+        print("\n  [Train Mode] Cleaning old training data...")
+        clean_predict_directory(output_dir)
+
     symbols = get_unique_symbols(df)
     names, sectors = create_symbol_info_mapping(symbols, config_csv_path)
     
     print(f"Processed {len(symbols)} unique symbols")
     print(f"Date range: {df['date'].min()} to {df['date'].max()}")
-    
-    # Save CSVs if output_dir provided
+
     if output_dir:
         save_api_data_to_csv(df, output_dir)
     
     return df, names, sectors
-
 
 # ============================================================================
 # HELPER FUNCTION FOR OTHER MODULES
