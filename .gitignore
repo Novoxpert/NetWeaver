@@ -13,4 +13,9 @@ __pycache__/
 /data/raw/SP500_dataset1
 /data/raw/SP500_dataset
 venv/
-results/
+
+results/**
+
+!results/saved_models/
+
+!results/saved_models/**
