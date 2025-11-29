@@ -32,16 +32,11 @@ import argparse
 import json
 from pathlib import Path
 
-# ============================================================================
-# PATH SETUP - اصلاح شده برای اجرا از فولدر Code
-# ============================================================================
-
 # Get project paths
 SCRIPT_DIR = Path(__file__).resolve().parent  # NetWeaver/src
 PROJECT_ROOT = SCRIPT_DIR.parent  # NetWeaver
 CODE_ROOT = PROJECT_ROOT.parent  # Code
 
-# Add Financial-GraphAttention to path - اصلاح شده
 # ابتدا در NetWeaver/apps بررسی کنید
 GRAPH_ATTENTION_PATH = PROJECT_ROOT / "apps" / "Financial-GraphAttention"
 if not GRAPH_ATTENTION_PATH.exists():
