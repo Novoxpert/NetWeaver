@@ -174,7 +174,7 @@ def load_prediction_data(processed_data_dir, config_dir):
     pickle_path = os.path.join(processed_data_dir, "predict_data.pickle")
     
     if not os.path.exists(pickle_path):
-        raise FileNotFoundError(f"Prediction data not found: {pickle_path}\nPlease run data_pipeline for prediction data.")
+        raise FileNotFoundError(f"Prediction data not found: {pickle_path}")
     
     print(f"\n📂 Loading prediction data...")
     print(f"   File: {pickle_path}")
@@ -185,7 +185,7 @@ def load_prediction_data(processed_data_dir, config_dir):
     groups_df = pd.read_csv(os.path.join(config_dir, "equal_groups_40.csv"))
     
     stock_symbols = data.get('stock_symbols', list(data['features'].keys()))
-    company_names = [groups_df[groups_df['symbol'] == symbol]['name'].iloc[0] if len(groups_df[groups_df['symbol'] == symbol]) > 0 else symbol for symbol in stock_symbols]
+    company_names = stock_symbols
     
     metadata = data.get('metadata', {})
     last_data_timestamp = None

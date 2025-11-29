@@ -288,7 +288,7 @@ def load_training_data(processed_data_dir, raw_data_dir, config_dir, mode='train
         data = pickle.load(f)
     
     groups_df = pd.read_csv(os.path.join(config_dir, "equal_groups_40.csv"))
-    company_names = groups_df["name"].tolist()
+    company_names = groups_df["symbol"].tolist()
     
     print(f"   Edge files: {raw_data_dir}")
     
@@ -308,8 +308,6 @@ def load_training_data(processed_data_dir, raw_data_dir, config_dir, mode='train
         "inner1Sec_edge": inner1Sec_edge,
         "outer_edge": outer_edge,
     }
-
-
 # ============================================================================
 # MODEL TRAINING
 # ============================================================================
