@@ -6,5 +6,5 @@ python -m NetWeaver.src.services.netweaver_finetune_service --latest_hours 5 --n
 predict:
 python -m NetWeaver.src.services.netweaver_prediction_service --latest_hours 12 --future_steps 10  --no_timestamp
 
-python -m NetWeaver.src.services.netweaver_prediction_service --start_time "2025-11-20 10:00:00" --end_time "2025-11-21 10:00:00" --future_steps 5   --no_timestamp
+python -m NetWeaver.src.services.netweaver_prediction_service --start_time "2025-11-20 14:30:00" --end_time "2025-11-20 18:30:00" --future_steps 5   --no_timestamp
 
