@@ -1,9 +1,6 @@
 """
 NetWeaver Stock Prediction Model Training Script
 
-Usage (from Code directory):
-    cd C:\Project\FinGAT\Code
-    
     # Training mode (default)
     python -m NetWeaver.src.train --model CAT --epochs 20 --mode train
     
@@ -25,10 +22,10 @@ import copy
 from pathlib import Path
 
 
-# Get project paths
-SCRIPT_DIR = Path(__file__).resolve().parent  # NetWeaver/src
-PROJECT_ROOT = SCRIPT_DIR.parent  # NetWeaver
-CODE_ROOT = PROJECT_ROOT.parent  # Code
+# Project paths
+SCRIPT_DIR = Path(__file__).resolve().parent
+PROJECT_ROOT = SCRIPT_DIR.parent
+CODE_ROOT = PROJECT_ROOT.parent
 
 GRAPH_ATTENTION_PATH = PROJECT_ROOT / "apps" / "Financial-GraphAttention"
 if not GRAPH_ATTENTION_PATH.exists():
@@ -67,7 +64,6 @@ try:
     from NetWeaver.src.utils.training_logger import setup_training_logger, restore_logger
 except ImportError:
     try:
-        # Fallback to relative import
         from parse_arg import parse_basic_args
         from utils.data_utils import get_sector_info
         from utils.training_logger import setup_training_logger, restore_logger
@@ -97,7 +93,7 @@ except ImportError:
         METRICS_AVAILABLE = False
         print("⚠️  Warning: metrics_utils not found. Using fallback metrics.")
 
-# Try to import analysis utilities (optional)
+# Optional analysis utilities
 try:
     from NetWeaver.src.utils.analysis_utils import run_complete_analysis
     ANALYSIS_AVAILABLE = True
@@ -111,7 +107,7 @@ except ImportError:
 
 
 # ============================================================================
-# FALLBACK METRICS (if metrics_utils is not available)
+# FALLBACK METRICS
 # ============================================================================
 
 if not METRICS_AVAILABLE:
@@ -154,9 +150,7 @@ class AnalysisConfig:
     def __init__(self, enabled=True, level='full', **kwargs):
         self.enabled = enabled and ANALYSIS_AVAILABLE
 
-        if level is None:
-            level = 'full'
-        elif not isinstance(level, str):
+        if level is None or not isinstance(level, str):
             level = 'full'
         
         self.level = level.lower() if enabled else 'none'
@@ -206,11 +200,9 @@ class AnalysisConfig:
             print(f"  Days to Show:      {self.num_days_show}")
             print(f"  K Values:          {self.ks_list}")
         print("="*80)
-
-
 def run_analysis_if_enabled(config, model, test_data, test_y, test_cls, 
                             company_names, sp500_df, device, best_top_stocks=None):
-    """Run analysis based on configuration settings."""
+    """Run analysis if enabled and available."""
     if not config.enabled or not ANALYSIS_AVAILABLE or model is None:
         return None
     
@@ -323,7 +315,7 @@ def load_training_data(processed_data_dir, raw_data_dir, config_dir, mode='train
 # ============================================================================
 
 def load_last_baseline_model(model_save_dir, mode='train'):
-    """Load the most recently saved model for comparison."""
+    """Load the most recently saved model for baseline comparison."""
     if not os.path.exists(model_save_dir):
         return None, None
     
@@ -414,7 +406,6 @@ def train(args, data_dict, device, model_save_dir, mode='train'):
     else:
         print(f"\n📊 No baseline model found. Will save first successful model.")
         baseline_mrr = 0
-    
     # Initialize model
     if model_name == "CG":
         model = CategoricalGraph(
@@ -453,10 +444,10 @@ def train(args, data_dict, device, model_save_dir, mode='train'):
     c_loss = torch.tensor([]).float().to(device)
     ra_loss = torch.tensor([]).float().to(device)
     
+    # Training loop across epochs
     for epoch in range(epochs):
         epoch_start_time = time.time()
         
-        # Training loop
         for week in range(num_weeks):
             model.train()
             batch_x1 = train_w1[week].to(device)
@@ -500,7 +491,7 @@ def train(args, data_dict, device, model_save_dir, mode='train'):
                     print(f"Epoch {epoch + 1} - Reg Loss: {reg_loss_mean:.4f}, "
                           f"Cls Loss: {cls_loss_mean:.4f}, Rank Loss: {rank_loss_sum:.4f}")
         
-        # Evaluation
+        # Evaluation after each epoch
         model.eval()
         print(f"Evaluating at epoch {epoch + 1}...")
         
@@ -557,7 +548,7 @@ def train(args, data_dict, device, model_save_dir, mode='train'):
             
             daily_results.append(day_results)
         
-        # Calculate final results
+        # Final aggregated results
         final_results = []
         for k in ks_list:
             avg_mrr = np.mean([day[f"MRR_k{k}"] for day in daily_results])
@@ -576,7 +567,7 @@ def train(args, data_dict, device, model_save_dir, mode='train'):
             print(f"k={k}: MAE={result[0]:.4f}, ACC={result[1]:.4f}, "
                   f"MRR={result[2]:.4f}, Precision={result[3]:.4f}")
         
-        # Save best model
+        # Save best model if improved
         current_mrr = final_results[1][2]  # k=10 as main metric
         
         if current_mrr > global_best_MRR:

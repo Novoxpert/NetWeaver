@@ -1,11 +1,11 @@
 """
 Data management utilities for NetWeaver stock prediction model.
 
-This module provides utility functions for:
+Provides functions for:
 - Reading stock information from equal_groups_40.csv
-- Downloading and updating stock data from Yahoo Finance
+- Downloading and updating stock data
 - Verifying data integrity and freshness
-- Managing pickle files and data preprocessing
+- Managing pickle files and preprocessing
 - Device configuration for CUDA/CPU
 
 All functions handle cross-platform file paths (Windows/Linux).
@@ -15,7 +15,8 @@ import pandas as pd
 import os
 from pathlib import Path
 import shutil
-# Get project paths using pathlib
+
+# Project paths using pathlib
 SCRIPT_DIR = Path(__file__).resolve().parent  # NetWeaver/src/utils
 SRC_DIR = SCRIPT_DIR.parent  # NetWeaver/src
 PROJECT_ROOT = SRC_DIR.parent  # NetWeaver
@@ -36,9 +37,6 @@ def load_stock_info():
     
     Returns:
         pd.DataFrame: DataFrame with columns: symbol, name, group_equalized
-        
-    Raises:
-        FileNotFoundError: If equal_groups_40.csv is not found
     """
     if not STOCK_INFO_PATH.exists():
         raise FileNotFoundError(
@@ -52,26 +50,13 @@ def load_stock_info():
 
 
 def get_stock_symbols():
-    """
-    Get list of all stock symbols from equal_groups_40.csv.
-    
-    Returns:
-        list: List of stock symbols (e.g., ['NASDAQ:AAPL', 'NASDAQ:MSFT', ...])
-    """
+    """Get list of all stock symbols."""
     df = load_stock_info()
     return df['symbol'].tolist()
 
 
 def get_stock_name(symbol):
-    """
-    Get company name for a given symbol.
-    
-    Args:
-        symbol (str): Stock symbol (e.g., 'NASDAQ:AAPL')
-        
-    Returns:
-        str: Company name or 'Unknown' if not found
-    """
+    """Get company name for a given symbol."""
     df = load_stock_info()
     match = df[df['symbol'] == symbol]
     if len(match) > 0:
@@ -80,15 +65,7 @@ def get_stock_name(symbol):
 
 
 def get_stock_sector(symbol):
-    """
-    Get sector for a given symbol.
-    
-    Args:
-        symbol (str): Stock symbol (e.g., 'NASDAQ:AAPL')
-        
-    Returns:
-        str: Sector name or 'Unknown' if not found
-    """
+    """Get sector for a given symbol."""
     df = load_stock_info()
     match = df[df['symbol'] == symbol]
     if len(match) > 0:
@@ -97,12 +74,7 @@ def get_stock_sector(symbol):
 
 
 def create_symbol_mappings():
-    """
-    Create mappings for symbols to names and sectors.
-    
-    Returns:
-        tuple: (symbol_to_name, symbol_to_sector) dictionaries
-    """
+    """Create mappings for symbols to names and sectors."""
     df = load_stock_info()
     
     symbol_to_name = {}
@@ -117,12 +89,7 @@ def create_symbol_mappings():
 
 
 def get_sector_info():
-    """
-    Read sector information from equal_groups_40.csv.
-    
-    Returns:
-        tuple: (num_sectors, stocks_per_sector, max_stocks, min_stocks)
-    """
+    """Get sector statistics: number of sectors, stocks per sector, max and min stocks."""
     df = load_stock_info()
     
     num_sectors = df["group_equalized"].nunique()
@@ -134,12 +101,7 @@ def get_sector_info():
 
 
 def fix_device_config(use_cpu=False):
-    """
-    Fix device configuration in parse_arg.py.
-    
-    Args:
-        use_cpu (bool): If True, set device to 'cpu', otherwise to 'cuda:0'
-    """
+    """Update device configuration in parse_arg.py to CPU or CUDA."""
     try:
         parse_arg_path = SRC_DIR / "parse_arg.py"
         with open(parse_arg_path, "r", encoding="utf-8") as f:
@@ -162,7 +124,7 @@ def fix_device_config(use_cpu=False):
 
 
 def clean_predict_directory(stock_data_dir):
-    """Clean predict directory before fetching new data."""
+    """Clean prediction directory before fetching new data."""
     if os.path.exists(stock_data_dir):
         print(f"  Cleaning directory: {stock_data_dir}")
         try:
@@ -173,7 +135,8 @@ def clean_predict_directory(stock_data_dir):
     
     os.makedirs(stock_data_dir, exist_ok=True)
 
-# Export commonly used paths
+
+# Export commonly used paths and functions
 __all__ = [
     'load_stock_info',
     'get_stock_symbols',

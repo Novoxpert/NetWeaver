@@ -42,7 +42,6 @@ def setup_training_logger(project_root=None, mode='train'):
     Example:
         log_file, original_stdout = setup_training_logger(mode='train')
         try:
-            # Your training code here
             print("This goes to both console and file")
         finally:
             restore_logger(log_file, original_stdout)

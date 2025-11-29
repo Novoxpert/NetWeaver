@@ -1,6 +1,6 @@
 """
 NetWeaver Fine-tuning Service
-Microservice for fine-tuning the model with data from the past few hours.
+Microservice for fine-tuning the model with recent hours data.
 
 Usage (from Code directory):
     cd C:\Project\FinGAT\Code
@@ -27,11 +27,10 @@ import argparse
 from datetime import datetime, timedelta
 from pathlib import Path
 
-# ============================================================================
+# ============================================================================  
 # PATH SETUP
-# ============================================================================
+# ============================================================================  
 
-# Get project paths
 SCRIPT_DIR = Path(__file__).resolve().parent  # NetWeaver/src/services
 SRC_DIR = SCRIPT_DIR.parent  # NetWeaver/src
 PROJECT_ROOT = SRC_DIR.parent  # NetWeaver
@@ -43,10 +42,9 @@ print(f"   Src directory: {SRC_DIR}")
 print(f"   Project root (NetWeaver): {PROJECT_ROOT}")
 print(f"   Code directory: {CODE_ROOT}")
 
-
-# ============================================================================
+# ============================================================================  
 # COMMAND RUNNER
-# ============================================================================
+# ============================================================================  
 
 def run_command(cmd, description, cwd=None):
     """Run a command and display its output."""
@@ -59,13 +57,7 @@ def run_command(cmd, description, cwd=None):
     print()
     
     try:
-        result = subprocess.run(
-            cmd,
-            check=True,
-            text=True,
-            capture_output=False,
-            cwd=cwd
-        )
+        subprocess.run(cmd, check=True, text=True, capture_output=False, cwd=cwd)
         print(f"\n✅ {description} - Success")
         return True
     except subprocess.CalledProcessError as e:
@@ -77,10 +69,9 @@ def run_command(cmd, description, cwd=None):
         print(f"Error: {str(e)}")
         return False
 
-
-# ============================================================================
+# ============================================================================  
 # MAIN SERVICE
-# ============================================================================
+# ============================================================================  
 
 def main():
     parser = argparse.ArgumentParser(
@@ -88,22 +79,11 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples (run from Code directory):
-  # Fine-tune with last 5 hours of data
   python -m NetWeaver.src.services.netweaver_finetune_service --latest_hours 5
-  
-  # Fine-tune with last 2 hours
   python -m NetWeaver.src.services.netweaver_finetune_service --latest_hours 2
-  
-  # Without analysis (faster)
   python -m NetWeaver.src.services.netweaver_finetune_service --latest_hours 5 --no_analysis
-  
-  # With basic analysis only
   python -m NetWeaver.src.services.netweaver_finetune_service --latest_hours 2 --analysis_level basic
-  
-  # Custom number of epochs
   python -m NetWeaver.src.services.netweaver_finetune_service --latest_hours 5 --epochs 10
-  
-  # Custom model and device
   python -m NetWeaver.src.services.netweaver_finetune_service --latest_hours 3 --model CAT --device cuda:0
 
 Arguments:
@@ -116,50 +96,24 @@ Arguments:
         """
     )
     
-    parser.add_argument(
-        '--latest_hours',
-        type=int,
-        default=5,
-        help='Number of past hours to fetch data for (default: 5)'
-    )
-    parser.add_argument(
-        '--epochs',
-        type=int,
-        default=20,
-        help='Number of training epochs (default: 20)'
-    )
-    parser.add_argument(
-        '--model',
-        type=str,
-        default='CAT',
-        choices=['CG', 'CAT', 'CPool'],
-        help='Model type: CG, CAT, or CPool (default: CAT)'
-    )
-    parser.add_argument(
-        '--device',
-        type=str,
-        default=None,
-        help='Device to use (default: auto-detect cuda:0 or cpu)'
-    )
-    parser.add_argument(
-        '--no_analysis',
-        action='store_true',
-        help='Skip performance analysis after training'
-    )
-    parser.add_argument(
-        '--analysis_level',
-        type=str,
-        choices=['basic', 'medium', 'full'],
-        default=None,
-        help='Level of analysis to perform (basic, medium, or full)'
-    )
-    
+    parser.add_argument('--latest_hours', type=int, default=5,
+                        help='Number of past hours to fetch data for (default: 5)')
+    parser.add_argument('--epochs', type=int, default=20,
+                        help='Number of training epochs (default: 20)')
+    parser.add_argument('--model', type=str, default='CAT', choices=['CG', 'CAT', 'CPool'],
+                        help='Model type: CG, CAT, or CPool (default: CAT)')
+    parser.add_argument('--device', type=str, default=None,
+                        help='Device to use (default: auto-detect cuda:0 or cpu)')
+    parser.add_argument('--no_analysis', action='store_true',
+                        help='Skip performance analysis after training')
+    parser.add_argument('--analysis_level', type=str, choices=['basic', 'medium', 'full'], default=None,
+                        help='Level of analysis to perform (basic, medium, or full)')
+
     args = parser.parse_args()
     
     # Calculate start and end times
     end_date = datetime.now()
     start_date = end_date - timedelta(hours=args.latest_hours)
-    
     start_str = start_date.strftime("%Y-%m-%d %H:%M:%S")
     end_str = end_date.strftime("%Y-%m-%d %H:%M:%S")
     
@@ -171,18 +125,8 @@ Arguments:
     print(f"📅 To: {end_str}")
     print(f"🎯 Model: {args.model}")
     print(f"🔄 Epochs: {args.epochs}")
-    
-    if args.device:
-        print(f"💻 Device: {args.device}")
-    else:
-        print(f"💻 Device: Auto-detect")
-    
-    if args.no_analysis:
-        print("📊 Analysis: Disabled ⏭️")
-    elif args.analysis_level:
-        print(f"📊 Analysis: {args.analysis_level.capitalize()} ✅")
-    else:
-        print("📊 Analysis: Default (Full) ✅")
+    print(f"💻 Device: {args.device if args.device else 'Auto-detect'}")
+    print(f"📊 Analysis: {'Disabled ⏭️' if args.no_analysis else args.analysis_level.capitalize() if args.analysis_level else 'Default (Full) ✅'}")
     print("="*80)
     
     # Step 1: Fetch and process data for fine-tuning
@@ -200,18 +144,10 @@ Arguments:
         "--force-update"
     ]
     
-    success = run_command(
-        pipeline_cmd, 
-        "Step 1: Fetch and process fine-tuning data",
-        cwd=str(CODE_ROOT)
-    )
-    
+    success = run_command(pipeline_cmd, "Step 1: Fetch and process fine-tuning data", cwd=str(CODE_ROOT))
     if not success:
         print("\n❌ Data retrieval failed. Stopping service.")
-        print("   Please check:")
-        print("   1. API credentials are configured")
-        print("   2. Network connection is available")
-        print("   3. Date range is valid")
+        print("   Check API credentials, network connection, and date range.")
         sys.exit(1)
     
     # Step 2: Fine-tune the model
@@ -228,31 +164,19 @@ Arguments:
         "--epochs", str(args.epochs)
     ]
     
-    # Add device argument if specified
     if args.device:
         finetune_cmd.extend(["--device", args.device])
-    
-    # Add analysis arguments
     if args.no_analysis:
         finetune_cmd.append("--no_analysis")
     elif args.analysis_level:
         finetune_cmd.extend(["--analysis_level", args.analysis_level])
     
-    success = run_command(
-        finetune_cmd,
-        "Step 2: Fine-tune the model",
-        cwd=str(CODE_ROOT)
-    )
-    
+    success = run_command(finetune_cmd, "Step 2: Fine-tune the model", cwd=str(CODE_ROOT))
     if not success:
         print("\n❌ Fine-tuning failed.")
-        print("   Please check:")
-        print("   1. Training data was processed correctly")
-        print("   2. Base model exists for fine-tuning")
-        print("   3. GPU memory is sufficient (if using CUDA)")
+        print("   Check processed data, base model, and GPU memory if using CUDA.")
         sys.exit(1)
     
-    # Successfully finished
     print("\n" + "="*80)
     print("✅ FINE-TUNING SERVICE COMPLETED SUCCESSFULLY!")
     print("="*80)
@@ -262,11 +186,9 @@ Arguments:
     print(f"📁 Results saved in: {PROJECT_ROOT / 'results' / 'saved_models'}")
     print("="*80)
     
-    # Optional: Show next steps
     print(f"\n💡 Next Steps:")
     print(f"   1. Review training logs in: {PROJECT_ROOT / 'results' / 'finetune'}")
-    print(f"   2. Run predictions with fine-tuned model:")
-    print(f"      python -m NetWeaver.src.predict")
+    print(f"   2. Run predictions with fine-tuned model: python -m NetWeaver.src.predict")
     print(f"   3. Compare with baseline model performance")
     print()
 
