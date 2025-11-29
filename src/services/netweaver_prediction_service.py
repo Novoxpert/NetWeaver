@@ -1,15 +1,18 @@
 """
 NetWeaver Prediction Service
-Microservice for prediction with recent hours data
+Microservice for prediction with recent hours data or custom time range
 
 Usage (from Code directory):
     cd C:\Project\FinGAT\Code
     
-    # Default: Last 6 hours, latest prediction
+    # Default: Last 6 hours
     python -m NetWeaver.src.services.netweaver_prediction_service
     
     # Custom hours
     python -m NetWeaver.src.services.netweaver_prediction_service --latest_hours 12
+    
+    # Custom time range (UTC)
+    python -m NetWeaver.src.services.netweaver_prediction_service --start_time "2025-11-20 10:00:00" --end_time "2025-11-20 22:00:00"
     
     # With future steps
     python -m NetWeaver.src.services.netweaver_prediction_service --latest_hours 6 --future_steps 10
@@ -72,36 +75,98 @@ def run_command(cmd, description, cwd=None):
         print(f"Error: {str(e)}")
         return False
 
+
+# ============================================================================  
+# DATE/TIME VALIDATION
+# ============================================================================  
+
+def parse_time_string(time_str, param_name):
+    """Parse and validate time string in format 'YYYY-MM-DD HH:MM:SS'."""
+    try:
+        dt = datetime.strptime(time_str.strip(), "%Y-%m-%d %H:%M:%S")
+        return dt
+    except ValueError:
+        raise ValueError(
+            f"Invalid format for {param_name}: '{time_str}'\n"
+            f"Expected format: 'YYYY-MM-DD HH:MM:SS' (e.g., '2025-11-20 10:00:00')"
+        )
+
+
+def validate_time_range(start_dt, end_dt):
+    """Validate start and end time relationship."""
+    if start_dt >= end_dt:
+        raise ValueError(
+            f"Start time must be before end time!\n"
+            f"  Start: {start_dt}\n"
+            f"  End: {end_dt}"
+        )
+    
+    duration = end_dt - start_dt
+    duration_hours = duration.total_seconds() / 3600
+    
+    if duration_hours < 1:
+        raise ValueError(
+            f"Time range too short: {duration_hours:.2f} hours\n"
+            f"Minimum recommended: 1 hour"
+        )
+    
+    if duration_hours > 168:  # 7 days
+        print(f"⚠️  Warning: Very long time range ({duration_hours:.1f} hours / {duration_hours/24:.1f} days)")
+        print(f"   This may take a long time to process.")
+    
+    return duration_hours
+
+
 # ============================================================================  
 # MAIN SERVICE
 # ============================================================================  
 
 def main():
     parser = argparse.ArgumentParser(
-        description='NetWeaver prediction service with recent hours data',
+        description='NetWeaver prediction service with recent hours data or custom time range',
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples (run from Code directory):
+  # Using latest hours (default)
   python -m NetWeaver.src.services.netweaver_prediction_service
   python -m NetWeaver.src.services.netweaver_prediction_service --latest_hours 12
+  
+  # Using custom time range (UTC)
+  python -m NetWeaver.src.services.netweaver_prediction_service --start_time "2025-11-20 10:00:00" --end_time "2025-11-20 22:00:00"
+  python -m NetWeaver.src.services.netweaver_prediction_service --start_time "2025-11-20 10:00:00" --end_time "2025-11-20 22:00:00" --future_steps 10
+  
+  # Other options
   python -m NetWeaver.src.services.netweaver_prediction_service --latest_hours 6 --future_steps 10
   python -m NetWeaver.src.services.netweaver_prediction_service --latest_hours 6 --no_timestamp
   python -m NetWeaver.src.services.netweaver_prediction_service --latest_hours 12 --save_details
-  python -m NetWeaver.src.services.netweaver_prediction_service --model_path path/to/model.pth
+
+Time Mode Options:
+  1. Use --latest_hours: Fetch data from the last N hours (default: 6)
+  2. Use --start_time and --end_time: Specify exact UTC time range
+  
+  Note: If both are provided, --start_time and --end_time take priority.
 
 Arguments:
   --latest_hours INT      Number of past hours to fetch data (default: 6)
+  --start_time STR        UTC start time: "YYYY-MM-DD HH:MM:SS"
+  --end_time STR          UTC end time: "YYYY-MM-DD HH:MM:SS"
   --future_steps INT      Steps ahead to predict (each step = 3 minutes)
-                         If not specified, uses latest available prediction
   --model_path PATH       Path to specific model file (optional)
-  --device STR           Device to use: cuda:0 or cpu (default: auto-detect)
-  --save_details         Save all predictions to JSON and CSV
-  --no_timestamp         Save files without timestamp suffix
+  --device STR            Device to use: cuda:0 or cpu (default: auto-detect)
+  --save_details          Save all predictions to JSON and CSV
+  --no_timestamp          Save files without timestamp suffix
         """
     )
     
+    # Time range options
     parser.add_argument('--latest_hours', type=int, default=6,
                         help='Number of past hours to fetch data (default: 6)')
+    parser.add_argument('--start_time', type=str, default=None,
+                        help='UTC start time format: "YYYY-MM-DD HH:MM:SS"')
+    parser.add_argument('--end_time', type=str, default=None,
+                        help='UTC end time format: "YYYY-MM-DD HH:MM:SS"')
+    
+    # Prediction options
     parser.add_argument('--future_steps', type=int, default=None,
                         help='Number of steps ahead to predict (each step = 3 minutes)')
     parser.add_argument('--model_path', type=str, default=None,
@@ -115,17 +180,57 @@ Arguments:
 
     args = parser.parse_args()
     
-    end_date = datetime.now()
-    start_date = end_date - timedelta(hours=args.latest_hours)
+    # ========================================================================
+    # DETERMINE TIME RANGE
+    # ========================================================================
+    
+    use_custom_time = (args.start_time is not None or args.end_time is not None)
+    
+    if use_custom_time:
+        # Custom time range mode
+        if args.start_time is None or args.end_time is None:
+            print("❌ Error: Both --start_time and --end_time must be provided together")
+            print("   Example: --start_time '2025-11-20 10:00:00' --end_time '2025-11-20 22:00:00'")
+            sys.exit(1)
+        
+        try:
+            start_date = parse_time_string(args.start_time, "--start_time")
+            end_date = parse_time_string(args.end_time, "--end_time")
+            duration_hours = validate_time_range(start_date, end_date)
+            time_mode = "Custom Time Range"
+        except ValueError as e:
+            print(f"❌ Error: {e}")
+            sys.exit(1)
+    else:
+        # Latest hours mode
+        if args.latest_hours <= 0:
+            print(f"❌ Error: --latest_hours must be positive (got: {args.latest_hours})")
+            sys.exit(1)
+        
+        end_date = datetime.now()
+        start_date = end_date - timedelta(hours=args.latest_hours)
+        duration_hours = args.latest_hours
+        time_mode = f"Latest {args.latest_hours} Hours"
+    
     start_str = start_date.strftime("%Y-%m-%d %H:%M:%S")
     end_str = end_date.strftime("%Y-%m-%d %H:%M:%S")
+    
+    # ========================================================================
+    # DISPLAY SERVICE INFO
+    # ========================================================================
     
     print("\n" + "="*80)
     print("🔮 NetWeaver Prediction Service")
     print("="*80)
-    print(f"⏰ Time range: Last {args.latest_hours} hours")
+    print(f"⏰ Time Mode: {time_mode}")
     print(f"📅 From: {start_str}")
     print(f"📅 To: {end_str}")
+    print(f"⏱️  Duration: {duration_hours:.2f} hours ({duration_hours/24:.2f} days)")
+    
+    if use_custom_time:
+        now = datetime.now()
+        if end_date > now:
+            print(f"⚠️  Note: End time is in the future ({(end_date - now).total_seconds()/60:.1f} minutes ahead)")
     
     if args.future_steps is not None:
         minutes_ahead = args.future_steps * 3
@@ -147,9 +252,12 @@ Arguments:
     print(f"🗂️  Timestamp in filenames: {'Disabled ⏭️' if args.no_timestamp else 'Enabled ✅'}")
     print("="*80)
     
-    # Step 1: Fetch and process prediction data
+    # ========================================================================
+    # STEP 1: FETCH AND PROCESS DATA
+    # ========================================================================
+    
     print(f"\n{'='*80}")
-    print("STEP 1: Data Pipeline - Fetching Recent Data")
+    print("STEP 1: Data Pipeline - Fetching Data")
     print(f"{'='*80}")
     
     pipeline_cmd = [
@@ -168,7 +276,10 @@ Arguments:
         print("   Check API credentials, network connection, and date range.")
         sys.exit(1)
     
-    # Step 2: Run prediction
+    # ========================================================================
+    # STEP 2: RUN PREDICTION
+    # ========================================================================
+    
     print(f"\n{'='*80}")
     print("STEP 2: Model Prediction")
     print(f"{'='*80}")
@@ -191,11 +302,17 @@ Arguments:
         print("\n❌ Prediction failed. Check model file, processed data, and GPU memory if using CUDA.")
         sys.exit(1)
     
+    # ========================================================================
+    # SUCCESS SUMMARY
+    # ========================================================================
+    
     print("\n" + "="*80)
     print("✅ PREDICTION SERVICE COMPLETED SUCCESSFULLY!")
     print("="*80)
     print(f"📊 Results saved in: {PROJECT_ROOT / 'results' / 'predict'}")
-    print(f"⏰ Data range: {start_str} to {end_str}")
+    print(f"⏰ Time Mode: {time_mode}")
+    print(f"📅 Data range: {start_str} to {end_str}")
+    print(f"⏱️  Duration: {duration_hours:.2f} hours")
     if args.future_steps is not None:
         minutes_ahead = args.future_steps * 3
         print(f"📈 Prediction: {args.future_steps} steps ahead ({minutes_ahead} minutes)")

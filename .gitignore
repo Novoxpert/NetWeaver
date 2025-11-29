@@ -1,3 +1,13 @@
+
+# Python
+
+__pycache__/
+*.py[cod]
+*.pyc
+*$py.class
+*.so
+.Python
+
 /data/raw/*
 /data/processed/*
 /data/raw/SP500_dataset1
