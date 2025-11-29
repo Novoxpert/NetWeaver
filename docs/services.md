@@ -4,8 +4,7 @@ python -m NetWeaver.src.services.netweaver_train_service --latest_month 1 --no_a
 finetune:
 python -m NetWeaver.src.services.netweaver_finetune_service --latest_hours 5 --no_analysis
 predict:
-python -m NetWeaver.src.netweaver_prediction_service --latest_hours 12 --future_steps 10  --no_timestamp
+python -m NetWeaver.src.services.netweaver_prediction_service --latest_hours 12 --future_steps 10  --no_timestamp
 
+python -m NetWeaver.src.services.netweaver_prediction_service --start_time "2025-11-20 10:00:00" --end_time "2025-11-21 10:00:00" --future_steps 5   --no_timestamp
 
-    parser.add_argument("--start_time", type=str, help='UTC start time format: "YYYY-MM-DD HH:MM:SS"')
-    parser.add_argument("--end_time", type=str, help='UTC end time format: "YYYY-MM-DD HH:MM:SS"')
